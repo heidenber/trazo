@@ -120,7 +120,7 @@ npm i -g .
 | `trazo check <input> [--json]` | Solo valida; no escribe nada. |
 | `trazo schema <type>` | Imprime la referencia compacta de campos de un tipo de diagrama. |
 | `trazo example <type>` | Imprime un diagrama de ejemplo completo, entrada válida para `make`. |
-| `trazo skill install --agent claude\|pi\|codex` | Instala la skill de trazo para un agente en tu directorio personal; si ya existe una copia, se actualiza. |
+| `trazo skill install --agent claude\|pi\|codex\|cursor\|cline\|copilot\|gemini\|opencode [--scope user\|project]` | Instala la skill de trazo para un agente, en tu directorio personal por defecto o en el proyecto actual con `--scope project`; si ya existe una copia, se actualiza. |
 
 `<input>` es un archivo JSON, o `-` para leer de stdin. `<type>` es `architecture`, `workflow`, `erd`, `sequence`, `chen`, `state` o `class`. Sin `-o`, `make` escribe `<input>` con extensión `.html`; con `-o -`, o cuando `<input>` es `-` y no hay `-o`, escribe el HTML en stdout. `--json` imprime una línea JSON en lugar de texto plano y cubre los resultados (`make`, `check`); los errores de uso (salida 2) son siempre texto plano en stderr.
 
