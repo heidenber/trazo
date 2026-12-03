@@ -3,7 +3,7 @@
 
 import type { ThemeName } from "../model/common.js";
 import { LOGO_DARK, LOGO_LIGHT } from "./brand.js";
-import { PALETTES } from "./palettes.js";
+import { PALETTES, type Palette } from "./palettes.js";
 import { escapeXml } from "./svg.js";
 
 /** Largest JSON source, in bytes, that is embedded in the page for "Copy JSON source". */
@@ -44,8 +44,8 @@ const icon = (name: string, cls: string, size = 18) =>
   `<svg class="ui ${cls}" viewBox="0 0 20 20" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${UI[name]}</svg>`;
 
 /** Small preview of a theme drawn with its own colors, whatever theme the page shows now. */
-function swatch(name: ThemeName): string {
-  const p = PALETTES[name];
+function swatch(name: ThemeName, palettes: Record<ThemeName, Palette>): string {
+  const p = palettes[name];
   const [c, d] = [p.fam.compute, p.fam.data];
   return `<svg viewBox="0 0 120 56" width="60" height="28" aria-hidden="true"><rect width="120" height="56" rx="6" fill="${p.base.bg}"/><path d="M40 28h30" stroke="${p.edge.sync}" stroke-width="2" fill="none"/><path d="M68 24l6 4-6 4z" fill="${p.edge.sync}"/><rect x="12" y="16" width="30" height="24" rx="5" fill="${c[1]}" stroke="${c[0]}" stroke-width="1.5"/><rect x="76" y="16" width="32" height="24" rx="5" fill="${d[1]}" stroke="${d[0]}" stroke-width="1.5"/><rect x="18" y="26" width="18" height="3" rx="1.5" fill="${p.base.text}"/><rect x="82" y="26" width="20" height="3" rx="1.5" fill="${p.base.text}"/><rect x="18" y="32" width="12" height="2.5" rx="1.2" fill="${p.base.muted}"/></svg>`;
 }
@@ -80,6 +80,8 @@ export interface ChromeInput {
   detail?: string;
   /** Show the Flow toggle: every type but erd. */
   flow?: boolean;
+  /** Palettes with role overrides; the built-ins when absent. */
+  palettes?: Record<ThemeName, Palette>;
   /** The diagram's svg markup. */
   svg: string;
 }
@@ -90,12 +92,12 @@ function exportItem(key: string, ic: string, name: string, hint: string, extra =
   return `<button type="button" role="menuitem" data-export="${key}"${extra}>${icon(ic, "lead")}<span>${name}</span><small>${hint}</small></button>`;
 }
 
-function themeMenu(current: ThemeName): string {
+function themeMenu(current: ThemeName, palettes: Record<ThemeName, Palette>): string {
   const names = Object.keys(THEME_LABELS) as ThemeName[];
   return names
     .map(
       (id) =>
-        `<button type="button" role="menuitemradio" aria-checked="${id === current}" data-set-theme="${id}" data-name="${THEME_LABELS[id]}">${swatch(id)}<span><b>${THEME_LABELS[id]}</b><small>${PALETTES[id].mode}</small></span></button>`,
+        `<button type="button" role="menuitemradio" aria-checked="${id === current}" data-set-theme="${id}" data-name="${THEME_LABELS[id]}">${swatch(id, palettes)}<span><b>${THEME_LABELS[id]}</b><small>${palettes[id].mode}</small></span></button>`,
     )
     .join("\n      ");
 }
@@ -171,7 +173,7 @@ ${c.svg}
 </div>
 <div class="pop" id="theme-menu" popover="auto" data-w="264">
   <div role="menu" aria-label="Theme">
-      ${themeMenu(c.theme)}
+      ${themeMenu(c.theme, c.palettes ?? PALETTES)}
   </div>
 </div>${
     c.source === undefined

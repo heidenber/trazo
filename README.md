@@ -120,6 +120,7 @@ npm i -g .
 | `trazo check <input> [--json]` | Validate only; writes nothing. |
 | `trazo schema <type>` | Print the compact field reference for a diagram type. |
 | `trazo example <type>` | Print a complete example diagram, valid input for `make`. |
+| `trazo skill install --agent claude\|pi\|codex` | Install the trazo skill for an agent in your home directory; an existing copy is updated. |
 
 `<input>` is a JSON file, or `-` to read stdin. `<type>` is `architecture`, `workflow`, `erd`, `sequence`, `chen`, `state` or `class`. Without `-o`, `make` writes `<input>` with a `.html` extension; with `-o -`, or when `<input>` is `-` and there is no `-o`, it writes the HTML to stdout. `--json` prints one JSON line instead of plain text and covers results (`make`, `check`); usage errors (exit 2) are always plain text on stderr.
 

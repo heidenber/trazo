@@ -2,7 +2,7 @@
 // Copyright 2026 Heidenber Palacio Garzón
 
 import { z } from "zod";
-import { didYouMean, formatPath, type Issue } from "../validate/issues.js";
+import { didYouMean, formatPath, sizeWarning, type Issue } from "../validate/issues.js";
 import { IdRegistry } from "../validate/refs.js";
 import {
   customIssue,
@@ -371,20 +371,22 @@ export function buildSequence(input: Parsed): { diagram?: Sequence; issues: Issu
   });
   if (walker.messages > LARGE_MESSAGES) {
     warnings.push(
-      warning(
-        "size/large",
+      sizeWarning(
         "messages",
-        `${walker.messages} messages`,
+        "messages",
+        walker.messages,
+        LARGE_MESSAGES,
         `diagrams read best under ${LARGE_MESSAGES} messages; consider splitting into several`,
       ),
     );
   }
   if (input.participants.length > LARGE_PARTICIPANTS) {
     warnings.push(
-      warning(
-        "size/large",
+      sizeWarning(
         "participants",
-        `${input.participants.length} participants`,
+        "participants",
+        input.participants.length,
+        LARGE_PARTICIPANTS,
         `diagrams read best under ${LARGE_PARTICIPANTS} participants; consider splitting into several`,
       ),
     );

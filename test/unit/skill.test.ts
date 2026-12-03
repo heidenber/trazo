@@ -58,7 +58,15 @@ describe("skill/SKILL.md", () => {
   it("only mentions real commands", () => {
     const found = [...skill.body.matchAll(/\btrazo ([a-z]+)/g)].map((m) => m[1]);
     expect(found.length).toBeGreaterThan(0);
-    for (const c of found) expect(["make", "check", "schema", "example"]).toContain(c);
+    const main = read("src/cli/main.ts");
+    const commands = [
+      .../const COMMANDS = \[([^\]]*)\]/.exec(main)![1]!.matchAll(/"([a-z]+)"/g),
+    ].map((m) => m[1]);
+    for (const c of found) {
+      expect(commands, `skill/SKILL.md names "trazo ${c}", which src/cli/main.ts lacks`).toContain(
+        c,
+      );
+    }
   });
 
   it("only names geometry codes that exist", () => {

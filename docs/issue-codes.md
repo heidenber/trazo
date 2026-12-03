@@ -73,7 +73,7 @@ for a suggested fix.
 | `sequence/orphan-reply` | Warning | A reply has no earlier request in the opposite direction. |
 | `sequence/self-reply` | Error | A participant sends a reply to itself. |
 | `sequence/unused-participant` | Warning | A declared participant never appears in a message or note. |
-| `size/large` | Warning | The diagram or table exceeds a recommended size. |
+| `size/large` | Warning | The diagram or table exceeds a recommended size. In `--json` it carries `data: {metric, actual, limit}`; `metric` is one of `nodes`, `tables`, `columns`, `messages`, `participants`, `steps`. |
 | `state/dead-end` | Warning | A state that is not final has no outgoing transitions. |
 | `state/final-outgoing` | Error | A transition leaves a final state. |
 | `state/initial-count` | Error | A state diagram does not have exactly one initial state. |
@@ -83,6 +83,9 @@ for a suggested fix.
 | `state/unreachable` | Warning | A state cannot be reached from the initial state. |
 | `state/unsupported` | Error | A history, decision (choice) or composite state, or a nested `children`, `states`, `regions` or `parent` field; only the basic notation is supported. |
 | `table/no-pk` | Warning | A table has no primary key. |
+| `theme/color-format` | Error | A theme role value is not a `#rrggbb` hex color. |
+| `theme/contrast` | Error | A theme role override makes a pair fail WCAG AA (text 4.5:1 on fills; strokes, edges and accent 3:1). Nothing is rendered. |
+| `theme/role-unknown` | Error | A role override names a theme or role outside the closed set (themes `light`, `dark`, `lagoon`, `dusk`; roles `accent`, `bg`, `surface`, `text`, `muted`). |
 | `workflow/dead-end` | Warning | A non-end step has no outgoing edges in a workflow that has edges. |
 | `workflow/decision-label` | Warning | An edge leaving a decision step has no label. |
 | `workflow/decision-outputs` | Error | A decision step has fewer than two outgoing edges. |

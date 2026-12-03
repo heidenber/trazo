@@ -7,6 +7,7 @@ import type { ThemeName } from "./model/common.js";
 import { validateDiagram, type Diagram } from "./model/index.js";
 import { parseJson } from "./parse.js";
 import { renderHtml } from "./render/html.js";
+import { resolveRoles, type ThemeRoles } from "./render/roles.js";
 import { hasErrors, type Issue } from "./validate/issues.js";
 
 export type { Issue } from "./validate/issues.js";
@@ -17,8 +18,14 @@ export interface CheckResult {
   issues: Issue[];
 }
 
+export type { Role, ThemeRoles } from "./render/roles.js";
+
 export interface MakeOptions {
   theme?: ThemeName;
+  /** Theme for an input that sets none; `theme` still wins over both. */
+  defaultTheme?: ThemeName;
+  /** Closed color overrides per built-in theme; a role that fails WCAG AA is an error. */
+  roles?: ThemeRoles;
 }
 
 export interface MakeResult extends CheckResult {
@@ -37,6 +44,13 @@ function validate(input: unknown): Validated {
   return parsed.ok ? validateDiagram(parsed.value) : { issues: parsed.issues };
 }
 
+/** Models fill `theme` with "light", so the raw input says whether the author set one. */
+function hasTheme(input: unknown): boolean {
+  const raw = typeof input === "string" ? parseJson(input) : { ok: true as const, value: input };
+  const value = raw.ok ? (raw.value as { theme?: unknown } | null) : null;
+  return typeof value === "object" && value !== null && value.theme !== undefined;
+}
+
 export function check(input: string | unknown): CheckResult {
   const { issues } = validate(input);
   return { ok: !hasErrors(issues), issues };
@@ -48,12 +62,13 @@ export async function make(
 ): Promise<MakeResult> {
   const { diagram, issues } = validate(input);
   if (hasErrors(issues) || diagram === undefined) return { ok: false, issues };
+  const resolved = options.roles === undefined ? undefined : resolveRoles(options.roles);
+  if (resolved !== undefined && "issues" in resolved) return { ok: false, issues: resolved.issues };
   const scene = await layoutDiagram(diagram);
-  const html = renderHtml(
-    options.theme === undefined ? scene : { ...scene, theme: options.theme },
-    {
-      source: diagram,
-    },
-  );
+  const theme = options.theme ?? (hasTheme(input) ? undefined : options.defaultTheme);
+  const html = renderHtml(theme === undefined ? scene : { ...scene, theme }, {
+    source: diagram,
+    ...(resolved === undefined ? {} : { palettes: resolved.palettes }),
+  });
   return { ok: true, html, issues: [...issues, ...checkGeometry(scene)] };
 }
