@@ -2,7 +2,7 @@
 // Copyright 2026 Heidenber Palacio Garzón
 
 import { z } from "zod";
-import type { Issue } from "../validate/issues.js";
+import { sizeWarning, type Issue } from "../validate/issues.js";
 import { IdRegistry } from "../validate/refs.js";
 import {
   edgeSchema,
@@ -166,10 +166,11 @@ export function buildWorkflow(input: Parsed): { diagram?: Workflow; issues: Issu
 
   if (input.steps.length > LARGE_WORKFLOW) {
     issues.push(
-      warning(
-        "size/large",
+      sizeWarning(
         "steps",
-        `${input.steps.length} steps`,
+        "steps",
+        input.steps.length,
+        LARGE_WORKFLOW,
         `workflows read best under ${LARGE_WORKFLOW} steps; consider splitting into subprocesses`,
       ),
     );

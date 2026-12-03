@@ -508,6 +508,7 @@ describe("sequence model: warnings", () => {
       path: "messages",
       message: "61 messages",
       hint: "diagrams read best under 60 messages; consider splitting into several",
+      data: { metric: "messages", actual: 61, limit: 60 },
     });
     expect(warnings(seq([...many, "api -> pg"]))).toEqual([]);
   });
@@ -521,6 +522,7 @@ describe("sequence model: warnings", () => {
       path: "participants",
       message: "9 participants",
       hint: "diagrams read best under 8 participants; consider splitting into several",
+      data: { metric: "participants", actual: 9, limit: 8 },
     });
   });
 

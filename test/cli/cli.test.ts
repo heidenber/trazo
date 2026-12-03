@@ -292,6 +292,38 @@ describe("check", () => {
     expect(bad.stderr).toBe("");
     expect((JSON.parse(bad.stdout) as { ok: boolean }).ok).toBe(false);
   });
+
+  it("adds data to size/large in json and leaves plain text unchanged", () => {
+    const big = {
+      ...valid,
+      nodes: Array.from({ length: 61 }, (_, i) => ({ id: `n${i}` })),
+      edges: [],
+    };
+    write("big.json", big);
+    const hint = "diagrams read best under 60 nodes; consider splitting by area";
+    expect(run(["check", "big.json", "--json"])).toEqual({
+      code: 0,
+      stdout: `${JSON.stringify({
+        ok: true,
+        issues: [
+          {
+            severity: "warning",
+            code: "size/large",
+            path: "nodes",
+            message: "61 nodes",
+            hint,
+            data: { metric: "nodes", actual: 61, limit: 60 },
+          },
+        ],
+      })}\n`,
+      stderr: "",
+    });
+    expect(run(["check", "big.json"])).toEqual({
+      code: 0,
+      stdout: "ok\n",
+      stderr: `warn   nodes: 61 nodes → ${hint}\n`,
+    });
+  });
 });
 
 describe("usage errors", () => {

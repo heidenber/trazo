@@ -2,7 +2,7 @@
 // Copyright 2026 Heidenber Palacio Garzón
 
 import { z } from "zod";
-import { didYouMean, type Issue } from "../validate/issues.js";
+import { didYouMean, sizeWarning, type Issue } from "../validate/issues.js";
 import { IdRegistry } from "../validate/refs.js";
 import {
   customIssue,
@@ -376,10 +376,11 @@ export function buildErd(input: Parsed): { diagram?: Erd; issues: Issue[] } {
     }
     if (table.columns.length > MAX_COLUMNS) {
       issues.push(
-        warning(
-          "size/large",
+        sizeWarning(
           `tables[${t}].columns`,
-          `${table.columns.length} columns`,
+          "columns",
+          table.columns.length,
+          MAX_COLUMNS,
           `tables read best under ${MAX_COLUMNS} columns; consider splitting it`,
         ),
       );
@@ -388,10 +389,11 @@ export function buildErd(input: Parsed): { diagram?: Erd; issues: Issue[] } {
 
   if (input.tables.length > MAX_TABLES) {
     issues.push(
-      warning(
-        "size/large",
+      sizeWarning(
         "tables",
-        `${input.tables.length} tables`,
+        "tables",
+        input.tables.length,
+        MAX_TABLES,
         `diagrams read best under ${MAX_TABLES} tables; consider splitting into several`,
       ),
     );
