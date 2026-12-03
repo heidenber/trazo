@@ -232,17 +232,22 @@ export const THEME_VARS: readonly string[] = [...LIGHT.matchAll(/--t-[a-z-]+(?=:
 );
 
 const THEME_NAMES = Object.keys(PALETTES) as ThemeName[];
-const themeRules = THEME_NAMES.map(
-  (name) =>
-    `${name === "light" ? ':root, [data-theme="light"]' : `[data-theme="${name}"]`} { ${themeBlock(PALETTES[name])} }`,
-).join("\n");
+const themeRulesFor = (palettes: Record<ThemeName, Palette>): string =>
+  THEME_NAMES.map(
+    (name) =>
+      `${name === "light" ? ':root, [data-theme="light"]' : `[data-theme="${name}"]`} { ${themeBlock(palettes[name])} }`,
+  ).join("\n");
 
-export function pageCss(font400: string, font600: string): string {
+export function pageCss(
+  font400: string,
+  font600: string,
+  palettes: Record<ThemeName, Palette> = PALETTES,
+): string {
   return `
 /* Inter is embedded under the SIL Open Font License 1.1, Copyright 2016 The Inter Project Authors. */
 @font-face { font-family: "${FONT_FAMILY}"; font-weight: 400; font-style: normal; font-display: swap; src: url(data:font/woff2;base64,${font400}) format("woff2"); }
 @font-face { font-family: "${FONT_FAMILY}"; font-weight: 600; font-style: normal; font-display: swap; src: url(data:font/woff2;base64,${font600}) format("woff2"); }
-${themeRules}
+${themeRulesFor(palettes)}
 * { box-sizing: border-box; }
 html, body { margin: 0; }
 body { ${TEXT_RESET} background: var(--t-bg); color: var(--t-text); height: 100vh; height: 100dvh; display: flex; flex-direction: column; }
