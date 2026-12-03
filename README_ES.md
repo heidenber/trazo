@@ -21,7 +21,7 @@
 
 ## Inicio rápido
 
-Necesitas un agente que pueda ejecutar comandos, como Claude Code, Codex o Pi.
+Necesitas un agente que pueda ejecutar comandos, como Claude Code, Codex, Pi, Cursor, Cline, Copilot CLI, Gemini CLI u OpenCode.
 
 1. Instala trazo. Ejecuta esto en una terminal (necesita [Node.js](https://nodejs.org) 22 o superior):
 
@@ -29,7 +29,7 @@ Necesitas un agente que pueda ejecutar comandos, como Claude Code, Codex o Pi.
    npm i -g @heidenber/trazo
    ```
 
-2. Opcional: instala la skill, que le explica a tu agente cómo usar bien trazo. Ejecuta `trazo skill install --agent claude` (o `pi`, `codex`; consulta [Skill para agentes](#skill-para-agentes)) o pídeselo a tu agente:
+2. Opcional: instala la skill, que le explica a tu agente cómo usar bien trazo. Ejecuta `trazo skill install --agent claude` (o `pi`, `codex`, `cursor`, `cline`, `copilot`, `gemini`, `opencode`; consulta [Skill para agentes](#skill-para-agentes)) o pídeselo a tu agente:
 
    > Instala la skill de trazo para ti, siguiendo https://github.com/heidenber/trazo/blob/main/README_ES.md#skill-para-agentes
 
@@ -159,12 +159,24 @@ Los ejemplos incluidos (`trazo example <type>`) tal como los dibuja trazo; el ER
 `skill/` trae una skill corta que le indica al agente que lea el código antes de dibujar y dibuje solo lo que encontró, cite cada parte en `source`, parta de `trazo example`, valide el JSON y corrija los errores a partir de los mensajes. trazo nunca la instala por su cuenta (no hay postinstall). Después de instalar el paquete de forma global, ejecuta un comando para tu agente, en cualquier terminal:
 
 ```sh
-trazo skill install --agent claude   # ~/.claude/skills/trazo/SKILL.md
-trazo skill install --agent pi       # ~/.pi/agent/skills/trazo/SKILL.md
-trazo skill install --agent codex    # ~/.agents/skills/trazo/SKILL.md
+trazo skill install --agent claude                   # user: ~/.claude/skills/trazo/SKILL.md
+trazo skill install --agent cursor --scope project   # project: ./.cursor/skills/trazo/SKILL.md
 ```
 
-Muestra `installed <ruta>`, o `updated <ruta>` si ya había una copia anterior; vuelve a ejecutarlo después de actualizar trazo. Son las ubicaciones documentadas de nivel de usuario de cada agente; compruébalas con la versión que uses. `skill/AGENTS.md` conserva el mismo texto como bloque de `AGENTS.md` para versiones de Codex sin skills.
+Sin `--scope` instala para el usuario (`--scope user`); `--scope project` instala bajo el directorio actual. Muestra `installed <ruta>`, o `updated <ruta>` si ya había una copia anterior; vuelve a ejecutarlo después de actualizar trazo. trazo solo copia el archivo a esa ubicación; no promete que todas las versiones de un agente la carguen, así que compruébala con la versión que uses en su documentación:
+
+| agente | ruta de usuario | ruta de proyecto | documentación oficial |
+|---|---|---|---|
+| `claude` | `~/.claude/skills/trazo/` | `.claude/skills/trazo/` | https://code.claude.com/docs/en/skills |
+| `pi` | `~/.pi/agent/skills/trazo/` | `.pi/skills/trazo/` | https://github.com/badlogic/pi-mono/blob/main/packages/coding-agent/docs/skills.md |
+| `codex` | `~/.agents/skills/trazo/` | `.agents/skills/trazo/` | https://developers.openai.com/codex/skills |
+| `cursor` | `~/.cursor/skills/trazo/` | `.cursor/skills/trazo/` | https://cursor.com/docs/context/skills |
+| `cline` | `~/.cline/skills/trazo/` | `.cline/skills/trazo/` | https://docs.cline.bot/customization/skills |
+| `copilot` | `~/.copilot/skills/trazo/` | `.github/skills/trazo/` | https://docs.github.com/en/copilot/concepts/agents/about-agent-skills |
+| `gemini` | `~/.gemini/skills/trazo/` | `.gemini/skills/trazo/` | https://geminicli.com/docs/cli/skills/ |
+| `opencode` | `~/.config/opencode/skills/trazo/` | `.opencode/skills/trazo/` | https://opencode.ai/docs/skills/ |
+
+La ruta de proyecto de `pi` (`.pi/skills`) sale de la documentación de configuración de Pi (docs/configuration.md en el paquete instalado), no de la página enlazada. Varios agentes también leen `.claude/skills` o `.agents/skills` (por ejemplo Cursor, Cline, Copilot, Gemini, OpenCode, Pi y Codex): instala para un solo agente por ámbito, o la skill puede cargarse dos veces. `skill/AGENTS.md` conserva el mismo texto como bloque de `AGENTS.md` para versiones de Codex sin skills.
 
 ## Librería
 
