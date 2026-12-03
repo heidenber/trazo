@@ -2,7 +2,7 @@
 // Copyright 2026 Heidenber Palacio Garzón
 
 import { z } from "zod";
-import type { Issue } from "../validate/issues.js";
+import { sizeWarning, type Issue } from "../validate/issues.js";
 import { IdRegistry } from "../validate/refs.js";
 import {
   edgeSchema,
@@ -159,10 +159,11 @@ export function buildArchitecture(input: Parsed): { diagram?: Architecture; issu
 
   if (input.nodes.length > LARGE_DIAGRAM) {
     issues.push(
-      warning(
-        "size/large",
+      sizeWarning(
         "nodes",
-        `${input.nodes.length} nodes`,
+        "nodes",
+        input.nodes.length,
+        LARGE_DIAGRAM,
         `diagrams read best under ${LARGE_DIAGRAM} nodes; consider splitting by area`,
       ),
     );

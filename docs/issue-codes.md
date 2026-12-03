@@ -73,7 +73,7 @@ for a suggested fix.
 | `sequence/orphan-reply` | Warning | A reply has no earlier request in the opposite direction. |
 | `sequence/self-reply` | Error | A participant sends a reply to itself. |
 | `sequence/unused-participant` | Warning | A declared participant never appears in a message or note. |
-| `size/large` | Warning | The diagram or table exceeds a recommended size. |
+| `size/large` | Warning | The diagram or table exceeds a recommended size. In `--json` it carries `data: {metric, actual, limit}`; `metric` is one of `nodes`, `tables`, `columns`, `messages`, `participants`, `steps`. |
 | `state/dead-end` | Warning | A state that is not final has no outgoing transitions. |
 | `state/final-outgoing` | Error | A transition leaves a final state. |
 | `state/initial-count` | Error | A state diagram does not have exactly one initial state. |

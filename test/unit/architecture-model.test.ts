@@ -319,6 +319,7 @@ describe("architecture: warnings", () => {
         path: "nodes",
         message: "61 nodes",
         hint: "diagrams read best under 60 nodes; consider splitting by area",
+        data: { metric: "nodes", actual: 61, limit: 60 },
       },
     ]);
   });

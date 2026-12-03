@@ -10,6 +10,8 @@ export interface Issue {
   path: string;
   message: string;
   hint?: string;
+  /** Machine-readable detail; only `size/large` fills it. */
+  data?: { metric: string; actual: number; limit: number };
 }
 
 export const MAX_REPORTED = 20;
@@ -87,4 +89,22 @@ function editDistance(a: string, b: string): number {
     rows.push(row);
   }
   return rows[a.length]![b.length]!;
+}
+
+/** `size/large` warning with the numbers an agent needs to decide how to split. */
+export function sizeWarning(
+  path: string,
+  metric: string,
+  actual: number,
+  limit: number,
+  advice: string,
+): Issue {
+  return {
+    severity: "warning",
+    code: "size/large",
+    path,
+    message: `${actual} ${metric}`,
+    hint: advice,
+    data: { metric, actual, limit },
+  };
 }
