@@ -11,12 +11,13 @@ import { DIAGRAM_TYPES } from "../model/index.js";
 import { formatIssues, hasErrors, suggest, type Issue } from "../validate/issues.js";
 import { VERSION } from "../version.js";
 import { loadConfig } from "./config.js";
+import { doctor } from "./doctor.js";
 import { REFERENCE } from "./reference.js";
 import { readInput, writeAtomic, writeError } from "./io.js";
 import { skill } from "./skill.js";
 import { USAGE, UsageError } from "./usage.js";
 
-const COMMANDS = ["make", "check", "schema", "example", "skill"];
+const COMMANDS = ["make", "check", "schema", "example", "skill", "doctor"];
 
 interface Options {
   out?: string | undefined;
@@ -138,6 +139,12 @@ async function execute(argv: string[]): Promise<{ code: number; out: string; err
     throw new UsageError('option "--agent" only applies to skill install');
   if (options.scope !== undefined)
     throw new UsageError('option "--scope" only applies to skill install');
+  if (command === "doctor") {
+    if (input !== undefined) throw new UsageError(`unexpected argument "${input}"`);
+    if (options.out !== undefined) throw new UsageError('option "--out" only applies to make');
+    if (options.theme !== undefined) throw new UsageError('option "--theme" only applies to make');
+    return { ...doctor(options.json === true), err: "" };
+  }
   if (command === "schema" || command === "example")
     return describeType(command, options, positionals.slice(1));
   if (input === undefined) throw new UsageError("missing <input>");
