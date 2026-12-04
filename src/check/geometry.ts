@@ -123,6 +123,8 @@ export function checkGeometry(scene: Scene): Issue[] {
     }
   }
 
+  issues.push(...checkNodeGroups(scene, name));
+
   for (const n of nodes) {
     if (!within(n, canvas))
       issues.push(warning("outside-canvas", `node "${n.id}" is outside the canvas`, REPORT));
@@ -164,6 +166,60 @@ export function checkGeometry(scene: Scene): Issue[] {
   issues.push(...checkPorts(scene));
 
   return unique(issues).sort((a, b) => compare(a.code, b.code) || compare(a.message, b.message));
+}
+
+/** Deployment nodes are groups: edges keep out of unrelated ones and stay clear of the header band and its title. */
+function checkNodeGroups(scene: Scene, name: (e: SceneEdge) => string): Issue[] {
+  const issues: Issue[] = [];
+  const boxes = new Map<string, Box>([...scene.groups, ...scene.nodes].map((b) => [b.id, b]));
+  for (const g of scene.groups.filter((x) => x.variant === "node")) {
+    const inside = (id: string) => id === g.id || (boxes.has(id) && within(boxes.get(id)!, g));
+    const band: Box = { x: g.x, y: g.y, w: g.w, h: g.header ?? 0 };
+    // The title, note and icon chip of the header: no line may cross them, whatever its endpoints.
+    const ink = [g.label, g.note].flatMap((t) => (t ? inkOf(t) : []));
+    ink.push({
+      x: g.x + CHIP_PAD,
+      y: g.y + ((g.header ?? 0) - CHIP_SIZE) / 2,
+      w: CHIP_SIZE,
+      h: CHIP_SIZE,
+    });
+    for (const e of scene.edges) {
+      const segs = e.points.slice(1).map((p, k) => [e.points[k]!, p] as const);
+      if (segs.some(([a, b]) => ink.some((box) => segmentEntersBox(a, b, box))))
+        issues.push(
+          warning(
+            "edge-through-node",
+            `edge ${name(e)} crosses the title of node "${g.id}"`,
+            "try another direction",
+          ),
+        );
+      if (!inside(e.from) && !inside(e.to)) {
+        if (segs.some(([a, b]) => segmentEntersBox(a, b, g)))
+          issues.push(
+            warning(
+              "edge-through-node",
+              `edge ${name(e)} crosses node "${g.id}"`,
+              "try another direction or move the link to the node it belongs to",
+            ),
+          );
+        continue;
+      }
+      // Into the node itself the line ends on the border; into a child it may cross the band only straight down or across.
+      const bad = segs.some(
+        ([a, b]) =>
+          segmentEntersBox(a, b, band) && (e.from === g.id || e.to === g.id || a.y === b.y),
+      );
+      if (bad)
+        issues.push(
+          warning(
+            "edge-through-node",
+            `edge ${name(e)} crosses the header of node "${g.id}"`,
+            "try another direction",
+          ),
+        );
+    }
+  }
+  return issues;
 }
 
 /** Ink box of a text block: lines start at x and sit on their baselines. */

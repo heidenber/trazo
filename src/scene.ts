@@ -107,18 +107,23 @@ export interface SceneNode extends Box {
   class?: SceneClass;
   /** Table nodes only. */
   rows?: SceneRow[];
-  /** Table header height; on a component, the card area above its port rows. */
+  /** Table header height; on a component or deployment node, the card area above its port or artifact rows. */
   header?: number;
   /** Component nodes only. */
   ports?: ScenePort[];
+  /** Deployment leaf nodes only: artifact names, one row each below the header. */
+  artifacts?: TextBlock[];
 }
 
 export interface SceneGroup extends Box {
   id: string;
   label: TextBlock;
   depth: number;
-  variant: "group" | "lane" | "fragment";
-  /** Width of the label column at the left of a lane band, or height of the label row atop a lane column. */
+  variant: "group" | "lane" | "fragment" | "node";
+  /** Deployment node variant only: Lucide icon and node kind. */
+  icon?: string;
+  kind?: string;
+  /** Width of the label column at the left of a lane band, height of the label row atop a lane column, or height of the header band of a deployment node. */
   header?: number;
   /** Lane role line, muted, under the label. */
   note?: TextBlock;
