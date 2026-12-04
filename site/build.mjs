@@ -3,10 +3,13 @@
 
 // Renders the landing page examples with the built trazo CLI and assembles
 // site/dist, the folder GitHub Pages serves. Run `npm run build` first.
-import { execFileSync } from "node:child_process";
+import { execFile } from "node:child_process";
 import { cpSync, existsSync, mkdirSync, rmSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { promisify } from "node:util";
+
+const run = promisify(execFile);
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const site = join(root, "site");
@@ -27,17 +30,18 @@ mkdirSync(join(out, "examples"), { recursive: true });
 for (const file of ["index.html", "styles.css", "main.js"])
   cpSync(join(site, file), join(out, file));
 
-for (const name of examples) {
-  for (const theme of themes) {
-    const input = join(root, "examples", `${name}.json`);
-    const target = join(out, "examples", `${name}-${theme}.html`);
-    try {
-      execFileSync(process.execPath, [cli, "make", input, "-o", target, "--theme", theme], {
-        stdio: "pipe",
-      });
-    } catch (error) {
-      fail(`rendering ${name} (${theme}) failed:\n${error.stderr || error.message}`);
-    }
-  }
-}
+await Promise.all(
+  examples.flatMap((name) =>
+    themes.map(async (theme) => {
+      const input = join(root, "examples", `${name}.json`);
+      const target = join(out, "examples", `${name}-${theme}.html`);
+      try {
+        await run(process.execPath, [cli, "make", input, "-o", target, "--theme", theme]);
+      } catch (error) {
+        fail(`rendering ${name} (${theme}) failed:
+${error.stderr || error.message}`);
+      }
+    }),
+  ),
+);
 console.log(`site:build: wrote ${out}`);

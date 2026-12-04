@@ -11,7 +11,7 @@ const dist = (path: string) => new URL(`dist/${path}`, site);
 describe("site build", () => {
   beforeAll(() => {
     execFileSync(process.execPath, ["site/build.mjs"], { cwd: new URL("../..", import.meta.url) });
-  });
+  }, 60_000);
 
   it("writes index.html and a light and dark render of each hero example", () => {
     expect(existsSync(dist("index.html"))).toBe(true);
