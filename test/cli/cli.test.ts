@@ -17,6 +17,7 @@ import {
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { DIAGRAM_TYPES } from "../../src/model/index.js";
 import { REFERENCE } from "../../src/cli/reference.js";
 
 const BIN = resolve("dist/cli/main.js");
@@ -525,7 +526,7 @@ describe("sequence diagrams", () => {
   });
 });
 
-const TYPES = ["architecture", "workflow", "erd", "sequence", "chen", "state", "class"] as const;
+const TYPES = DIAGRAM_TYPES;
 
 describe("schema", () => {
   it.each(TYPES)("prints the reference for %s", (type) => {
@@ -539,10 +540,7 @@ describe("schema", () => {
     [["schema", "erd", "--theme", "dark"], 'option "--theme" only applies to make'],
     [["schema", "erd", "--json"], 'option "--json" only applies to make and check'],
     [["schema", "erdd"], 'unknown type "erdd" (did you mean "erd"?)'],
-    [
-      ["schema", "foo"],
-      'unknown type "foo" (use one of: architecture, workflow, erd, sequence, chen, state, class)',
-    ],
+    [["schema", "foo"], `unknown type "foo" (use one of: ${DIAGRAM_TYPES.join(", ")})`],
   ])("rejects %j", (args, message) => {
     expect(run(args)).toEqual({ code: 2, stdout: "", stderr: usageError(message) });
   });
@@ -559,10 +557,7 @@ describe("example", () => {
     [["example", "erd", "x"], 'unexpected argument "x"'],
     [["example", "erd", "--out", "a"], 'option "--out" only applies to make'],
     [["example", "erd", "--json"], 'option "--json" only applies to make and check'],
-    [
-      ["example", "foo"],
-      'unknown type "foo" (use one of: architecture, workflow, erd, sequence, chen, state, class)',
-    ],
+    [["example", "foo"], `unknown type "foo" (use one of: ${DIAGRAM_TYPES.join(", ")})`],
   ])("rejects %j", (args, message) => {
     expect(run(args)).toEqual({ code: 2, stdout: "", stderr: usageError(message) });
   });
