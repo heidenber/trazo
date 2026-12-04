@@ -12,21 +12,27 @@ export function checkGroups(
   groups: readonly { id: string; children: readonly string[] }[],
   ids: IdRegistry,
   issues: Issue[],
+  // Types whose containers are not called groups name their own paths and words.
+  {
+    path = (g: number, c: number) => `groups[${g}].children[${c}]`,
+    noun = "group",
+    hint = "a node belongs to one group; nest groups instead",
+  } = {},
 ): void {
   const groupIds = new Set(groups.map((g) => g.id));
   const parentOf = new Map<string, string>();
   groups.forEach((group, g) => {
     group.children.forEach((child, c) => {
-      const path = `groups[${g}].children[${c}]`;
-      if (ids.unknown(child, path)) return;
+      const at = path(g, c);
+      if (ids.unknown(child, at)) return;
       const existing = parentOf.get(child);
       if (existing !== undefined) {
         issues.push(
           error_(
             "group/multiple-parents",
-            path,
-            `"${child}" is already inside group "${existing}"`,
-            "a node belongs to one group; nest groups instead",
+            at,
+            `"${child}" is already inside ${noun} "${existing}"`,
+            hint,
           ),
         );
         return;
@@ -34,7 +40,7 @@ export function checkGroups(
       if (groupIds.has(child)) {
         for (let up: string | undefined = group.id; up !== undefined; up = parentOf.get(up)) {
           if (up === child) {
-            issues.push(error_("group/cycle", path, `group "${child}" would end up inside itself`));
+            issues.push(error_("group/cycle", at, `${noun} "${child}" would end up inside itself`));
             return;
           }
         }

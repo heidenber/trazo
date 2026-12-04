@@ -37,6 +37,8 @@ for a suggested fix.
 | `column/self-reference` | Error | A foreign key points to its own column. |
 | `column/syntax` | Error | A column declaration has invalid syntax. |
 | `column/unknown-mark` | Error | A column mark is unrecognised. |
+| `deployment/artifact-on-container` | Error | A deployment node has both `children` and `artifacts`; artifacts go on a node with no children. |
+| `deployment/kind-nesting` | Error | A `device` is listed in the `children` of an `executionEnvironment`. |
 | `edge/arrow` | Error | An edge uses an unsupported arrow. |
 | `edge/duplicate` | Warning | An edge repeats an earlier edge. |
 | `edge/syntax` | Error | An edge cannot be parsed from its declaration. |
