@@ -46,6 +46,22 @@ function setLang(lang) {
 $$(".thm button").forEach((b) => b.addEventListener("click", () => setTheme(b.dataset.th)));
 $$(".lang button").forEach((b) => b.addEventListener("click", () => setLang(b.dataset.l)));
 
+// Narrow screens fold the nav, language and theme controls behind one button.
+const header = document.querySelector(".top");
+const menu = header.querySelector(".menu");
+const setMenu = (open) => {
+  header.toggleAttribute("data-open", open);
+  menu.setAttribute("aria-expanded", open);
+};
+menu.addEventListener("click", () => setMenu(!header.hasAttribute("data-open")));
+$$(".nav-links a").forEach((a) => a.addEventListener("click", () => setMenu(false)));
+header.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && header.hasAttribute("data-open")) {
+    setMenu(false);
+    menu.focus();
+  }
+});
+
 // Example tabs: each panel holds a real trazo render, loaded when first shown.
 const tabs = $$("[role=tab]");
 function pickTab(i) {

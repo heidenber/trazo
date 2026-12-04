@@ -332,9 +332,6 @@ pre {
   h1 {
     font-size: 40px !important;
   }
-  .nav-links {
-    display: none !important;
-  }
   .foot {
     flex-direction: column;
     align-items: flex-start;
@@ -1054,18 +1051,87 @@ section {
   .top .r {
     gap: 8px;
   }
-  .top .lang button,
-  .top .thm button {
-    min-width: 38px;
-    min-height: 38px;
-  }
   .top .btn {
     padding: 8px 14px;
-    min-height: 38px;
+    min-height: 44px;
   }
 }
 @media (max-width: 1100px) {
   .verpill {
     display: none;
+  }
+}
+
+.top > a {
+  display: flex !important;
+  align-items: center;
+  min-height: 44px;
+}
+.verpill {
+  line-height: 30px;
+}
+.menu {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel);
+  color: var(--text);
+}
+.menu svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+/* The right-hand group dissolves so the menu can reorder its controls into one panel. */
+@media (max-width: 900px) {
+  .top.wrap {
+    flex-wrap: wrap;
+    padding-inline: 20px;
+    row-gap: 12px;
+  }
+  .top .r {
+    display: contents;
+  }
+  .top .btn {
+    margin-left: auto;
+  }
+  .menu {
+    display: inline-flex;
+  }
+  .top nav,
+  .top .lang,
+  .top .thm {
+    display: none;
+    order: 1;
+  }
+  .top nav {
+    flex-basis: 100%;
+  }
+  .top[data-open] nav {
+    display: block;
+  }
+  .top[data-open] .lang,
+  .top[data-open] .thm {
+    display: inline-flex;
+  }
+  .top .nav-links {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    border-top: 1px solid var(--line);
+  }
+  .top .nav-links a {
+    display: flex;
+    align-items: center;
+    min-height: 48px;
+    padding: 0;
+    border-bottom: 1px solid var(--line);
   }
 }
