@@ -15,7 +15,7 @@
 
 <p align="center">Pídele un diagrama a un agente y ubicará cada caja a mano: texto superpuesto, flechas que cruzan nodos.<br><strong>Tú dices qué hay; trazo decide dónde va cada cosa.</strong></p>
 
-<p align="center"><sub>Tipos de diagrama fijos y deterministas · Un único HTML autocontenido · Sin servidor ni red · Exporta PNG, SVG y PDF</sub></p>
+<p align="center"><sub>Mismo JSON, mismo diagrama · Un único HTML autocontenido · Sin servidor ni red · Exporta PNG, SVG y PDF</sub></p>
 
 ![Diagrama entidad-relación generado por trazo, con tablas, columnas y claves foráneas](https://raw.githubusercontent.com/heidenber/trazo/main/docs/erd-light.png)
 
@@ -85,7 +85,7 @@ Números y método: [bench/README.md](bench/README.md). En el mismo benchmark (C
 
 Lo que no hace:
 
-- Un conjunto fijo de tipos de diagrama, no un lienzo libre. Mermaid, PlantUML y D2 cubren muchos más.
+- Solo los [tipos de diagrama soportados](#tipos-de-diagrama), no un lienzo libre. Mermaid, PlantUML y D2 cubren más clases de diagrama.
 - No se renderiza dentro de Markdown. GitHub, GitLab y muchos editores muestran bloques de Mermaid directamente; con trazo abres el HTML o exportas SVG o PNG desde ahí.
 - No se edita en la salida: cambias el JSON y vuelves a ejecutar `make`.
 - No importa Mermaid, no trae íconos de nube ni de marcas, no genera páginas explicativas ni revisa el resultado en un navegador.
