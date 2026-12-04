@@ -289,6 +289,51 @@ rules
   texts must not be empty
 `;
 
+const component = `component: software parts, the interfaces each provides and requires, and who depends on whom.
+
+Top level
+  type          "component"
+  title         text
+  description?  text
+  theme?        light | dark | lagoon | dusk
+  components    component[], at least 1
+  groups?       group[]
+  links?        link[]
+
+component
+  id            unique; letters, digits, _ . -; starts with a letter or _
+  label?        shown text; defaults to id
+  kind?         component | client | external | database
+  provides?     interface names it offers (ids); drawn as a ball on the left border
+  requires?     interface names it needs (ids); drawn as a socket on the right border
+  note?         shown under the label, up to 3 lines; whole on hover
+  source?       "path/file.ts:line", shown on hover
+
+group (a box around components or other groups)
+  id            unique among components and groups
+  label?        shown text; defaults to id
+  children      ids of components or groups, at least 1
+
+link (a dependency that is not an interface)
+  "a -> b: label"              sync call
+  "a ~> b: label"              async: events, queues, jobs
+  {from, to, label?, style?}   style: sync | async | data
+
+defaults
+  theme light, kind component, style sync
+
+rules
+  a required interface draws a line to the one component that provides it
+  an interface name has one provider; list it once per component
+  a component cannot provide and require the same interface
+  a required interface nobody provides warns and draws no line
+  ids are unique across components and groups; a component or group sits in one group only
+  links need existing component or group ids
+  layout is always left to right; no coordinates, sizes or colors
+  more than 60 components warns: split the diagram by area
+  texts must not be empty
+`;
+
 export const REFERENCE: Record<(typeof DIAGRAM_TYPES)[number], string> = {
   architecture,
   workflow,
@@ -297,4 +342,5 @@ export const REFERENCE: Record<(typeof DIAGRAM_TYPES)[number], string> = {
   chen,
   state,
   class: classDiagram,
+  component,
 };

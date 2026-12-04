@@ -75,6 +75,15 @@ export interface SceneClass {
   members: { vis?: TextBlock; text: TextBlock }[];
 }
 
+/** A provided (west) or required (east) interface on a component border; x/y are absolute. */
+export interface ScenePort {
+  side: "west" | "east";
+  role: "provided" | "required";
+  x: number;
+  y: number;
+  label: TextBlock;
+}
+
 export interface SceneNode extends Box {
   id: string;
   kind: string;
@@ -98,8 +107,10 @@ export interface SceneNode extends Box {
   class?: SceneClass;
   /** Table nodes only. */
   rows?: SceneRow[];
-  /** Table header height. */
+  /** Table header height; on a component, the card area above its port rows. */
   header?: number;
+  /** Component nodes only. */
+  ports?: ScenePort[];
 }
 
 export interface SceneGroup extends Box {

@@ -170,3 +170,30 @@ describe("examples/class.json", () => {
     expect(Buffer.byteLength(first.html!)).toBeLessThan(300 * 1024);
   });
 });
+
+const componentText = readFileSync(
+  new URL("../../examples/component.json", import.meta.url),
+  "utf8",
+);
+
+describe("examples/component.json", () => {
+  it("validates with no issues", () => {
+    expect(validateDiagram(JSON.parse(componentText)).issues).toEqual([]);
+  });
+
+  it("renders the expected SVG with one port marker per interface", async () => {
+    const { diagram } = validateDiagram(JSON.parse(componentText));
+    const svg = renderSvg(await layoutDiagram(diagram!));
+    await expect(svg).toMatchFileSnapshot("../__snapshots__/component.svg");
+    expect(svg.match(/t-port-provided"/g)).toHaveLength(4);
+    expect(svg.match(/t-port-required"/g)).toHaveLength(4);
+  });
+
+  it("makes byte-identical html twice and stays small", async () => {
+    const first = await make(componentText);
+    const second = await make(componentText);
+    expect(first.ok).toBe(true);
+    expect(first.html).toBe(second.html);
+    expect(Buffer.byteLength(first.html!)).toBeLessThan(300 * 1024);
+  });
+});

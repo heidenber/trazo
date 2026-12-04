@@ -193,6 +193,13 @@ export const CLASS_CSS = `
 .t-relm-directed, .t-relm-dependency { fill: none; }
 `;
 
+/** Appended only to component diagrams: ports use the card fill and the family stroke. */
+export const COMPONENT_CSS = `
+.t-port { stroke: var(--t-f-stroke, ${B["node-stroke"]}); stroke-width: 1.6; }
+.t-port-provided { fill: var(--t-card, ${B.card}); }
+.t-port-required { fill: none; stroke-linecap: round; }
+`;
+
 /** Appended only to scenes with a legend. */
 export const LEGEND_CSS = `
 .t-legend-label { fill: var(--t-muted, ${B.muted}); }
