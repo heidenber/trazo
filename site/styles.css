@@ -402,7 +402,9 @@ pre {
 }
 .nav-links {
   display: flex;
+  align-items: center;
   gap: 26px;
+  white-space: nowrap;
   list-style: none;
   margin: 0;
   padding: 0;
@@ -412,12 +414,14 @@ pre {
   text-decoration: none;
   font-weight: 500;
   padding: 10px 0;
+  white-space: nowrap;
 }
 .nav-links a:hover {
   color: var(--text);
 }
 .top .r {
   display: flex;
+  flex: none;
   gap: 10px;
   align-items: center;
 }
@@ -1030,6 +1034,37 @@ section {
   overflow-x: visible;
 }
 @media (max-width: 900px) {
+  .verpill {
+    display: none;
+  }
+}
+
+/* Spanish labels are longer: tighten the header so the nav stays on one line. */
+.top .btn {
+  white-space: nowrap;
+}
+@media (max-width: 1280px) {
+  .top.wrap {
+    padding-inline: 40px;
+    gap: 12px;
+  }
+  .nav-links {
+    gap: 18px;
+  }
+  .top .r {
+    gap: 8px;
+  }
+  .top .lang button,
+  .top .thm button {
+    min-width: 38px;
+    min-height: 38px;
+  }
+  .top .btn {
+    padding: 8px 14px;
+    min-height: 38px;
+  }
+}
+@media (max-width: 1100px) {
   .verpill {
     display: none;
   }
