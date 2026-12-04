@@ -9,6 +9,10 @@
       content="Describe a diagram to your AI assistant and get a self-contained HTML diagram."
     />
     <title>trazo | English</title>
+    <link rel="canonical" href="https://heidenber.github.io/trazo/" />
+    <link rel="alternate" hreflang="en" href="https://heidenber.github.io/trazo/" />
+    <link rel="alternate" hreflang="es" href="https://heidenber.github.io/trazo/?lang=es" />
+    <link rel="alternate" hreflang="x-default" href="https://heidenber.github.io/trazo/" />
     <link
       rel="icon"
       type="image/svg+xml"
@@ -158,6 +162,9 @@
           </ul>
         </nav>
         <div class="r">
+          <a class="verpill mono" href="https://github.com/heidenber/trazo/releases"
+            >v%%VERSION%% · <span lang="en">what's new</span><span lang="es">novedades</span></a
+          >
           <div class="lang" role="group" aria-label="Language / Idioma">
             <button type="button" data-l="en" aria-pressed="true" lang="en">EN</button
             ><button type="button" data-l="es" aria-pressed="false" lang="es">ES</button>
@@ -1336,10 +1343,86 @@
             ><code class="mono">trazo make demo.json</code>
           </p>
         </section>
+        <section class="alt" id="checked" aria-labelledby="kh">
+          <div class="wrap">
+            <div class="sec-h">
+              <p class="eb">
+                <span>06</span> <span lang="en">Checked first</span
+                ><span lang="es">Revisado antes</span>
+              </p>
+              <h2 id="kh">
+                <span lang="en">Checked before it reaches you</span
+                ><span lang="es">Verificado antes de llegarte</span>
+              </h2>
+              <p>
+                <span lang="en"
+                  >trazo reads the description before drawing anything. If something does not add
+                  up, it says where and suggests a fix, so your assistant corrects it instead of
+                  handing you a broken diagram.</span
+                ><span lang="es"
+                  >trazo lee la descripción antes de dibujar nada. Si algo no cuadra, dice dónde y
+                  sugiere cómo arreglarlo, así tu asistente lo corrige en lugar de entregarte un
+                  diagrama roto.</span
+                >
+              </p>
+            </div>
+            <div class="dev">
+              <div class="card win">
+                <div class="bar">
+                  <span class="mono">$ trazo check architecture.json</span>
+                  <span class="muted"
+                    ><span lang="en">valid input</span><span lang="es">entrada válida</span></span
+                  >
+                </div>
+                <pre><code id="check-ok"><!--CHECK_OK--></code></pre>
+              </div>
+              <div class="card win">
+                <div class="bar">
+                  <span class="mono">$ trazo check typo.json</span>
+                  <span class="muted"
+                    ><span lang="en">an edge points to a node that does not exist</span
+                    ><span lang="es">una conexión apunta a un nodo que no existe</span></span
+                  >
+                </div>
+                <pre><code id="check-error"><!--CHECK_ERROR--></code></pre>
+              </div>
+            </div>
+            <ul class="stats card" style="grid-template-columns: repeat(3, 1fr)">
+              <li>
+                <b>0 / 46</b
+                ><span
+                  ><span lang="en">trazo runs with layout defects</span
+                  ><span lang="es">ejecuciones de trazo con defectos de diseño</span></span
+                >
+              </li>
+              <li>
+                <b>20 / 24</b
+                ><span
+                  ><span lang="en">hand-written SVGs with layout defects</span
+                  ><span lang="es">SVG escritos a mano con defectos de diseño</span></span
+                >
+              </li>
+              <li>
+                <b>7 / 24</b
+                ><span
+                  ><span lang="en">Mermaid diagrams with layout defects</span
+                  ><span lang="es">diagramas de Mermaid con defectos de diseño</span></span
+                >
+              </li>
+            </ul>
+            <p class="src">
+              <span lang="en">Measured in our benchmark. </span
+              ><span lang="es">Medido en nuestras pruebas. </span>
+              <a href="https://github.com/heidenber/trazo/blob/main/bench/README.md"
+                ><span lang="en">See the benchmark</span><span lang="es">Ver las pruebas</span></a
+              >
+            </p>
+          </div>
+        </section>
         <section class="wrap" id="faq" aria-labelledby="fh">
           <div class="sec-h">
             <p class="eb">
-              <span>06</span> <span lang="en">FAQ</span><span lang="es">Preguntas frecuentes</span>
+              <span>07</span> <span lang="en">FAQ</span><span lang="es">Preguntas frecuentes</span>
             </p>
             <h2 id="fh">
               <span lang="en">Good to know</span><span lang="es">Conviene saber</span>
@@ -1464,6 +1547,26 @@
             <span lang="en">Free and open source, Apache-2.0.</span
             ><span lang="es">Gratis y de código abierto, Apache-2.0.</span>
           </p>
+          <p>
+            <span lang="en">Try it now: paste this to your assistant.</span
+            ><span lang="es">Pruébalo ahora: pégale esto a tu asistente.</span>
+          </p>
+          <div class="cmd prompt" lang="en">
+            <code id="prompt-en"
+              >Use trazo to draw how a new order moves through my project, and send me the HTML
+              file.</code
+            ><button class="copy" type="button" data-copy="prompt-en">
+              <span lang="en">Copy</span><span lang="es">Copiar</span>
+            </button>
+          </div>
+          <div class="cmd prompt" lang="es">
+            <code id="prompt-es"
+              >Usa trazo para dibujar cómo viaja un pedido nuevo por mi proyecto y envíame el
+              archivo HTML.</code
+            ><button class="copy" type="button" data-copy="prompt-es">
+              <span lang="en">Copy</span><span lang="es">Copiar</span>
+            </button>
+          </div>
           <div>
             <a class="btn pri" href="#start"
               ><span lang="en">Get started</span><span lang="es">Empezar</span></a

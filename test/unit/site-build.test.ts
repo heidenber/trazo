@@ -9,6 +9,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 const root = new URL("../../", import.meta.url);
 const dist = (path: string) => new URL(`site/dist/${path}`, root);
 const names = ["architecture", "workflow", "erd"];
+const flat = (html: string) => html.replace(/\s+/g, " ").replace(/\s*([<>])\s*/g, "$1");
 
 describe("site build", () => {
   beforeAll(() => {
@@ -71,5 +72,38 @@ describe("site build", () => {
       expect(index).toContain(meta);
     }
     expect(statSync(dist("assets/og.png")).size).toBeLessThan(300 * 1024);
+  });
+
+  it("fills the version pill from package.json and links the releases page", () => {
+    const { version } = JSON.parse(readFileSync(new URL("package.json", root), "utf8"));
+    const index = flat(readFileSync(dist("index.html"), "utf8"));
+    expect(index).not.toContain("%%");
+    expect(index).toContain(`href="https://github.com/heidenber/trazo/releases">v${version} ·`);
+    expect(readFileSync(new URL("site/index.html", root), "utf8")).not.toContain(`v${version}`);
+  });
+
+  it("declares the language alternates and the canonical root", () => {
+    const index = flat(readFileSync(dist("index.html"), "utf8"));
+    const base = "https://heidenber.github.io/trazo/";
+    expect(index).toContain(`rel="canonical" href="${base}"`);
+    expect(index).toContain(`rel="alternate" hreflang="en" href="${base}"`);
+    expect(index).toContain(`rel="alternate" hreflang="es" href="${base}?lang=es"`);
+    expect(index).toContain(`rel="alternate" hreflang="x-default" href="${base}"`);
+  });
+
+  it("embeds the real trazo check output captured at build time", () => {
+    const index = readFileSync(dist("index.html"), "utf8");
+    const block = (id: string) => new RegExp(`id="${id}"[^>]*>([^<]+)<`).exec(index)?.[1]?.trim();
+    expect(block("check-ok")).toBe("ok");
+    expect(block("check-error")).toContain("unknown node");
+    expect(block("check-error")).toContain("did you mean");
+  });
+
+  it("offers a copyable prompt in each language", () => {
+    const index = readFileSync(dist("index.html"), "utf8");
+    for (const id of ["prompt-en", "prompt-es"]) {
+      expect(index).toContain(`id="${id}"`);
+      expect(index).toContain(`data-copy="${id}"`);
+    }
   });
 });

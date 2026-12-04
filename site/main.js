@@ -91,7 +91,7 @@ agents.addEventListener("click", (e) => {
 
 $$("[data-copy]").forEach((b) =>
   b.addEventListener("click", async () => {
-    const text = document.getElementById(b.dataset.copy).textContent.trim();
+    const text = document.getElementById(b.dataset.copy).textContent.replace(/\s+/g, " ").trim();
     const label = b.innerHTML;
     const es = root.dataset.lang === "es";
     try {
@@ -106,8 +106,9 @@ $$("[data-copy]").forEach((b) =>
 
 const dark = matchMedia("(prefers-color-scheme: dark)").matches;
 setTheme(store.get("trazo-theme") ?? (dark ? "dark" : "light"));
-setLang(
-  store.get("trazo-lang") ?? (navigator.language.toLowerCase().startsWith("es") ? "es" : "en"),
-);
+const param = new URLSearchParams(location.search).get("lang");
+const browserLang = navigator.language.toLowerCase().startsWith("es") ? "es" : "en";
+// ?lang=es|en wins over the saved choice so shared links open in the right language.
+setLang(["en", "es"].includes(param) ? param : (store.get("trazo-lang") ?? browserLang));
 // Theme and language are settled, so the first iframe loads the right render once.
 frames[0].setAttribute("src", frameSrc(frames[0]));
