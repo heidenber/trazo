@@ -38,6 +38,8 @@ export interface LayoutOptions {
   layerSpacing?: number;
   /** Minimum horizontal run between a box and the first bend of an edge in the gap next to it. */
   edgeNodeSpacing?: number;
+  /** Minimum distance from an edge to a box it passes by (`elk.spacing.edgeNode`). */
+  edgeNodeClearance?: number;
   /** Minimum gap between parallel edge runs in the gap between two layers. */
   edgeSpacing?: number;
 }
@@ -95,7 +97,7 @@ interface ElkEdge {
 
 const half = (v: number) => Math.round(v * 2) / 2;
 
-function toElk(box: LayoutBox): ElkNode {
+function toElk(box: LayoutBox, inherited: Record<string, string> = {}): ElkNode {
   const node: ElkNode = { id: box.id, width: box.width, height: box.height };
   if (box.x !== undefined) node.x = box.x;
   if (box.y !== undefined) node.y = box.y;
@@ -112,9 +114,10 @@ function toElk(box: LayoutBox): ElkNode {
   }
   if (box.children?.length) {
     const p = box.padding ?? GROUP_PADDING;
-    node.children = box.children.map(toElk);
+    node.children = box.children.map((c) => toElk(c, inherited));
     node.layoutOptions = {
       ...node.layoutOptions,
+      ...inherited,
       "elk.padding": `[top=${p.top},left=${p.left},bottom=${p.bottom},right=${p.right}]`,
       "elk.nodeSize.constraints": "MINIMUM_SIZE",
       "elk.nodeSize.minimum": `(${box.minWidth ?? box.width},${box.minHeight ?? box.height})`,
@@ -129,9 +132,19 @@ export async function layoutElk(
   direction: "RIGHT" | "DOWN",
   options: LayoutOptions = {},
 ): Promise<LayoutResult> {
+  // A group lays its children out with its own options; explicit spacing must reach it too.
+  const groupSpacing: Record<string, string> = {};
+  if (options.layerSpacing !== undefined)
+    groupSpacing["elk.layered.spacing.nodeNodeBetweenLayers"] = String(options.layerSpacing);
+  if (options.edgeNodeSpacing !== undefined)
+    groupSpacing["elk.layered.spacing.edgeNodeBetweenLayers"] = String(options.edgeNodeSpacing);
+  if (options.edgeNodeClearance !== undefined)
+    groupSpacing["elk.spacing.edgeNode"] = String(options.edgeNodeClearance);
+  if (options.edgeSpacing !== undefined)
+    groupSpacing["elk.layered.spacing.edgeEdgeBetweenLayers"] = String(options.edgeSpacing);
   const root: ElkNode = {
     id: "root",
-    children: boxes.map(toElk),
+    children: boxes.map((b) => toElk(b, groupSpacing)),
     edges: edges.map((e) => {
       const edge: ElkEdge = {
         id: e.id,
@@ -163,6 +176,10 @@ export async function layoutElk(
     root.layoutOptions!["elk.layered.spacing.edgeNodeBetweenLayers"] = String(
       options.edgeNodeSpacing,
     );
+  }
+
+  if (options.edgeNodeClearance !== undefined) {
+    root.layoutOptions!["elk.spacing.edgeNode"] = String(options.edgeNodeClearance);
   }
 
   if (options.edgeSpacing !== undefined) {

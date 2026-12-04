@@ -5,6 +5,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { checkGeometry } from "../../src/check/geometry.js";
 import { layoutDiagram } from "../../src/layout/index.js";
+import { renderSvg } from "../../src/render/svg.js";
 import { validateDiagram } from "../../src/model/index.js";
 import type { Box, Point, Scene } from "../../src/scene.js";
 
@@ -95,5 +96,76 @@ describe("component layout", () => {
     const a = await scene();
     expect(await scene()).toEqual(a);
     expect(checkGeometry(a)).toEqual([]);
+  });
+});
+
+describe("component geometry checks", () => {
+  const codes = (s: Scene) => checkGeometry(s).map((i) => i.code);
+
+  it("flag a port label on the icon, outside its rows, and a close or edge-along layout", async () => {
+    const s = await scene();
+    const orders = s.nodes.find((n) => n.id === "orders")!;
+    const moved = structuredClone(s);
+    const p = moved.nodes.find((n) => n.id === "orders")!.ports![0]!;
+    p.label.y = orders.y + 20;
+    p.label.x = orders.x + 14;
+    expect(codes(moved)).toContain("geometry/text-overlap");
+    p.label.y = orders.y + orders.h + 30;
+    expect(codes(moved)).toContain("geometry/port-label-band");
+    const close = structuredClone(s);
+    close.nodes.find((n) => n.id === "orders")!.w += 200;
+    expect(codes(close)).toContain("geometry/port-gap");
+    const along = structuredClone(s);
+    const stock = along.nodes.find((n) => n.id === "stock")!;
+    along.edges.find((e) => e.to === "payments")!.points = [
+      { x: stock.x - 5, y: stock.y },
+      { x: stock.x + stock.w + 5, y: stock.y },
+    ];
+    expect(codes(along)).toContain("geometry/edge-along-node");
+  });
+});
+
+describe("component render", () => {
+  it("centers the icon chip in the card header, above the port rows", async () => {
+    const s = await scene();
+    const orders = s.nodes.find((n) => n.id === "orders")!;
+    const svg = renderSvg(s);
+    const chip = /data-id="orders"[^]*?class="t-chip" x="[0-9.]+" y="([0-9.]+)"/.exec(svg)!;
+    expect(Number(chip[1])).toBeCloseTo(orders.y + (orders.header! - 30) / 2, 1);
+  });
+});
+
+describe("component edge clearance", () => {
+  const CORNER = 12;
+  const AIR = 16;
+
+  it("attaches every edge end to a card side, away from the corners", async () => {
+    const s = await scene();
+    const byId = new Map(s.nodes.map((n) => [n.id, n]));
+    for (const e of s.edges) {
+      for (const [p, n] of [
+        [first(e.points), byId.get(e.from)!],
+        [last(e.points), byId.get(e.to)!],
+      ] as const) {
+        expect(Math.min(p.y - n.y, n.y + n.h - p.y), `${e.id} at ${n.id}`).toBeGreaterThanOrEqual(
+          CORNER,
+        );
+      }
+    }
+  });
+
+  it("keeps edges 16px from every unrelated card", async () => {
+    const s = await scene();
+    for (const e of s.edges) {
+      for (const n of s.nodes) {
+        if (n.id === e.from || n.id === e.to) continue;
+        e.points.slice(1).forEach((p, k) => {
+          const a = e.points[k]!;
+          const dx = Math.max(n.x - Math.max(a.x, p.x), Math.min(a.x, p.x) - (n.x + n.w), 0);
+          const dy = Math.max(n.y - Math.max(a.y, p.y), Math.min(a.y, p.y) - (n.y + n.h), 0);
+          expect(Math.hypot(dx, dy), `${e.id} vs ${n.id}`).toBeGreaterThanOrEqual(AIR);
+        });
+      }
+    }
   });
 });

@@ -31,6 +31,8 @@ const PORT_SIZE = 11;
 const PORT_STEP = 22;
 const PORT_PAD = 10;
 const PORT_INSET = 18;
+// Room between layers for the port lines and their bends.
+const LAYER_GAP = 100;
 
 const portId = (node: string, role: string, name: string) => `${node}:${role}:${name}`;
 
@@ -70,14 +72,26 @@ export async function layoutComponent(d: Component): Promise<Scene> {
     }),
   );
 
+  // Links attach to a hidden port mid-header so they never leave at a card corner.
+  const isComponent = (id: string) => sizes.has(id);
+  const linkOut = (id: string) => d.links.some((l) => l.from === id);
+  const linkIn = (id: string) => d.links.some((l) => l.to === id);
   const layoutPorts = (id: string): LayoutPort[] => {
     const s = sizes.get(id)!;
-    return rows.get(id)!.map((r, i) => ({
-      id: portId(id, r.role, r.name),
-      side: r.role === "provided" ? ("WEST" as const) : ("EAST" as const),
-      x: r.role === "provided" ? 0 : s.width,
-      y: s.header + i * PORT_STEP + PORT_STEP / 2,
-    }));
+    const mid = Math.round(s.header / 2);
+    const hidden: LayoutPort[] = [
+      ...(linkOut(id) ? [{ id: `${id}:link:out`, side: "EAST" as const, x: s.width, y: mid }] : []),
+      ...(linkIn(id) ? [{ id: `${id}:link:in`, side: "WEST" as const, x: 0, y: mid }] : []),
+    ];
+    return [
+      ...hidden,
+      ...rows.get(id)!.map((r, i) => ({
+        id: portId(id, r.role, r.name),
+        side: r.role === "provided" ? ("WEST" as const) : ("EAST" as const),
+        x: r.role === "provided" ? 0 : s.width,
+        y: s.header + i * PORT_STEP + PORT_STEP / 2,
+      })),
+    ];
   };
   const nested = new Set(d.groups.flatMap((g) => g.children));
   const roots = [...d.components.map((c) => c.id), ...d.groups.map((g) => g.id)].filter(
@@ -106,11 +120,17 @@ export async function layoutComponent(d: Component): Promise<Scene> {
     })),
     ...d.links.map((l, i) => {
       const label = edgeLabels[i];
-      const edge = { id: `l${i}`, from: l.from, to: l.to };
+      const edge: LayoutEdge = { id: `l${i}`, from: l.from, to: l.to };
+      if (isComponent(l.from)) edge.fromPort = `${l.from}:link:out`;
+      if (isComponent(l.to)) edge.toPort = `${l.to}:link:in`;
       return label ? { ...edge, label: { width: label.width, height: label.height } } : edge;
     }),
   ];
-  const layout = await layoutElk(roots.map(withPorts), elkEdges, "RIGHT");
+  const layout = await layoutElk(roots.map(withPorts), elkEdges, "RIGHT", {
+    layerSpacing: LAYER_GAP,
+    edgeNodeSpacing: 24,
+    edgeNodeClearance: 20,
+  });
   const boxOf = (id: string) => layout.boxes.get(id)!;
   const parentOf = new Map(d.groups.flatMap((g) => g.children.map((c) => [c, g.id] as const)));
 
@@ -155,6 +175,7 @@ export async function layoutComponent(d: Component): Promise<Scene> {
       icon: ICONS[c.kind],
       shape: "box",
       ...box,
+      header: size.header,
       label: text(size.lines, at.label, CARD_LABEL_SIZE, 600),
     };
     if (size.note.length > 0) out.subtitle = text(size.note, at.note, NOTE_SIZE, 400);

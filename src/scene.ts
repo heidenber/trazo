@@ -107,7 +107,7 @@ export interface SceneNode extends Box {
   class?: SceneClass;
   /** Table nodes only. */
   rows?: SceneRow[];
-  /** Table header height. */
+  /** Table header height; on a component, the card area above its port rows. */
   header?: number;
   /** Component nodes only. */
   ports?: ScenePort[];

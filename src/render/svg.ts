@@ -181,7 +181,7 @@ function chip(node: SceneNode): string {
   const markup = node.icon === undefined ? undefined : ICONS[node.icon];
   if (markup === undefined) return "";
   const x = node.x + CHIP_PAD;
-  const y = node.y + (node.h - CHIP_SIZE) / 2;
+  const y = node.y + ((node.header ?? node.h) - CHIP_SIZE) / 2;
   const inset = (CHIP_SIZE - GLYPH_SIZE) / 2;
   const box: Box = { x, y, w: CHIP_SIZE, h: CHIP_SIZE };
   return `${rect(box, "t-chip", CHIP_RADIUS)}<svg class="t-icon t-icon-${escapeXml(node.kind)}" x="${num(x + inset)}" y="${num(y + inset)}" width="${GLYPH_SIZE}" height="${GLYPH_SIZE}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round">${markup}</svg>`;
