@@ -5,6 +5,7 @@ import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { beforeAll, describe, expect, it } from "vitest";
+import { DIAGRAM_TYPES } from "../../src/model/index.js";
 
 const root = new URL("../../", import.meta.url);
 const dist = (path: string) => new URL(`site/dist/${path}`, root);
@@ -97,6 +98,18 @@ describe("site build", () => {
     expect(block("check-ok")).toBe("ok");
     expect(block("check-error")).toContain("unknown node");
     expect(block("check-error")).toContain("did you mean");
+  });
+
+  it("shows the CLI's type count and one question and preview per type", () => {
+    const index = flat(readFileSync(dist("index.html"), "utf8"));
+    const count = DIAGRAM_TYPES.length;
+    expect(index).toContain(`<b>${count}</b><span><span lang="en">diagram types</span>`);
+    const asked = [...index.matchAll(/class="qn mono">([^<]+)</g)].map((m) => m[1]);
+    expect(asked).toEqual([...DIAGRAM_TYPES]);
+    expect([...index.matchAll(/class="pv" id="pv\d+"/g)]).toHaveLength(count);
+    expect(index).toContain(`${count} kinds of diagram`);
+    expect(index).toContain(`${count} tipos de diagrama`);
+    expect(index).toContain(`Only ${count} diagram types`);
   });
 
   it("offers a copyable prompt in each language", () => {

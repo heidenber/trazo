@@ -15,7 +15,7 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { promisify } from "node:util";
 
 const run = promisify(execFile);
@@ -76,8 +76,10 @@ rmSync(scratch, { recursive: true, force: true });
 if (!valid.ok || broken.ok) fail("trazo check did not accept the example and reject the typo.");
 
 const { version } = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
+const { DIAGRAM_TYPES } = await import(pathToFileURL(join(root, "dist", "model", "index.js")).href);
 const page = readFileSync(join(site, "index.html"), "utf8")
   .replaceAll("%%VERSION%%", version)
+  .replaceAll("%%TYPE_COUNT%%", String(DIAGRAM_TYPES.length))
   .replace("<!--CHECK_OK-->", escapeHtml(valid.text))
   .replace("<!--CHECK_ERROR-->", escapeHtml(broken.text));
 writeFileSync(join(out, "index.html"), page);
