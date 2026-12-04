@@ -606,6 +606,21 @@ describe("skill install", () => {
     claude: [".claude", "skills", "trazo", "SKILL.md"],
     pi: [".pi", "agent", "skills", "trazo", "SKILL.md"],
     codex: [".agents", "skills", "trazo", "SKILL.md"],
+    cursor: [".cursor", "skills", "trazo", "SKILL.md"],
+    cline: [".cline", "skills", "trazo", "SKILL.md"],
+    copilot: [".copilot", "skills", "trazo", "SKILL.md"],
+    gemini: [".gemini", "skills", "trazo", "SKILL.md"],
+    opencode: [".config", "opencode", "skills", "trazo", "SKILL.md"],
+  } as const;
+  const PROJECT_TARGETS = {
+    claude: [".claude", "skills", "trazo", "SKILL.md"],
+    pi: [".pi", "skills", "trazo", "SKILL.md"],
+    codex: [".agents", "skills", "trazo", "SKILL.md"],
+    cursor: [".cursor", "skills", "trazo", "SKILL.md"],
+    cline: [".cline", "skills", "trazo", "SKILL.md"],
+    copilot: [".github", "skills", "trazo", "SKILL.md"],
+    gemini: [".gemini", "skills", "trazo", "SKILL.md"],
+    opencode: [".opencode", "skills", "trazo", "SKILL.md"],
   } as const;
 
   function runHome(args: string[]) {
@@ -632,6 +647,61 @@ describe("skill install", () => {
     }
   });
 
+  it("--scope project writes under the current directory for every agent", () => {
+    for (const [agent, parts] of Object.entries(PROJECT_TARGETS)) {
+      const r = runHome(["skill", "install", "--agent", agent, "--scope", "project"]);
+      const target = join(dir, ...parts);
+      expect({ code: r.code, stdout: r.stdout, stderr: r.stderr }).toEqual({
+        code: 0,
+        stdout: `installed ${target}\n`,
+        stderr: "",
+      });
+      expect(readFileSync(target, "utf8")).toBe(SKILL);
+      expect(readdirSync(r.home)).toEqual([]);
+      rmSync(join(dir, parts[0]), { recursive: true });
+    }
+  });
+
+  it("--scope user is the same as the default", () => {
+    const r = runHome(["skill", "install", "--agent", "gemini", "--scope", "user"]);
+    expect(r.stdout).toBe(`installed ${join(r.home, ...TARGETS.gemini)}\n`);
+  });
+
+  it("reports updated on a second project install", () => {
+    const args = ["skill", "install", "--agent", "cursor", "--scope", "project"];
+    runHome(args);
+    const r = runHome(args);
+    expect({ code: r.code, stdout: r.stdout, stderr: r.stderr }).toEqual({
+      code: 0,
+      stdout: `updated ${join(dir, ...PROJECT_TARGETS.cursor)}\n`,
+      stderr: "",
+    });
+  });
+
+  it("rejects a bad --scope and writes nothing", () => {
+    for (const [scope, message] of [
+      ["projct", 'unknown scope "projct" (did you mean "project"?)'],
+      ["zzzz", 'unknown scope "zzzz" (use one of: user, project)'],
+    ] as const) {
+      const r = runHome(["skill", "install", "--agent", "pi", "--scope", scope]);
+      expect({ code: r.code, stdout: r.stdout, stderr: r.stderr }).toEqual({
+        code: 2,
+        stdout: "",
+        stderr: usageError(message),
+      });
+      expect(readdirSync(r.home)).toEqual([]);
+      expect(existsSync(join(dir, ".pi"))).toBe(false);
+    }
+  });
+
+  it("rejects --scope outside skill install", () => {
+    expect(run(["make", write("in.json", valid), "--scope", "user"])).toEqual({
+      code: 2,
+      stdout: "",
+      stderr: usageError('option "--scope" only applies to skill install'),
+    });
+  });
+
   it("overwrites an existing copy and reports updated", () => {
     runHome(["skill", "install", "--agent", "claude"]);
     const target = join(dir, "home", ...TARGETS.claude);
@@ -647,11 +717,14 @@ describe("skill install", () => {
 
   it("rejects bad usage and writes nothing", () => {
     const cases: [string[], string][] = [
-      [["skill", "install"], "missing --agent (use one of: claude, pi, codex)"],
+      [
+        ["skill", "install"],
+        "missing --agent (use one of: claude, pi, codex, cursor, cline, copilot, gemini, opencode)",
+      ],
       [["skill", "install", "--agent", "claud"], 'unknown agent "claud" (did you mean "claude"?)'],
       [
         ["skill", "install", "--agent", "zzzz"],
-        'unknown agent "zzzz" (use one of: claude, pi, codex)',
+        'unknown agent "zzzz" (use one of: claude, pi, codex, cursor, cline, copilot, gemini, opencode)',
       ],
       [["skill"], "missing <action> (use install)"],
       [
@@ -738,6 +811,8 @@ describe("skill install", () => {
   });
 
   it("lists skill install in --help", () => {
-    expect(run(["--help"]).stdout).toContain("trazo skill install --agent claude|pi|codex");
+    expect(run(["--help"]).stdout).toContain(
+      "trazo skill install --agent claude|pi|codex|cursor|cline|copilot|gemini|opencode [--scope user|project]",
+    );
   });
 });

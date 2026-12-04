@@ -21,7 +21,7 @@ English | [Español](README_ES.md)
 
 ## Quick start
 
-You need an agent that can run commands, such as Claude Code, Codex or Pi.
+You need an agent that can run commands, such as Claude Code, Codex, Pi, Cursor, Cline, Copilot CLI, Gemini CLI or OpenCode.
 
 1. Install trazo. Run this in a terminal (it needs [Node.js](https://nodejs.org) 22 or later):
 
@@ -29,7 +29,7 @@ You need an agent that can run commands, such as Claude Code, Codex or Pi.
    npm i -g @heidenber/trazo
    ```
 
-2. Optional: install the skill, which tells your agent how to use trazo well. Run `trazo skill install --agent claude` (or `pi`, `codex`; see [Skill for agents](#skill-for-agents)), or ask your agent:
+2. Optional: install the skill, which tells your agent how to use trazo well. Run `trazo skill install --agent claude` (or `pi`, `codex`, `cursor`, `cline`, `copilot`, `gemini`, `opencode`; see [Skill for agents](#skill-for-agents)), or ask your agent:
 
    > Install the trazo skill for yourself, following https://github.com/heidenber/trazo#skill-for-agents
 
@@ -120,7 +120,7 @@ npm i -g .
 | `trazo check <input> [--json]` | Validate only; writes nothing. |
 | `trazo schema <type>` | Print the compact field reference for a diagram type. |
 | `trazo example <type>` | Print a complete example diagram, valid input for `make`. |
-| `trazo skill install --agent claude\|pi\|codex` | Install the trazo skill for an agent in your home directory; an existing copy is updated. |
+| `trazo skill install --agent claude\|pi\|codex\|cursor\|cline\|copilot\|gemini\|opencode [--scope user\|project]` | Install the trazo skill for an agent, in your home directory by default or in the current project with `--scope project`; an existing copy is updated. |
 
 `<input>` is a JSON file, or `-` to read stdin. `<type>` is `architecture`, `workflow`, `erd`, `sequence`, `chen`, `state` or `class`. Without `-o`, `make` writes `<input>` with a `.html` extension; with `-o -`, or when `<input>` is `-` and there is no `-o`, it writes the HTML to stdout. `--json` prints one JSON line instead of plain text and covers results (`make`, `check`); usage errors (exit 2) are always plain text on stderr.
 
@@ -160,12 +160,24 @@ The bundled examples (`trazo example <type>`) as trazo draws them; the ERD is th
 `skill/` has a short skill that tells an agent to read the code before drawing and draw only what it found, cite each part in `source`, start from `trazo example`, check the JSON and fix errors from the messages. trazo never installs it on its own (no postinstall). After installing the package globally, run one command for your agent, in any shell:
 
 ```sh
-trazo skill install --agent claude   # ~/.claude/skills/trazo/SKILL.md
-trazo skill install --agent pi       # ~/.pi/agent/skills/trazo/SKILL.md
-trazo skill install --agent codex    # ~/.agents/skills/trazo/SKILL.md
+trazo skill install --agent claude                   # user: ~/.claude/skills/trazo/SKILL.md
+trazo skill install --agent cursor --scope project   # project: ./.cursor/skills/trazo/SKILL.md
 ```
 
-It prints `installed <path>`, or `updated <path>` when an older copy was there; run it again after upgrading trazo. These are the documented user-level locations for each agent; check them against your agent's version. `skill/AGENTS.md` keeps the same text as an `AGENTS.md` block for Codex versions without skills.
+Without `--scope` it installs for the user (`--scope user`); `--scope project` installs under the current directory. It prints `installed <path>`, or `updated <path>` when an older copy was there; run it again after upgrading trazo. trazo only copies the file to that location; it does not promise that every version of an agent loads it, so check the path against your agent's version in its documentation:
+
+| agent | user path | project path | official doc |
+|---|---|---|---|
+| `claude` | `~/.claude/skills/trazo/` | `.claude/skills/trazo/` | https://code.claude.com/docs/en/skills |
+| `pi` | `~/.pi/agent/skills/trazo/` | `.pi/skills/trazo/` | https://github.com/badlogic/pi-mono/blob/main/packages/coding-agent/docs/skills.md |
+| `codex` | `~/.agents/skills/trazo/` | `.agents/skills/trazo/` | https://developers.openai.com/codex/skills |
+| `cursor` | `~/.cursor/skills/trazo/` | `.cursor/skills/trazo/` | https://cursor.com/docs/context/skills |
+| `cline` | `~/.cline/skills/trazo/` | `.cline/skills/trazo/` | https://docs.cline.bot/customization/skills |
+| `copilot` | `~/.copilot/skills/trazo/` | `.github/skills/trazo/` | https://docs.github.com/en/copilot/concepts/agents/about-agent-skills |
+| `gemini` | `~/.gemini/skills/trazo/` | `.gemini/skills/trazo/` | https://geminicli.com/docs/cli/skills/ |
+| `opencode` | `~/.config/opencode/skills/trazo/` | `.opencode/skills/trazo/` | https://opencode.ai/docs/skills/ |
+
+The project path of `pi` (`.pi/skills`) comes from Pi's own configuration docs (docs/configuration.md in the installed package), not from the page linked above. Several hosts also read `.claude/skills` or `.agents/skills` (for example Cursor, Cline, Copilot, Gemini, OpenCode, Pi and Codex): install for one agent per scope, or the skill may load twice. `skill/AGENTS.md` keeps the same text as an `AGENTS.md` block for Codex versions without skills.
 
 ## Library
 

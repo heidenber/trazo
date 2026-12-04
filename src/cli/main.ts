@@ -22,6 +22,7 @@ interface Options {
   theme?: string | undefined;
   json?: boolean | undefined;
   agent?: string | undefined;
+  scope?: string | undefined;
   help?: boolean | undefined;
   version?: boolean | undefined;
 }
@@ -31,6 +32,7 @@ const OPTIONS = {
   theme: { type: "string" },
   json: { type: "boolean" },
   agent: { type: "string" },
+  scope: { type: "string" },
   help: { type: "boolean", short: "h" },
   version: { type: "boolean", short: "v" },
 } as const satisfies NonNullable<ParseArgsConfig["options"]>;
@@ -129,10 +131,12 @@ async function execute(argv: string[]): Promise<{ code: number; out: string; err
     if (options.out !== undefined) throw new UsageError('option "--out" only applies to make');
     if (options.theme !== undefined) throw new UsageError('option "--theme" only applies to make');
     if (options.json) throw new UsageError('option "--json" only applies to make and check');
-    return { code: 0, out: skill(positionals.slice(1), options.agent), err: "" };
+    return { code: 0, out: skill(positionals.slice(1), options.agent, options.scope), err: "" };
   }
   if (options.agent !== undefined)
     throw new UsageError('option "--agent" only applies to skill install');
+  if (options.scope !== undefined)
+    throw new UsageError('option "--scope" only applies to skill install');
   if (command === "schema" || command === "example")
     return describeType(command, options, positionals.slice(1));
   if (input === undefined) throw new UsageError("missing <input>");

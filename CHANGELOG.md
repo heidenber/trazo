@@ -4,6 +4,10 @@ All notable changes to trazo are listed here. The format follows [Keep a Changel
 
 ## [Unreleased]
 
+### Added
+
+- `trazo skill install` gains the agents `cursor`, `cline`, `copilot`, `gemini` and `opencode` and `--scope user|project` (default `user`, unchanged). `--scope project` installs under the current directory for all eight agents (for example `.cursor/skills/trazo`, `.github/skills/trazo` for Copilot, `.pi/skills/trazo` for Pi). The README lists each agent's user and project path with a link to its official documentation. An existing copy is still replaced and reported as `updated <path>`.
+
 ## [0.2.0] - 2026-11-25
 
 ### Added
