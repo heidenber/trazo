@@ -1135,3 +1135,80 @@ section {
     border-bottom: 1px solid var(--line);
   }
 }
+
+/* Narrow screens: every rule below keeps the 05 design and only lets content fit. */
+.wrap {
+  padding-inline: clamp(40px, 9.4vw, 120px);
+}
+.sec-h h2 {
+  font-size: clamp(30px, 5vw, 42px);
+}
+.cta h2 {
+  font-size: clamp(32px, 6vw, 48px);
+}
+.tabs button,
+.chips button {
+  min-height: 44px;
+  white-space: nowrap;
+}
+.cmd code {
+  min-width: 0;
+}
+.qs > *,
+.tsplit > *,
+.dev > * {
+  min-width: 0;
+}
+.dev pre,
+#checked pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.cta div {
+  flex-wrap: wrap;
+}
+.stats.three {
+  grid-template-columns: repeat(3, 1fr);
+}
+@media (max-width: 1100px) {
+  .stats {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .tsplit,
+  .dev {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 900px) {
+  .wrap {
+    padding-inline: 20px;
+  }
+  .stats {
+    grid-template-columns: 1fr 1fr;
+  }
+  .stats.three {
+    grid-template-columns: 1fr;
+  }
+  .frame {
+    height: min(420px, 65vh);
+  }
+}
+/* A card's implicit grid column would otherwise grow to the unbroken command line. */
+.qs > .card {
+  grid-template-columns: minmax(0, 1fr);
+}
+.tabs button,
+.chips button {
+  min-width: 44px;
+}
+@media (max-width: 480px) {
+  #stage .dots {
+    display: none;
+  }
+  #stage .bar {
+    padding-inline: 8px;
+  }
+  .tabs {
+    flex-wrap: wrap;
+  }
+}
