@@ -10,6 +10,7 @@ import { THEMES } from "../model/common.js";
 import { DIAGRAM_TYPES } from "../model/index.js";
 import { formatIssues, hasErrors, suggest, type Issue } from "../validate/issues.js";
 import { VERSION } from "../version.js";
+import { loadConfig } from "./config.js";
 import { REFERENCE } from "./reference.js";
 import { readInput, writeAtomic, writeError } from "./io.js";
 import { skill } from "./skill.js";
@@ -152,6 +153,7 @@ async function execute(argv: string[]): Promise<{ code: number; out: string; err
   if (command === "check") {
     if (options.out !== undefined) throw new UsageError('option "--out" only applies to make');
     if (options.theme !== undefined) throw new UsageError('option "--theme" only applies to make');
+    loadConfig();
     const result = check(readInput(input));
     const { out, err } = report(result.issues, json);
     return { code: result.ok ? 0 : 1, out, err };
@@ -172,7 +174,12 @@ async function execute(argv: string[]): Promise<{ code: number; out: string; err
       throw new UsageError("output would overwrite the input");
   }
 
-  const result = await make(readInput(input), theme === undefined ? {} : { theme });
+  const config = loadConfig();
+  const result = await make(readInput(input), {
+    ...(theme === undefined ? {} : { theme }),
+    ...(config.theme === undefined ? {} : { defaultTheme: config.theme }),
+    ...(config.roles === undefined ? {} : { roles: config.roles }),
+  });
   if (!result.ok || result.html === undefined) {
     const { out, err } = report(result.issues, json);
     return { code: 1, out, err };

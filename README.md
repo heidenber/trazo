@@ -126,6 +126,8 @@ npm i -g .
 
 Four themes: `light` and `dark`, plus `lagoon` (light, teal) and `dusk` (dark, violet). Set one with the JSON `theme` field or `--theme`; the toggle in the page flips between the light and the dark member of each pair.
 
+Project config: `make` and `check` read `.trazo.json` from the current directory only (no parent lookup). Both keys are optional and nothing else is accepted: `{"theme": "dusk", "themes": {"dusk": {"accent": "#8a5cf6"}}}`. `theme` is the default for diagrams that set none; the order is `--theme`, the diagram's `theme`, `.trazo.json`, `light`. `themes` overrides the roles `accent`, `bg`, `surface`, `text` and `muted` (`#rrggbb`) of a built-in theme; a color that fails WCAG AA contrast is an error. An invalid file makes `make` and `check` exit 2 with a one-line message naming `.trazo.json`, and nothing is written.
+
 Nodes are soft cards with a tinted icon chip in the kind's color (start, end and decision shapes take a tinted fill and outline instead), and edges are rounded and colored by style (sync blue, async violet, data teal, reply grey) in every theme; you never write colors in the JSON. A legend under the diagram, inside the SVG so PNG and SVG exports keep it, names the kinds and styles the diagram uses; it is left out when there is only one of each.
 
 Exit codes: 0 ok, 1 invalid input, 2 usage error, 3 internal error.

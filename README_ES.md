@@ -126,6 +126,8 @@ npm i -g .
 
 Cuatro temas: `light` y `dark`, más `lagoon` (claro, turquesa) y `dusk` (oscuro, violeta). Se eligen con el campo JSON `theme` o con `--theme`; el botón de la página alterna entre el tema claro y el oscuro de cada par.
 
+Configuración del proyecto: `make` y `check` leen `.trazo.json` solo en el directorio actual (sin buscar en carpetas superiores). Ambas claves son opcionales y no se acepta nada más: `{"theme": "dusk", "themes": {"dusk": {"accent": "#8a5cf6"}}}`. `theme` es el tema por defecto de los diagramas que no definen uno; el orden es `--theme`, el `theme` del diagrama, `.trazo.json`, `light`. `themes` cambia los roles `accent`, `bg`, `surface`, `text` y `muted` (`#rrggbb`) de un tema incluido; un color que no cumple el contraste WCAG AA es un error. Un archivo inválido hace que `make` y `check` terminen con código 2 y un mensaje de una línea que nombra `.trazo.json`; no se escribe nada.
+
 Los nodos son tarjetas suaves con un ícono sobre una pastilla del color del tipo (inicio, fin y decisión llevan relleno y borde teñidos), y las aristas son redondeadas y se colorean por estilo (sync azul, async violeta, data verde azulado, reply gris) en todos los temas; nunca escribes colores en el JSON. Una leyenda bajo el diagrama, dentro del SVG para que las exportaciones PNG y SVG la conserven, nombra los tipos y estilos que usa el diagrama; se omite cuando solo hay un tipo y un estilo.
 
 Códigos de salida: 0 correcto, 1 entrada inválida, 2 error de uso, 3 error interno.
