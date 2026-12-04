@@ -348,8 +348,8 @@ pre {
     transition: none !important;
   }
 }
-[data-lang="en"] [lang="es"],
-[data-lang="es"] [lang="en"] {
+[data-lang="en"] [lang="es"]:not([data-l]),
+[data-lang="es"] [lang="en"]:not([data-l]) {
   display: none !important;
 }
 .lang {
