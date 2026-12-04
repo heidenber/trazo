@@ -5,6 +5,7 @@ import type { Diagram } from "../model/index.js";
 import type { Scene } from "../scene.js";
 import { layoutArchitecture } from "./architecture.js";
 import { layoutChen } from "./chen.js";
+import { layoutComponent } from "./component.js";
 import { layoutClass } from "./class.js";
 import { layoutErd } from "./erd.js";
 import { addLegend } from "./legend.js";
@@ -18,7 +19,9 @@ async function layoutScene(diagram: Diagram): Promise<Scene> {
   if (diagram.type === "chen") return layoutChen(diagram);
   if (diagram.type === "sequence") return layoutSequence(diagram);
   if (diagram.type === "erd") return layoutErd(diagram);
-  return diagram.type === "workflow" ? layoutWorkflow(diagram) : layoutArchitecture(diagram);
+  if (diagram.type === "component") return layoutComponent(diagram);
+  if (diagram.type === "workflow") return layoutWorkflow(diagram);
+  return layoutArchitecture(diagram);
 }
 
 /** Lays the diagram out, then adds the legend, the one step every type shares. */

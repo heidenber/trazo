@@ -71,6 +71,7 @@ export function familyOf(scene: Scene, node: SceneNode): Family | undefined {
       return WORKFLOW[node.kind] ?? "task";
     case "sequence":
       return SEQUENCE[node.kind] ?? "compute";
+    case "component":
     case "architecture":
       return ARCHITECTURE[node.kind] ?? "compute";
     default:
