@@ -29,6 +29,7 @@ if (!existsSync(cli)) fail("dist/cli/main.js not found. Run `npm run build` firs
 
 rmSync(out, { recursive: true, force: true });
 mkdirSync(join(out, "examples"), { recursive: true });
+cpSync(join(site, "assets"), join(out, "assets"), { recursive: true });
 for (const file of ["index.html", "styles.css", "main.js"])
   cpSync(join(site, file), join(out, file));
 

@@ -2,7 +2,7 @@
 // Copyright 2026 Heidenber Palacio Garzón
 
 import { execFileSync } from "node:child_process";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, statSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { beforeAll, describe, expect, it } from "vitest";
 
@@ -47,5 +47,29 @@ describe("site build", () => {
     expect(frames).toHaveLength(names.length);
     for (const frame of frames) expect(frame).not.toMatch(/\ssrc=/);
     expect(frames.map((f) => /data-example="([^"]+)"/.exec(f)?.[1])).toEqual(names);
+  });
+
+  it("ships the favicon and Open Graph files and references them in the head", () => {
+    const index = readFileSync(dist("index.html"), "utf8");
+    const base = "https://heidenber.github.io/trazo/";
+    for (const file of [
+      "favicon-light.svg",
+      "favicon-dark.svg",
+      "apple-touch-icon.png",
+      "og.png",
+    ]) {
+      expect(existsSync(dist(`assets/${file}`))).toBe(true);
+      expect(index).toContain(`assets/${file}`);
+    }
+    expect(index).toMatch(
+      /<link[^>]*rel="icon"[^>]*favicon-dark\.svg[^>]*prefers-color-scheme: dark/s,
+    );
+    expect(index).toMatch(/<link[^>]*rel="apple-touch-icon"[^>]*apple-touch-icon\.png/s);
+    expect(index).toContain(`property="og:image" content="${base}assets/og.png"`);
+    expect(index).toContain(`property="og:url" content="${base}"`);
+    for (const meta of ["og:title", "og:description", "og:type", "twitter:card"]) {
+      expect(index).toContain(meta);
+    }
+    expect(statSync(dist("assets/og.png")).size).toBeLessThan(300 * 1024);
   });
 });
