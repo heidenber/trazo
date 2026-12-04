@@ -17,6 +17,8 @@ const out = join(site, "dist");
 const cli = join(root, "dist", "cli", "main.js");
 const examples = ["architecture", "workflow", "erd"];
 const themes = ["light", "dark"];
+// English renders use the CLI examples; Spanish ones are translated copies kept for the site.
+const sources = { en: join(root, "examples"), es: join(site, "examples-es") };
 
 function fail(message) {
   console.error(`site:build: ${message}`);
@@ -32,16 +34,18 @@ for (const file of ["index.html", "styles.css", "main.js"])
 
 await Promise.all(
   examples.flatMap((name) =>
-    themes.map(async (theme) => {
-      const input = join(root, "examples", `${name}.json`);
-      const target = join(out, "examples", `${name}-${theme}.html`);
-      try {
-        await run(process.execPath, [cli, "make", input, "-o", target, "--theme", theme]);
-      } catch (error) {
-        fail(`rendering ${name} (${theme}) failed:
+    Object.entries(sources).flatMap(([lang, dir]) =>
+      themes.map(async (theme) => {
+        const target = join(out, "examples", `${name}-${lang}-${theme}.html`);
+        const args = [cli, "make", join(dir, `${name}.json`), "-o", target, "--theme", theme];
+        try {
+          await run(process.execPath, args);
+        } catch (error) {
+          fail(`rendering ${name} (${lang}, ${theme}) failed:
 ${error.stderr || error.message}`);
-      }
-    }),
+        }
+      }),
+    ),
   ),
 );
 console.log(`site:build: wrote ${out}`);

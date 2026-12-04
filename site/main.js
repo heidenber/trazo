@@ -19,13 +19,16 @@ const store = {
 
 // Theme and language: saved choice first, then the visitor's system settings.
 const frames = $$("iframe[data-example]");
-const frameSrc = (f) => `examples/${f.dataset.example}-${root.dataset.theme}.html`;
+const frameSrc = (f) =>
+  `examples/${f.dataset.example}-${root.dataset.lang}-${root.dataset.theme}.html`;
+const reloadFrames = () =>
+  frames.filter((f) => f.getAttribute("src")).forEach((f) => f.setAttribute("src", frameSrc(f)));
 
 function setTheme(theme) {
   root.dataset.theme = theme;
   store.set("trazo-theme", theme);
   $$(".thm button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.th === theme));
-  frames.filter((f) => f.getAttribute("src")).forEach((f) => f.setAttribute("src", frameSrc(f)));
+  reloadFrames();
 }
 
 function setLang(lang) {
@@ -37,6 +40,7 @@ function setLang(lang) {
     e.setAttribute("aria-label", e.getAttribute(`data-al-${lang}`)),
   );
   document.title = `trazo | ${lang === "es" ? "Español" : "English"}`;
+  reloadFrames();
 }
 
 $$(".thm button").forEach((b) => b.addEventListener("click", () => setTheme(b.dataset.th)));
@@ -105,3 +109,5 @@ setTheme(store.get("trazo-theme") ?? (dark ? "dark" : "light"));
 setLang(
   store.get("trazo-lang") ?? (navigator.language.toLowerCase().startsWith("es") ? "es" : "en"),
 );
+// Theme and language are settled, so the first iframe loads the right render once.
+frames[0].setAttribute("src", frameSrc(frames[0]));
