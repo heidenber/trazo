@@ -10,6 +10,7 @@ Usage:
   trazo check <input> [--json]
   trazo schema <type>
   trazo example <type>
+  trazo doctor [--json]
   trazo skill install --agent claude|pi|codex|cursor|cline|copilot|gemini|opencode [--scope user|project]
 
 Commands:
@@ -17,6 +18,8 @@ Commands:
   check    validate only; writes nothing
   schema   print the compact field reference for a diagram type
   example  print a complete example diagram, valid input for make
+  doctor   check Node, .trazo.json, theme contrast and installed skills; read-only
+           (exit 1 if a check fails)
   skill    install the trazo skill for an agent, in your home directory
            (--scope user, default) or the current directory (--scope project);
            an existing copy is updated

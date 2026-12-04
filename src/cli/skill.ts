@@ -10,7 +10,7 @@ import { writeAtomic, writeError } from "./io.js";
 import { UsageError } from "./usage.js";
 
 /** Documented skill locations per agent, relative to the home directory (user) or the cwd (project). */
-const LOCATIONS = {
+export const LOCATIONS = {
   claude: { user: [".claude", "skills"], project: [".claude", "skills"] },
   pi: { user: [".pi", "agent", "skills"], project: [".pi", "skills"] },
   codex: { user: [".agents", "skills"], project: [".agents", "skills"] },
