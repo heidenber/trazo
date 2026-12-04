@@ -1,0 +1,107 @@
+const root = document.documentElement;
+const $$ = (sel) => [...document.querySelectorAll(sel)];
+const store = {
+  get: (k) => {
+    try {
+      return localStorage.getItem(k);
+    } catch {
+      return null;
+    }
+  },
+  set: (k, v) => {
+    try {
+      localStorage.setItem(k, v);
+    } catch {
+      /* private mode */
+    }
+  },
+};
+
+// Theme and language: saved choice first, then the visitor's system settings.
+const frames = $$("iframe[data-example]");
+const frameSrc = (f) => `examples/${f.dataset.example}-${root.dataset.theme}.html`;
+
+function setTheme(theme) {
+  root.dataset.theme = theme;
+  store.set("trazo-theme", theme);
+  $$(".thm button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.th === theme));
+  frames.filter((f) => f.getAttribute("src")).forEach((f) => f.setAttribute("src", frameSrc(f)));
+}
+
+function setLang(lang) {
+  root.dataset.lang = lang;
+  root.lang = lang;
+  store.set("trazo-lang", lang);
+  $$(".lang button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.l === lang));
+  $$(`[data-al-${lang}]`).forEach((e) =>
+    e.setAttribute("aria-label", e.getAttribute(`data-al-${lang}`)),
+  );
+  document.title = `trazo | ${lang === "es" ? "Español" : "English"}`;
+}
+
+$$(".thm button").forEach((b) => b.addEventListener("click", () => setTheme(b.dataset.th)));
+$$(".lang button").forEach((b) => b.addEventListener("click", () => setLang(b.dataset.l)));
+
+// Example tabs: each panel holds a real trazo render, loaded when first shown.
+const tabs = $$("[role=tab]");
+function pickTab(i) {
+  tabs.forEach((t, j) => {
+    const on = i === j;
+    t.setAttribute("aria-selected", on);
+    t.tabIndex = on ? 0 : -1;
+    document.getElementById(t.getAttribute("aria-controls")).hidden = !on;
+  });
+  const f = frames[i];
+  if (!f.getAttribute("src")) f.setAttribute("src", frameSrc(f));
+  tabs[i].focus();
+}
+tabs.forEach((t, i) => {
+  t.addEventListener("click", () => pickTab(i));
+  t.addEventListener("keydown", (e) => {
+    const step = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+    if (!step) return;
+    e.preventDefault();
+    pickTab((i + step + tabs.length) % tabs.length);
+  });
+});
+
+// Diagram types: one question selects one preview.
+const questions = $$(".q");
+questions.forEach((q) =>
+  q.addEventListener("click", () =>
+    questions.forEach((x) => {
+      x.setAttribute("aria-pressed", x === q);
+      document.getElementById(`pv${x.dataset.i}`).hidden = x !== q;
+    }),
+  ),
+);
+
+// Agent picker rewrites the skill command.
+const agents = document.getElementById("agents");
+agents.addEventListener("click", (e) => {
+  const b = e.target.closest("button");
+  if (!b) return;
+  agents.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", x === b));
+  document.getElementById("skillcmd").textContent = `trazo skill install --agent ${b.dataset.a}`;
+});
+
+$$("[data-copy]").forEach((b) =>
+  b.addEventListener("click", async () => {
+    const text = document.getElementById(b.dataset.copy).textContent.trim();
+    const label = b.innerHTML;
+    const es = root.dataset.lang === "es";
+    try {
+      await navigator.clipboard.writeText(text);
+      b.textContent = es ? "Copiado" : "Copied";
+    } catch {
+      b.textContent = es ? "Selecciona y copia" : "Select & copy";
+    }
+    setTimeout(() => (b.innerHTML = label), 1600);
+  }),
+);
+
+const dark = matchMedia("(prefers-color-scheme: dark)").matches;
+setTheme(store.get("trazo-theme") ?? (dark ? "dark" : "light"));
+setLang(
+  store.get("trazo-lang") ?? (navigator.language.toLowerCase().startsWith("es") ? "es" : "en"),
+);
