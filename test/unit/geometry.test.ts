@@ -6,7 +6,7 @@ import { describe, expect, it } from "vitest";
 import { checkGeometry } from "../../src/check/geometry.js";
 import { check, make } from "../../src/index.js";
 import { layoutDiagram } from "../../src/layout/index.js";
-import { validateDiagram } from "../../src/model/index.js";
+import { DIAGRAM_TYPES, validateDiagram } from "../../src/model/index.js";
 import type { Box, Scene, SceneEdge, SceneGroup, SceneNode } from "../../src/scene.js";
 
 const text = (lines: string[], x = 0, y = 0) => ({
@@ -320,16 +320,8 @@ describe("ordering", () => {
 describe("examples", () => {
   const files = readdirSync("examples").filter((f) => f.endsWith(".json"));
 
-  it("finds the seven examples", () => {
-    expect(files.sort()).toEqual([
-      "architecture.json",
-      "chen.json",
-      "class.json",
-      "erd.json",
-      "sequence.json",
-      "state.json",
-      "workflow.json",
-    ]);
+  it("finds one example per diagram type", () => {
+    expect(files.sort()).toEqual(DIAGRAM_TYPES.map((t) => `${t}.json`).sort());
   });
 
   it.each(files)("%s has no geometry warnings", async (file) => {

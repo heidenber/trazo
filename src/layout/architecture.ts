@@ -1,12 +1,24 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Heidenber Palacio Garzón
 
-import { ICON_TEXT_LEFT, LABEL_PAD_X } from "../render/card.js";
-import type { Architecture, ArchNode, NodeKind } from "../model/architecture.js";
+import { ICON_TEXT_LEFT } from "../render/card.js";
+import type { Architecture, NodeKind } from "../model/architecture.js";
 import type { Box, Scene, SceneEdge, SceneGroup, SceneNode, TextBlock } from "../scene.js";
-import { firstBaseline, lineHeight, textWidth, wrapText } from "../text/measure.js";
-import { layoutElk, type LayoutBox } from "./elk.js";
-import { NOTE_SIZE, noteHeight, noteLines, stackBaselines } from "./note.js";
+import { firstBaseline } from "../text/measure.js";
+import {
+  buildBoxes,
+  CARD_LABEL_SIZE as NODE_LABEL_SIZE,
+  edgeLabel,
+  EDGE_LABEL_PAD,
+  EDGE_LABEL_SIZE,
+  GROUP_TITLE_SIZE,
+  GROUP_TITLE_TOP,
+  GROUP_TITLE_X,
+  half,
+  sizeCard,
+} from "./card.js";
+import { layoutElk } from "./elk.js";
+import { NOTE_SIZE, stackBaselines } from "./note.js";
 
 const ICONS: Record<NodeKind, string> = {
   client: "monitor",
@@ -21,74 +33,22 @@ const ICONS: Record<NodeKind, string> = {
   external: "globe",
 };
 
-const NODE_LABEL_SIZE = 14;
-const NODE_WRAP = 150;
-const RIGHT_PAD = 12;
-const NODE_MIN_W = 120;
-const NODE_MIN_H = 48;
-const NODE_PAD_Y = 10;
-const GROUP_TITLE_SIZE = 12;
-const GROUP_TITLE_X = 12;
-const GROUP_TITLE_TOP = 8;
-const EDGE_LABEL_SIZE = 12;
-const EDGE_WRAP = 140;
-const EDGE_LABEL_PAD = 4;
-
-const half = (v: number) => Math.round(v * 2) / 2;
-const widest = (lines: string[], size: number, weight: 400 | 600) =>
-  Math.max(0, ...lines.map((l) => textWidth(l, size, weight)));
-
-function sizeNode(node: ArchNode): {
-  width: number;
-  height: number;
-  lines: string[];
-  note: string[];
-} {
-  const lines = wrapText(node.label, NODE_WRAP, NODE_LABEL_SIZE, 600);
-  const note = node.note === undefined ? [] : noteLines(node.note, NODE_WRAP);
-  const text = Math.max(widest(lines, NODE_LABEL_SIZE, 600), widest(note, NOTE_SIZE, 400));
-  const width = Math.max(NODE_MIN_W, Math.ceil(ICON_TEXT_LEFT + text + RIGHT_PAD));
-  const height = Math.max(
-    NODE_MIN_H,
-    Math.ceil(lines.length * lineHeight(NODE_LABEL_SIZE) + noteHeight(note) + 2 * NODE_PAD_Y),
-  );
-  return { width, height, lines, note };
-}
-
 export async function layoutArchitecture(d: Architecture): Promise<Scene> {
   const groupById = new Map(d.groups.map((g) => [g.id, g]));
-  const sizes = new Map(d.nodes.map((n) => [n.id, sizeNode(n)]));
+  const sizes = new Map(d.nodes.map((n) => [n.id, sizeCard(n.label, n.note)]));
   const nested = new Set(d.groups.flatMap((g) => g.children));
 
-  const build = (id: string): LayoutBox => {
-    const group = groupById.get(id);
-    if (group) {
-      const minWidth = Math.ceil(widest([group.label], GROUP_TITLE_SIZE, 600) + 2 * GROUP_TITLE_X);
-      return { id, width: minWidth, height: 0, minWidth, children: group.children.map(build) };
-    }
-    const size = sizes.get(id)!;
-    return { id, width: size.width, height: size.height };
-  };
   const roots = [...d.nodes.map((n) => n.id), ...d.groups.map((g) => g.id)].filter(
     (id) => !nested.has(id),
   );
 
-  const edgeLabels = d.edges.map((e) =>
-    e.label === undefined ? undefined : wrapText(e.label, EDGE_WRAP, EDGE_LABEL_SIZE, 400),
-  );
+  const edgeLabels = d.edges.map((e) => edgeLabel(e.label));
   const layout = await layoutElk(
-    roots.map(build),
+    roots.map((id) => buildBoxes(id, groupById, sizes)),
     d.edges.map((e, i) => {
-      const lines = edgeLabels[i];
+      const label = edgeLabels[i];
       const edge = { id: `e${i}`, from: e.from, to: e.to };
-      if (!lines) return edge;
-      return {
-        ...edge,
-        label: {
-          width: Math.ceil(widest(lines, EDGE_LABEL_SIZE, 400)) + 2 * LABEL_PAD_X,
-          height: Math.ceil(lines.length * lineHeight(EDGE_LABEL_SIZE)) + 2 * EDGE_LABEL_PAD,
-        },
-      };
+      return label ? { ...edge, label: { width: label.width, height: label.height } } : edge;
     }),
     d.direction === "down" ? "DOWN" : "RIGHT",
   );
@@ -172,7 +132,7 @@ export async function layoutArchitecture(d: Architecture): Promise<Scene> {
       points: routed?.points ?? [],
       style: e.style,
     };
-    const lines = edgeLabels[i];
+    const lines = edgeLabels[i]?.lines;
     if (lines && routed?.label) {
       const box = routed.label;
       out.label = {
