@@ -1,0 +1,29 @@
+{
+  "type": "component",
+  "title": "Order Module",
+  "description": "Which component offers which interface, and who uses it.",
+  "components": [
+    {
+      "id": "shop",
+      "label": "Web Shop",
+      "kind": "client",
+      "requires": ["CatalogAPI", "OrderAPI"]
+    },
+    {
+      "id": "orders",
+      "label": "Orders",
+      "provides": ["OrderAPI"],
+      "requires": ["PaymentAPI", "StockAPI"],
+      "note": "Owns the order lifecycle.",
+      "source": "services/orders/src/index.ts:24"
+    },
+    { "id": "catalog", "label": "Catalog", "provides": ["CatalogAPI"] },
+    { "id": "stock", "label": "Stock", "provides": ["StockAPI"] },
+    { "id": "payments", "label": "Payment Provider", "kind": "external", "provides": ["PaymentAPI"] },
+    { "id": "ordersdb", "label": "Orders DB", "kind": "database" }
+  ],
+  "groups": [
+    { "id": "backend", "label": "Backend", "children": ["orders", "catalog", "stock", "ordersdb"] }
+  ],
+  "links": ["orders -> ordersdb: SQL"]
+}

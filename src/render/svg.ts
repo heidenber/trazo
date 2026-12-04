@@ -10,6 +10,7 @@ import type {
   SceneEdge,
   SceneGroup,
   SceneNode,
+  ScenePort,
   SceneRow,
   TextBlock,
 } from "../scene.js";
@@ -34,6 +35,7 @@ import {
 import {
   CHEN_CSS,
   CLASS_CSS,
+  COMPONENT_CSS,
   STATE_CSS,
   GROUPED_TABLE_CSS,
   LEGEND_CSS,
@@ -234,6 +236,15 @@ function tableBody(n: SceneNode): string {
   return band + rows.join("");
 }
 
+/** Provided interface: a ball on the west border. Required: an open half ring on the east border. */
+function port(p: ScenePort): string {
+  const shape =
+    p.role === "provided"
+      ? `<circle class="t-port t-port-provided" cx="${num(p.x)}" cy="${num(p.y)}" r="5"/>`
+      : `<path class="t-port t-port-required" d="M${num(p.x)} ${num(p.y - 6)}A6 6 0 0 0 ${num(p.x)} ${num(p.y + 6)}"/>`;
+  return shape + text(p.label, "t-node-note");
+}
+
 function node(n: SceneNode, family: Family | undefined): string {
   const tip = [n.note, n.source].filter((s): s is string => s !== undefined && s !== "").join("\n");
   const desc = tip ? `<desc>${escapeXml(tip)}</desc>` : "";
@@ -246,7 +257,7 @@ function node(n: SceneNode, family: Family | undefined): string {
     n.mark === "derived" && "t-derived",
     n.class?.abstract && "t-class-abstract",
   ];
-  return `<g class="${cls.filter(Boolean).join(" ")}" data-id="${escapeXml(n.id)}" data-kind="${escapeXml(n.kind)}"${n.source ? ` data-source="${escapeXml(n.source)}"` : ""} tabindex="0">${desc}${shapeMarkup(n.shape, n)}${n.shape === "table" ? tableBody(n) : chip(n)}${n.class ? classBody(n) : ""}${n.label.lines.length > 0 ? text(n.label, "t-node-label") : ""}${n.mark === "key" || n.mark === "partial" ? underline(n.mark, n.label.x, n.label.y, n.label.lines[0]!, n.label.size, n.label.weight) : ""}${n.subtitle ? text(n.subtitle, "t-node-note") : ""}</g>`;
+  return `<g class="${cls.filter(Boolean).join(" ")}" data-id="${escapeXml(n.id)}" data-kind="${escapeXml(n.kind)}"${n.source ? ` data-source="${escapeXml(n.source)}"` : ""} tabindex="0">${desc}${shapeMarkup(n.shape, n)}${n.shape === "table" ? tableBody(n) : chip(n)}${(n.ports ?? []).map(port).join("")}${n.class ? classBody(n) : ""}${n.label.lines.length > 0 ? text(n.label, "t-node-label") : ""}${n.mark === "key" || n.mark === "partial" ? underline(n.mark, n.label.x, n.label.y, n.label.lines[0]!, n.label.size, n.label.weight) : ""}${n.subtitle ? text(n.subtitle, "t-node-note") : ""}</g>`;
 }
 
 function short(text: string, max: number): string {
@@ -471,7 +482,8 @@ export function renderSvg(scene: Scene): string {
     (scene.type === "class" ? CLASS_CSS : "") +
     (needsTableCss(scene) ? TABLE_CSS : "") +
     (scene.nodes.some((n) => n.shape === "table" && n.family) ? GROUPED_TABLE_CSS : "") +
-    (scene.nodes.some((n) => n.subtitle) ? NOTE_CSS : "") +
+    (scene.nodes.some((n) => n.subtitle || n.ports) ? NOTE_CSS : "") +
+    (scene.type === "component" ? COMPONENT_CSS : "") +
     (seq ? SEQUENCE_CSS : "");
   const parts = [
     `<svg xmlns="http://www.w3.org/2000/svg" class="${

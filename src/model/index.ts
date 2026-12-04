@@ -4,6 +4,7 @@
 import { didYouMean, type Issue } from "../validate/issues.js";
 import { architectureSchema, buildArchitecture, type Architecture } from "./architecture.js";
 import { describe, error_, fromZod } from "./common.js";
+import { buildComponent, componentSchema, type Component } from "./component.js";
 import { buildChen, chenSchema, type Chen } from "./chen.js";
 import { buildErd, erdSchema, type Erd } from "./erd.js";
 import { buildClass, classSchema, type ClassDiagram } from "./class.js";
@@ -11,7 +12,8 @@ import { buildState, checkUnsupported, stateSchema, type State } from "./state.j
 import { buildSequence, sequenceSchema, type Sequence } from "./sequence.js";
 import { buildWorkflow, workflowSchema, type Workflow } from "./workflow.js";
 
-export type Diagram = Architecture | Workflow | Erd | Sequence | Chen | State | ClassDiagram;
+export type Diagram =
+  Architecture | Workflow | Erd | Sequence | Chen | State | ClassDiagram | Component;
 
 export const DIAGRAM_TYPES = [
   "architecture",
@@ -21,6 +23,7 @@ export const DIAGRAM_TYPES = [
   "chen",
   "state",
   "class",
+  "component",
 ] as const;
 
 export interface ValidationResult {
@@ -75,12 +78,19 @@ export function validateDiagram(raw: unknown): ValidationResult {
     if (!parsed.success) return { issues: withStartHint(fromZod(parsed.error, erdSchema), type) };
     return buildErd(parsed.data);
   }
+  if (type === "component") {
+    const parsed = componentSchema.safeParse(raw, { reportInput: true });
+    if (!parsed.success)
+      return { issues: withStartHint(fromZod(parsed.error, componentSchema), type) };
+    return buildComponent(parsed.data);
+  }
   if (type === "workflow") {
     const parsed = workflowSchema.safeParse(raw, { reportInput: true });
     if (!parsed.success)
       return { issues: withStartHint(fromZod(parsed.error, workflowSchema), type) };
     return buildWorkflow(parsed.data);
   }
+  if (type !== "architecture") throw new Error(`unregistered diagram type "${type}"`);
   const parsed = architectureSchema.safeParse(raw, { reportInput: true });
   if (!parsed.success)
     return { issues: withStartHint(fromZod(parsed.error, architectureSchema), type) };

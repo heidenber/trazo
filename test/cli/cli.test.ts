@@ -811,3 +811,39 @@ describe("skill install", () => {
     );
   });
 });
+
+describe("component", () => {
+  const example = () => JSON.parse(run(["example", "component"]).stdout);
+
+  it("checks and makes the example", () => {
+    write("c.json", example());
+    expect(run(["check", "c.json"])).toEqual({ code: 0, stdout: "ok\n", stderr: "" });
+    expect(run(["make", "c.json"])).toEqual({
+      code: 0,
+      stdout: `${join(dir, "c.html")}
+`,
+      stderr: "",
+    });
+    expect(readFileSync(join(dir, "c.html"), "utf8")).toContain("t-port-provided");
+  });
+
+  it("rejects a broken copy with exit 1 and writes no html", () => {
+    const broken = example();
+    broken.links = ["orders -> ordersdbb: SQL"];
+    write("c.json", broken);
+    expect(run(["make", "c.json"])).toEqual({
+      code: 1,
+      stdout: "",
+      stderr: 'error  links[0].to: unknown component "ordersdbb" \u2192 did you mean "ordersdb"?\n',
+    });
+    expect(existsSync(join(dir, "c.html"))).toBe(false);
+  });
+
+  it("suggests component for a typo", () => {
+    expect(run(["example", "componnet"])).toEqual({
+      code: 2,
+      stdout: "",
+      stderr: usageError('unknown type "componnet" (did you mean "component"?)'),
+    });
+  });
+});

@@ -9,6 +9,7 @@ import { architectureSchema } from "../../src/model/architecture.js";
 import { chenSchema } from "../../src/model/chen.js";
 import { stateSchema } from "../../src/model/state.js";
 import { classSchema } from "../../src/model/class.js";
+import { componentSchema } from "../../src/model/component.js";
 import { erdSchema } from "../../src/model/erd.js";
 import { DIAGRAM_TYPES, validateDiagram, type Diagram } from "../../src/model/index.js";
 import { sequenceSchema } from "../../src/model/sequence.js";
@@ -24,6 +25,7 @@ const SCHEMAS: Record<DiagramType, z.ZodType> = {
   chen: chenSchema,
   state: stateSchema,
   class: classSchema,
+  component: componentSchema,
 };
 
 // ---------------------------------------------------------------------------
