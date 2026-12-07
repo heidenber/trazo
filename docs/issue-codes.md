@@ -80,7 +80,7 @@ for a suggested fix.
 | `sequence/orphan-reply` | Warning | A reply has no earlier request in the opposite direction. |
 | `sequence/self-reply` | Error | A participant sends a reply to itself. |
 | `sequence/unused-participant` | Warning | A declared participant never appears in a message or note. |
-| `size/large` | Warning | The diagram or table exceeds a recommended size. In `--json` it carries `data: {metric, actual, limit}`; `metric` is one of `nodes`, `tables`, `columns`, `messages`, `participants`, `steps`, `components`. |
+| `size/large` | Warning | The diagram or table exceeds a recommended size. In `--json` it carries `data: {metric, actual, limit}`; `metric` is one of `nodes`, `tables`, `columns`, `messages`, `participants`, `steps`, `components`, `use cases`. |
 | `state/dead-end` | Warning | A state that is not final has no outgoing transitions. |
 | `state/final-outgoing` | Error | A transition leaves a final state. |
 | `state/initial-count` | Error | A state diagram does not have exactly one initial state. |
@@ -93,6 +93,10 @@ for a suggested fix.
 | `theme/color-format` | Error | A theme role value is not a `#rrggbb` hex color. |
 | `theme/contrast` | Error | A theme role override makes a pair fail WCAG AA (text 4.5:1 on fills; strokes, edges and accent 3:1). Nothing is rendered. |
 | `theme/role-unknown` | Error | A role override names a theme or role outside the closed set (themes `light`, `dark`, `lagoon`, `dusk`; roles `accent`, `bg`, `surface`, `text`, `muted`). |
+| `usecase/both-include-extend` | Error | The same pair of use cases is related by both `includes` and `extends`. |
+| `usecase/parent-cycle` | Error | Actor or use case `parent` links form a cycle; reported once, on the edge that closes it. |
+| `usecase/self-relation` | Error | A use case includes, extends or has itself as `parent`, or an actor is its own `parent`. |
+| `usecase/unused` | Warning | A use case is used by no actor and has no include, extend or parent relation (diagrams with more than one use case). |
 | `workflow/dead-end` | Warning | A non-end step has no outgoing edges in a workflow that has edges. |
 | `workflow/decision-label` | Warning | An edge leaving a decision step has no label. |
 | `workflow/decision-outputs` | Error | A decision step has fewer than two outgoing edges. |
