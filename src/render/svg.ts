@@ -15,6 +15,7 @@ import type {
   TextBlock,
 } from "../scene.js";
 import { INDEX_ROW, MAX_RELATIONS, overviewMetrics } from "../layout/overview.js";
+import { packageTab } from "../layout/package.js";
 import { lineHeight } from "../text/measure.js";
 import { CHIP_PAD, CHIP_RADIUS, CHIP_SIZE, GLYPH_SIZE } from "./card.js";
 import { chenCard, chenEdge, glyph, underline } from "./chen.js";
@@ -36,6 +37,7 @@ import {
   CHEN_CSS,
   CLASS_CSS,
   USE_CASE_CSS,
+  PACKAGE_CSS,
   COMPONENT_CSS,
   STATE_CSS,
   GROUPED_TABLE_CSS,
@@ -81,8 +83,18 @@ export function text(block: TextBlock, cls: string): string {
 
 function group(g: SceneGroup): string {
   if (g.variant === "node") return deploymentNode(g);
+  if (g.variant === "package") return packageGroup(g);
   if (g.variant !== "group") return "";
   return `<g class="t-group" data-id="${escapeXml(g.id)}">${rect(g, "t-group-box", GROUP_RADIUS)}${text(g.label, "t-group-title")}</g>`;
+}
+
+const TAB_RADIUS = 6;
+
+/** A package container: the body, the name tab on its top-left, the title and the note. */
+function packageGroup(g: SceneGroup): string {
+  const note = g.note ? text(g.note, "t-lane-note") : "";
+  const tab = g.tab ?? { x: g.x, y: g.y, w: 0, h: 0 };
+  return `<g class="t-group t-pkg" data-id="${escapeXml(g.id)}">${rect(g, "t-pkg-body", TAB_RADIUS)}${rect(tab, "t-pkg-tab", TAB_RADIUS)}${text(g.label, "t-pkg-title")}${note}</g>`;
 }
 
 const bracket = (b: TextBlock): TextBlock => {
@@ -259,7 +271,7 @@ function port(p: ScenePort): string {
   return shape + text(p.label, "t-node-note");
 }
 
-function node(n: SceneNode, family: Family | undefined): string {
+function node(n: SceneNode, family: Family | undefined, pkg: boolean): string {
   const tip = [n.note, n.source].filter((s): s is string => s !== undefined && s !== "").join("\n");
   const desc = tip ? `<desc>${escapeXml(tip)}</desc>` : "";
   const tint = family !== undefined && (TINTED_SHAPES.includes(n.shape) || !hasChip(n));
@@ -271,7 +283,7 @@ function node(n: SceneNode, family: Family | undefined): string {
     n.mark === "derived" && "t-derived",
     n.class?.abstract && "t-class-abstract",
   ];
-  return `<g class="${cls.filter(Boolean).join(" ")}" data-id="${escapeXml(n.id)}" data-kind="${escapeXml(n.kind)}"${n.source ? ` data-source="${escapeXml(n.source)}"` : ""} tabindex="0">${desc}${shapeMarkup(n.shape, n)}${n.shape === "table" ? tableBody(n) : chip(n)}${(n.ports ?? []).map(port).join("")}${(n.artifacts ?? []).map((a) => text(a, "t-node-note t-artifact")).join("")}${n.class ? classBody(n) : ""}${n.label.lines.length > 0 ? text(n.label, "t-node-label") : ""}${n.mark === "key" || n.mark === "partial" ? underline(n.mark, n.label.x, n.label.y, n.label.lines[0]!, n.label.size, n.label.weight) : ""}${n.subtitle ? text(n.subtitle, "t-node-note") : ""}</g>`;
+  return `<g class="${cls.filter(Boolean).join(" ")}" data-id="${escapeXml(n.id)}" data-kind="${escapeXml(n.kind)}"${n.source ? ` data-source="${escapeXml(n.source)}"` : ""} tabindex="0">${desc}${pkg ? rect(n, "t-pkg-body", TAB_RADIUS) + rect(packageTab(n, n.label.lines[0] ?? ""), "t-pkg-tab", TAB_RADIUS) : shapeMarkup(n.shape, n)}${n.shape === "table" ? tableBody(n) : chip(n)}${(n.ports ?? []).map(port).join("")}${(n.artifacts ?? []).map((a) => text(a, "t-node-note t-artifact")).join("")}${n.class ? classBody(n) : ""}${n.label.lines.length > 0 ? text(n.label, pkg ? "t-pkg-title" : "t-node-label") : ""}${n.mark === "key" || n.mark === "partial" ? underline(n.mark, n.label.x, n.label.y, n.label.lines[0]!, n.label.size, n.label.weight) : ""}${n.subtitle ? text(n.subtitle, "t-node-note") : ""}</g>`;
 }
 
 function short(text: string, max: number): string {
@@ -493,8 +505,11 @@ export function renderSvg(scene: Scene): string {
     (scene.groups.some((g) => g.note) ? LANE_NOTE_CSS : "") +
     (scene.type === "chen" ? CHEN_CSS : "") +
     (scene.type === "state" ? STATE_CSS : "") +
-    (scene.type === "class" || scene.type === "use-case" ? CLASS_CSS : "") +
+    (scene.type === "class" || scene.type === "use-case" || scene.type === "package"
+      ? CLASS_CSS
+      : "") +
     (scene.type === "use-case" ? USE_CASE_CSS : "") +
+    (scene.type === "package" ? PACKAGE_CSS : "") +
     (needsTableCss(scene) ? TABLE_CSS : "") +
     (scene.nodes.some((n) => n.shape === "table" && n.family) ? GROUPED_TABLE_CSS : "") +
     (scene.nodes.some((n) => n.subtitle || n.ports || n.artifacts) ? NOTE_CSS : "") +
@@ -519,14 +534,14 @@ export function renderSvg(scene: Scene): string {
     ...scene.edges.map((e) => (e.rel ? classEdge(e) : e.chen ? chenEdge(e) : edge(e, seq))),
     ...scene.edges.map((e) =>
       e.rel
-        ? scene.type === "use-case"
+        ? scene.type === "use-case" || scene.type === "package"
           ? edgeLabel(e, false)
           : relationTexts(e)
         : e.chen
           ? chenCard(e)
           : edgeLabel(e, scene.type === "state"),
     ),
-    ...scene.nodes.map((n, i) => node(n, families[i])),
+    ...scene.nodes.map((n, i) => node(n, families[i], scene.type === "package")),
     ...(scene.legend ? [legend(scene.legend)] : []),
     overview(scene),
     "</svg>",

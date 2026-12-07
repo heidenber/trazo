@@ -415,6 +415,42 @@ rules
   texts must not be empty
 `;
 
+const packageDiagram = `package: how code is organized: packages drawn as folders, nested in each other, with the dependencies between them.
+
+Top level
+  type          "package"
+  title         text
+  description?  text
+  theme?        light | dark | lagoon | dusk
+  direction?    down | right
+  packages      package[], at least 1
+
+package (drawn as a folder with a name tab)
+  id            unique; letters, digits, _ . -; starts with a letter or _
+  label?        name shown in the tab; defaults to id
+  children?     ids of the packages inside it; each sits in one package only
+  elements?     names listed as rows inside it (classes, files); not with children
+  dependsOn?    ids of packages it depends on; dashed arrow
+  imports?      same, labelled «import»
+  accesses?     same, labelled «access»
+  merges?       same, labelled «merge»
+  note?         shown under the name, up to 3 lines; whole on hover
+  source?       "path/file.ts:line", shown on hover
+
+defaults
+  theme light, direction down
+
+rules
+  dependsOn, imports, accesses, merges and children need existing package ids
+  a package cannot depend on itself, on its parent or on a package inside it
+  the same pair cannot appear under two kinds of dependency
+  packages that depend on each other in a loop warn
+  children cannot form a cycle; a package with children cannot list elements
+  layout is automatic: no coordinates, sizes or colors
+  more than 60 packages warns: split the diagram by subsystem
+  texts must not be empty
+`;
+
 export const REFERENCE: Record<(typeof DIAGRAM_TYPES)[number], string> = {
   architecture,
   workflow,
@@ -426,4 +462,5 @@ export const REFERENCE: Record<(typeof DIAGRAM_TYPES)[number], string> = {
   component,
   deployment,
   "use-case": useCase,
+  package: packageDiagram,
 };

@@ -13,6 +13,7 @@ import { componentSchema } from "../../src/model/component.js";
 import { deploymentSchema } from "../../src/model/deployment.js";
 import { erdSchema } from "../../src/model/erd.js";
 import { DIAGRAM_TYPES, validateDiagram, type Diagram } from "../../src/model/index.js";
+import { packageSchema } from "../../src/model/package.js";
 import { sequenceSchema } from "../../src/model/sequence.js";
 import { useCaseSchema } from "../../src/model/use-case.js";
 import { workflowSchema } from "../../src/model/workflow.js";
@@ -30,6 +31,7 @@ const SCHEMAS: Record<DiagramType, z.ZodType> = {
   component: componentSchema,
   deployment: deploymentSchema,
   "use-case": useCaseSchema,
+  package: packageSchema,
 };
 
 // ---------------------------------------------------------------------------

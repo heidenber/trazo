@@ -2,7 +2,7 @@
 // Copyright 2026 Heidenber Palacio Garzón
 
 import type { PackageDependency, PackageDiagram, PackageNode } from "../model/package.js";
-import type { Scene, SceneEdge, SceneGroup, SceneNode, TextBlock } from "../scene.js";
+import type { Box, Scene, SceneEdge, SceneGroup, SceneNode, TextBlock } from "../scene.js";
 import { firstBaseline, lineHeight } from "../text/measure.js";
 import {
   CARD_LABEL_SIZE,
@@ -11,7 +11,6 @@ import {
   EDGE_LABEL_SIZE,
   GROUP_TITLE_X,
   half,
-  sizeCard,
   widest,
 } from "./card.js";
 import {
@@ -21,7 +20,7 @@ import {
   type LayoutEdge,
   type LayoutPort,
 } from "./elk.js";
-import { NOTE_SIZE, noteHeight, noteLines, stackBaselines } from "./note.js";
+import { NOTE_SIZE, noteHeight, noteLines } from "./note.js";
 
 // Element rows sit below the header like deployment artifacts.
 const ELEMENT_SIZE = 11;
@@ -42,15 +41,22 @@ const LABELS: Record<PackageDependency["kind"], string | undefined> = {
   merge: "«merge»",
 };
 
+/** The name tab on the top-left of a package box, as wide as its title needs. */
+export function packageTab(box: { x: number; y: number }, label: string): Box {
+  const w = Math.max(
+    TAB_MIN_W,
+    Math.ceil(widest([label], CARD_LABEL_SIZE, 600) + 2 * GROUP_TITLE_X),
+  );
+  return { x: box.x, y: box.y, w, h: TAB_H };
+}
+
 export async function layoutPackage(d: PackageDiagram): Promise<Scene> {
   const byId = new Map(d.packages.map((p) => [p.id, p]));
   const parentOf = new Map(d.packages.flatMap((p) => p.children.map((c) => [c, p.id] as const)));
   const isContainer = (p: PackageNode) => p.children.length > 0;
   const down = d.direction === "down";
 
-  const heads = new Map(d.packages.map((p) => [p.id, sizeCard(p.label, p.note)]));
-  const tabWidth = (p: PackageNode) =>
-    Math.max(TAB_MIN_W, Math.ceil(widest([p.label], CARD_LABEL_SIZE, 600) + 2 * GROUP_TITLE_X));
+  const tabWidth = (p: PackageNode) => packageTab({ x: 0, y: 0 }, p.label).w;
   const noteOf = (p: PackageNode) => (p.note === undefined ? [] : noteLines(p.note, NOTE_WRAP));
   // A nested leaf is at least as wide as its ancestors' tabs, so a line entering at its right end
   // clears them.
@@ -62,17 +68,22 @@ export async function layoutPackage(d: PackageDiagram): Promise<Scene> {
   };
   const sizes = new Map(
     d.packages.map((p) => {
-      const card = heads.get(p.id)!;
       const rows = p.elements.length;
       const names = widest(p.elements, ELEMENT_SIZE, 400);
-      const header = isContainer(p) ? TAB_H + BODY_GAP + noteHeight(noteOf(p)) : card.height;
+      // Every package is a folder: the name tab, then the note, then the element rows.
+      const header = TAB_H + BODY_GAP + noteHeight(noteOf(p));
       return [
         p.id,
         {
           header,
           width: isContainer(p)
             ? tabWidth(p) + TAB_SLACK
-            : Math.max(card.width, Math.ceil(names + 2 * ELEMENT_INSET), ancestorTab(p.id)),
+            : Math.max(
+                tabWidth(p) + TAB_SLACK,
+                Math.ceil(names + 2 * ELEMENT_INSET),
+                Math.ceil(widest(noteOf(p), NOTE_SIZE, 400) + 2 * GROUP_TITLE_X),
+                ancestorTab(p.id),
+              ),
           height: header + (rows > 0 ? rows * ELEMENT_STEP + ELEMENT_PAD : 0),
         },
       ] as const;
@@ -84,7 +95,7 @@ export async function layoutPackage(d: PackageDiagram): Promise<Scene> {
   const linkIn = (id: string) => d.dependencies.some((l) => l.to === id);
   const leafPorts = (id: string): LayoutPort[] => {
     const s = sizes.get(id)!;
-    const mid = Math.round(s.header / 2);
+    const mid = Math.round((TAB_H + s.header) / 2);
     // Down: nested leaves link at their right end, clear of the container tab.
     const x = parentOf.has(id) ? s.width - ELEMENT_INSET : Math.round(s.width / 2);
     const out = down
@@ -140,18 +151,29 @@ export async function layoutPackage(d: PackageDiagram): Promise<Scene> {
     .map((p) => {
       const box = boxOf(p.id);
       const { header } = sizes.get(p.id)!;
-      const card = heads.get(p.id)!;
-      const at = stackBaselines(box.y, header, card.lines.length, CARD_LABEL_SIZE, card.note);
-      const x = box.x + GROUP_TITLE_X;
+      const note = noteOf(p);
       const out: SceneNode = {
         id: p.id,
         kind: "package",
         shape: "box",
         ...box,
         header,
-        label: text(card.lines, x, at.label, CARD_LABEL_SIZE, 600),
+        label: text(
+          [p.label],
+          box.x + GROUP_TITLE_X,
+          box.y + (TAB_H - lineHeight(CARD_LABEL_SIZE)) / 2 + firstBaseline(CARD_LABEL_SIZE),
+          CARD_LABEL_SIZE,
+          600,
+        ),
       };
-      if (card.note.length > 0) out.subtitle = text(card.note, x, at.note, NOTE_SIZE, 400);
+      if (note.length > 0)
+        out.subtitle = text(
+          note,
+          box.x + GROUP_TITLE_X,
+          box.y + TAB_H + BODY_GAP / 2 + firstBaseline(NOTE_SIZE),
+          NOTE_SIZE,
+          400,
+        );
       if (p.elements.length > 0)
         out.artifacts = p.elements.map((name, i) =>
           text(
@@ -193,7 +215,7 @@ export async function layoutPackage(d: PackageDiagram): Promise<Scene> {
         variant: "package",
         kind: "package",
         header,
-        tab: { x: box.x, y: box.y, w: tabWidth(p), h: TAB_H },
+        tab: packageTab(box, p.label),
         label: text(
           [p.label],
           box.x + GROUP_TITLE_X,

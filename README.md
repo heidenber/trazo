@@ -39,7 +39,7 @@ You need an agent that can run commands, such as Claude Code, Codex, Pi, Cursor,
 
    Open the HTML file in your browser. To change the diagram, ask the agent again.
 
-The other types are `workflow`, `erd`, `sequence`, `chen`, `state`, `class`, `component`, `deployment` and `use-case` (see [Diagram types](#diagram-types)).
+The other types are `workflow`, `erd`, `sequence`, `chen`, `state`, `class`, `component`, `deployment`, `use-case` and `package` (see [Diagram types](#diagram-types)).
 
 ## Demo
 
@@ -123,7 +123,7 @@ npm i -g .
 | `trazo doctor [--json]` | Check Node, `.trazo.json`, theme contrast and installed skill copies at the 16 agent paths; read-only, no network. Exit 1 only if a check fails. |
 | `trazo skill install --agent claude\|pi\|codex\|cursor\|cline\|copilot\|gemini\|opencode [--scope user\|project]` | Install the trazo skill for an agent, in your home directory by default or in the current project with `--scope project`; an existing copy is updated. |
 
-`<input>` is a JSON file, or `-` to read stdin. `<type>` is `architecture`, `workflow`, `erd`, `sequence`, `chen`, `state`, `class`, `component`, `deployment` or `use-case`. Without `-o`, `make` writes `<input>` with a `.html` extension; with `-o -`, or when `<input>` is `-` and there is no `-o`, it writes the HTML to stdout. `--json` prints one JSON line instead of plain text and covers results (`make`, `check`); usage errors (exit 2) are always plain text on stderr.
+`<input>` is a JSON file, or `-` to read stdin. `<type>` is `architecture`, `workflow`, `erd`, `sequence`, `chen`, `state`, `class`, `component`, `deployment`, `use-case` or `package`. Without `-o`, `make` writes `<input>` with a `.html` extension; with `-o -`, or when `<input>` is `-` and there is no `-o`, it writes the HTML to stdout. `--json` prints one JSON line instead of plain text and covers results (`make`, `check`); usage errors (exit 2) are always plain text on stderr.
 
 Four themes: `light` and `dark`, plus `lagoon` (light, teal) and `dusk` (dark, violet). Set one with the JSON `theme` field or `--theme`; the toggle in the page flips between the light and the dark member of each pair.
 
@@ -149,6 +149,7 @@ trazo example erd | trazo make - -o erd.html
 - `component`: UML component diagrams, basic notation: components with the interfaces they `provides` and `requires` (names), and plain `links` for other dependencies. Each required interface is drawn as a line from the requirer to the one component that provides it; interfaces appear as balls (provided, left border) and sockets (required, right border). An interface with two providers is an error; one nobody provides is a warning. `trazo check` validates it and `trazo example component` prints an order module. `trazo make` lays it out from left to right with groups as boundaries.
 - `deployment`: UML deployment diagrams: nodes of `kind` `device` or `executionEnvironment`, nested with `children`, the `artifacts` deployed on each leaf node (one row each), and `links` as communication paths with the protocol as label. A container is drawn as a box with its kind icon and title in a header band; a link may end on a container. Artifacts on a node with children, or a device inside an execution environment, are errors. `trazo check` validates it and `trazo example deployment` prints an order platform. `trazo make` lays it out top-down by default, or left to right with `"direction": "right"`.
 - `use-case`: UML use case diagrams: `actors` (stick figures, outside the system box) with the `uses` they take part in, and `useCases` (ellipses) that `includes` or `extends` others; `parent` marks a generalization between actors or between use cases. The `system` title draws the box around the use cases. A self-relation, a parent cycle and a pair that is both included and extended are errors; a use case nobody uses is a warning. `trazo check` validates it and `trazo example use-case` prints an online shop. `trazo make` draws actors in columns beside the box (`side` left or right) with plain lines to their use cases, dashed arrows labelled «include» and «extend», and hollow triangles for generalization.
+- `package`: UML package diagrams: `packages` drawn as folders with a name tab, nested with `children`, the `elements` they hold (one row each, on packages without children), and dependencies between packages: `dependsOn` as a dashed arrow, `imports`, `accesses` and `merges` as the same arrow labelled «import», «access» and «merge». A package depending on itself, on its parent or on one of its children, and one pair under two kinds, are errors; packages that depend on each other in a loop are a warning. `trazo check` validates it and `trazo example package` prints a shop's modules. `trazo make` lays it out top-down by default, or left to right with `"direction": "right"`.
 
 `trazo schema <type>` prints the fields of each type in about 40 lines.
 

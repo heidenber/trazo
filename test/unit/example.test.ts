@@ -261,3 +261,27 @@ describe("examples/use-case.json", () => {
     expect(Buffer.byteLength(first.html!)).toBeLessThan(300 * 1024);
   });
 });
+
+const packageText = readFileSync(new URL("../../examples/package.json", import.meta.url), "utf8");
+
+describe("examples/package.json", () => {
+  it("validates with no issues", () => {
+    expect(validateDiagram(JSON.parse(packageText)).issues).toEqual([]);
+  });
+
+  it("renders the expected SVG with its folders", async () => {
+    const { diagram } = validateDiagram(JSON.parse(packageText));
+    const svg = renderSvg(await layoutDiagram(diagram!));
+    await expect(svg).toMatchFileSnapshot("../__snapshots__/package.svg");
+    expect(svg.match(/<rect class="t-pkg-tab"/g)).toHaveLength(5);
+    expect(svg.match(/<rect class="t-pkg-body"/g)).toHaveLength(5);
+  });
+
+  it("makes byte-identical html twice and stays small", async () => {
+    const first = await make(packageText);
+    const second = await make(packageText);
+    expect(first.ok).toBe(true);
+    expect(first.html).toBe(second.html);
+    expect(Buffer.byteLength(first.html!)).toBeLessThan(300 * 1024);
+  });
+});
