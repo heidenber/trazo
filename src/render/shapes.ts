@@ -129,6 +129,11 @@ export function shapeMarkup(shape: NodeShape, b: Box): string {
       return ellipse(b, cls);
     case "multivalued":
       return ellipse(b, cls) + ellipse(inset(b, DOUBLE_GAP), inner);
+    case "usecase":
+      return ellipse(b, cls);
+    case "actor":
+      // shortcut: the stick figure is drawn in the render unit (U3); the type is not registered before it.
+      return "";
     case "box":
       return rect(b, cls, CARD_RADIUS, SHADOW);
     case "pill":

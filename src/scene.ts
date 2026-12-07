@@ -45,7 +45,10 @@ export type NodeShape =
   | "initial"
   | "final"
   // Class diagrams: a box with a name header and attribute and method compartments.
-  | "class";
+  | "class"
+  // Use case diagrams: an ellipse use case, and a stick-figure actor with its name below.
+  | "usecase"
+  | "actor";
 
 /** Chen attribute marks drawn on the label or the outline. */
 export type ChenMark = "key" | "partial" | "derived";
