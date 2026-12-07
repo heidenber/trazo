@@ -372,6 +372,49 @@ rules
   texts must not be empty
 `;
 
+const useCase = `use-case: who uses a system and for what: actors outside a system box, use cases inside it, and how they relate.
+
+Top level
+  type          "use-case"
+  title         text
+  description?  text
+  theme?        light | dark | lagoon | dusk
+  system?       title of the box around the use cases; without it, no box
+  actors        actor[], at least 1
+  useCases      useCase[], at least 1
+
+actor (drawn as a stick figure with its name below)
+  id            unique among actors and use cases; letters, digits, _ . -; starts with a letter or _
+  label?        shown text; defaults to id
+  uses?         ids of the use cases it takes part in; a plain line each
+  parent?       id of an actor it specializes; a hollow triangle points to it
+  side?         left | right of the box
+  note?         shown under the name, up to 3 lines; whole on hover
+  source?       "path/file.ts:line", shown on hover
+
+useCase (drawn as an ellipse)
+  id            unique among actors and use cases
+  label?        shown text; defaults to id
+  includes?     ids of use cases it always needs; dashed arrow labelled «include»
+  extends?      ids of use cases it optionally extends; dashed arrow labelled «extend»
+  parent?       id of a use case it specializes; a hollow triangle points to it
+  note?         shown under the label, up to 3 lines; whole on hover
+  source?       "path/file.ts:line", shown on hover
+
+defaults
+  theme light, side left
+
+rules
+  ids are unique across actors and use cases; uses, includes, extends and parent need existing ids
+  a use case cannot include, extend or have itself as parent; an actor cannot be its own parent
+  parent links cannot form a cycle
+  the same pair of use cases cannot be both included and extended
+  a use case that no actor uses and that has no relations warns
+  layout is automatic: actors stand in columns beside the box; no coordinates, sizes or colors
+  more than 60 use cases warns: split the diagram by subsystem
+  texts must not be empty
+`;
+
 export const REFERENCE: Record<(typeof DIAGRAM_TYPES)[number], string> = {
   architecture,
   workflow,
@@ -382,4 +425,5 @@ export const REFERENCE: Record<(typeof DIAGRAM_TYPES)[number], string> = {
   class: classDiagram,
   component,
   deployment,
+  "use-case": useCase,
 };

@@ -105,6 +105,16 @@ function innerDiamond(b: Box): Box {
   return { x: b.x + a * (1 - k), y: b.y + h * (1 - k), w: b.w * k, h: b.h * k };
 }
 
+/** A stick figure centered at the top of its box; the name goes below it. */
+function actorFigure(b: Box): string {
+  const cx = b.x + b.w / 2;
+  const x = (dx: number) => num(cx + dx);
+  const y = (dy: number) => num(b.y + dy);
+  const head = `<circle class="t-actor-head" cx="${x(0)}" cy="${y(8)}" r="7"/>`;
+  const body = `<path class="t-actor-body" d="M${x(0)} ${y(15)}V${y(30)}M${x(-12)} ${y(21)}H${x(12)}M${x(-10)} ${y(44)}L${x(0)} ${y(30)}L${x(10)} ${y(44)}"/>`;
+  return head + body;
+}
+
 export function shapeMarkup(shape: NodeShape, b: Box): string {
   const cls = "t-node-box";
   const inner = `${cls} t-node-inner`;
@@ -130,10 +140,9 @@ export function shapeMarkup(shape: NodeShape, b: Box): string {
     case "multivalued":
       return ellipse(b, cls) + ellipse(inset(b, DOUBLE_GAP), inner);
     case "usecase":
-      return ellipse(b, cls);
+      return ellipse(b, `${cls} t-usecase`);
     case "actor":
-      // shortcut: the stick figure is drawn in the render unit (U3); the type is not registered before it.
-      return "";
+      return actorFigure(b);
     case "box":
       return rect(b, cls, CARD_RADIUS, SHADOW);
     case "pill":

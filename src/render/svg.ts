@@ -35,6 +35,7 @@ import {
 import {
   CHEN_CSS,
   CLASS_CSS,
+  USE_CASE_CSS,
   COMPONENT_CSS,
   STATE_CSS,
   GROUPED_TABLE_CSS,
@@ -492,7 +493,8 @@ export function renderSvg(scene: Scene): string {
     (scene.groups.some((g) => g.note) ? LANE_NOTE_CSS : "") +
     (scene.type === "chen" ? CHEN_CSS : "") +
     (scene.type === "state" ? STATE_CSS : "") +
-    (scene.type === "class" ? CLASS_CSS : "") +
+    (scene.type === "class" || scene.type === "use-case" ? CLASS_CSS : "") +
+    (scene.type === "use-case" ? USE_CASE_CSS : "") +
     (needsTableCss(scene) ? TABLE_CSS : "") +
     (scene.nodes.some((n) => n.shape === "table" && n.family) ? GROUPED_TABLE_CSS : "") +
     (scene.nodes.some((n) => n.subtitle || n.ports || n.artifacts) ? NOTE_CSS : "") +
@@ -516,7 +518,13 @@ export function renderSvg(scene: Scene): string {
     ...scene.groups.map(fragment),
     ...scene.edges.map((e) => (e.rel ? classEdge(e) : e.chen ? chenEdge(e) : edge(e, seq))),
     ...scene.edges.map((e) =>
-      e.rel ? relationTexts(e) : e.chen ? chenCard(e) : edgeLabel(e, scene.type === "state"),
+      e.rel
+        ? scene.type === "use-case"
+          ? edgeLabel(e, false)
+          : relationTexts(e)
+        : e.chen
+          ? chenCard(e)
+          : edgeLabel(e, scene.type === "state"),
     ),
     ...scene.nodes.map((n, i) => node(n, families[i])),
     ...(scene.legend ? [legend(scene.legend)] : []),

@@ -881,3 +881,45 @@ describe("deployment", () => {
     expect(r.stdout.split("\n")[0]).toMatch(/^deployment: /);
   });
 });
+
+describe("use-case", () => {
+  const example = () => JSON.parse(run(["example", "use-case"]).stdout);
+
+  it("checks and makes the example", () => {
+    write("u.json", example());
+    expect(run(["check", "u.json"])).toEqual({ code: 0, stdout: "ok\n", stderr: "" });
+    expect(run(["make", "u.json"])).toEqual({
+      code: 0,
+      stdout: `${join(dir, "u.html")}
+`,
+      stderr: "",
+    });
+    expect(readFileSync(join(dir, "u.html"), "utf8")).toContain("t-usecase");
+  });
+
+  it("rejects a broken copy with exit 1 and writes no html", () => {
+    const broken = example();
+    broken.actors[0].uses = ["browse", "chekout"];
+    write("u.json", broken);
+    expect(run(["make", "u.json"])).toEqual({
+      code: 1,
+      stdout: "",
+      stderr: 'error  actors[0].uses[1]: unknown use case "chekout" → did you mean "checkout"?\n',
+    });
+    expect(existsSync(join(dir, "u.html"))).toBe(false);
+  });
+
+  it("prints the reference with trazo schema use-case", () => {
+    const r = run(["schema", "use-case"]);
+    expect(r.code).toBe(0);
+    expect(r.stdout.split("\n")[0]).toMatch(/^use-case: /);
+  });
+
+  it("suggests use-case for a typo", () => {
+    expect(run(["example", "usecase"])).toEqual({
+      code: 2,
+      stdout: "",
+      stderr: usageError('unknown type "usecase" (did you mean "use-case"?)'),
+    });
+  });
+});

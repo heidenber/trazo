@@ -70,6 +70,7 @@ export function familyOf(scene: Scene, node: SceneNode): Family | undefined {
     case "workflow":
       return WORKFLOW[node.kind] ?? "task";
     case "sequence":
+    case "use-case":
       return SEQUENCE[node.kind] ?? "compute";
     case "component":
     case "deployment":

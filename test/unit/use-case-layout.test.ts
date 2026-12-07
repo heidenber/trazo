@@ -55,6 +55,13 @@ function outlineGap(n: SceneNode, p: { x: number; y: number }): number {
     const k = Math.hypot((p.x - (n.x + rx)) / rx, (p.y - cy(n)) / ry);
     return Math.abs(k - 1) * Math.min(rx, ry);
   }
+  // An actor's outline is its box, or for an association the stick figure (28 x 44) atop it.
+  if (n.shape === "actor")
+    return Math.min(rectGap(n, p), rectGap({ x: n.x + n.w / 2 - 14, y: n.y, w: 28, h: 44 }, p));
+  return rectGap(n, p);
+}
+
+function rectGap(n: Box, p: { x: number; y: number }): number {
   const dx = Math.max(n.x - p.x, 0, p.x - (n.x + n.w));
   const dy = Math.max(n.y - p.y, 0, p.y - (n.y + n.h));
   if (dx || dy) return Math.hypot(dx, dy);
@@ -214,5 +221,17 @@ describe("use-case layout", () => {
     expect(first.nodes).toHaveLength(8);
     expect(first.edges).toHaveLength(7);
     expect(first).toEqual(await scene());
+  });
+
+  it("starts each association at the stick figure, not at the edge of the wider label", async () => {
+    const s = await scene();
+    const FIGURE_HALF = 14;
+    const associations = s.edges.filter((e) => e.rel?.kind === "association");
+    expect(associations).toHaveLength(4);
+    for (const e of associations) {
+      const a = node(s, e.from);
+      expect(a.shape).toBe("actor");
+      expect(Math.abs(e.points[0]!.x - (a.x + a.w / 2)), e.id).toBeLessThanOrEqual(FIGURE_HALF + 2);
+    }
   });
 });

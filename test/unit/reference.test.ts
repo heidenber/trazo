@@ -14,6 +14,7 @@ import { deploymentSchema } from "../../src/model/deployment.js";
 import { erdSchema } from "../../src/model/erd.js";
 import { DIAGRAM_TYPES, validateDiagram, type Diagram } from "../../src/model/index.js";
 import { sequenceSchema } from "../../src/model/sequence.js";
+import { useCaseSchema } from "../../src/model/use-case.js";
 import { workflowSchema } from "../../src/model/workflow.js";
 
 type DiagramType = (typeof DIAGRAM_TYPES)[number];
@@ -28,6 +29,7 @@ const SCHEMAS: Record<DiagramType, z.ZodType> = {
   class: classSchema,
   component: componentSchema,
   deployment: deploymentSchema,
+  "use-case": useCaseSchema,
 };
 
 // ---------------------------------------------------------------------------
