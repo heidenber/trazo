@@ -847,3 +847,37 @@ describe("component", () => {
     });
   });
 });
+
+describe("deployment", () => {
+  const example = () => JSON.parse(run(["example", "deployment"]).stdout);
+
+  it("checks and makes the example", () => {
+    write("d.json", example());
+    expect(run(["check", "d.json"])).toEqual({ code: 0, stdout: "ok\n", stderr: "" });
+    expect(run(["make", "d.json"])).toEqual({
+      code: 0,
+      stdout: `${join(dir, "d.html")}
+`,
+      stderr: "",
+    });
+    expect(readFileSync(join(dir, "d.html"), "utf8")).toContain("t-dnode");
+  });
+
+  it("rejects a broken copy with exit 1 and writes no html", () => {
+    const broken = example();
+    broken.links = ["tomcat -> pgg: JDBC"];
+    write("d.json", broken);
+    expect(run(["make", "d.json"])).toEqual({
+      code: 1,
+      stdout: "",
+      stderr: 'error  links[0].to: unknown node "pgg" \u2192 did you mean "pg"?\n',
+    });
+    expect(existsSync(join(dir, "d.html"))).toBe(false);
+  });
+
+  it("prints the reference with trazo schema deployment", () => {
+    const r = run(["schema", "deployment"]);
+    expect(r.code).toBe(0);
+    expect(r.stdout.split("\n")[0]).toMatch(/^deployment: /);
+  });
+});

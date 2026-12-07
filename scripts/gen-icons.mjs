@@ -13,6 +13,8 @@ const NAMES = [
   "layers",
   "inbox",
   "hard-drive",
+  "cpu",
+  "box",
   "globe",
   "sun",
   "moon",

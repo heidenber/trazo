@@ -197,3 +197,42 @@ describe("examples/component.json", () => {
     expect(Buffer.byteLength(first.html!)).toBeLessThan(300 * 1024);
   });
 });
+
+const deploymentText = readFileSync(
+  new URL("../../examples/deployment.json", import.meta.url),
+  "utf8",
+);
+
+describe("examples/deployment.json", () => {
+  it("validates with no issues", () => {
+    expect(validateDiagram(JSON.parse(deploymentText)).issues).toEqual([]);
+  });
+
+  it("renders the expected SVG with every container, chip and artifact", async () => {
+    const { diagram } = validateDiagram(JSON.parse(deploymentText));
+    const scene = await layoutDiagram(diagram!);
+    const svg = renderSvg(scene);
+    await expect(svg).toMatchFileSnapshot("../__snapshots__/deployment.svg");
+    // Containers app and db, each with its title and a kind chip in the header band.
+    expect(svg.match(/class="t-group t-dnode"/g)).toHaveLength(2);
+    for (const id of ["app", "db"]) {
+      const g = scene.groups.find((x) => x.id === id)!;
+      const chip = new RegExp(`data-id="${id}"[^]*?class="t-chip" x="[0-9.]+" y="([0-9.]+)"`).exec(
+        svg,
+      )!;
+      expect(Number(chip[1])).toBeCloseTo(g.y + (g.header! - 30) / 2, 1);
+    }
+    expect(svg.match(/t-icon-device"/g)).toHaveLength(3);
+    expect(svg.match(/t-icon-executionEnvironment"/g)).toHaveLength(2);
+    expect(svg.match(/class="t-text t-node-note t-artifact"/g)).toHaveLength(3);
+    for (const name of ["shop.war", "orders.jar", "orders.sql"]) expect(svg).toContain(`>${name}<`);
+  });
+
+  it("makes byte-identical html twice and stays small", async () => {
+    const first = await make(deploymentText);
+    const second = await make(deploymentText);
+    expect(first.ok).toBe(true);
+    expect(first.html).toBe(second.html);
+    expect(Buffer.byteLength(first.html!)).toBeLessThan(300 * 1024);
+  });
+});

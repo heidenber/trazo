@@ -6,6 +6,7 @@ import { architectureSchema, buildArchitecture, type Architecture } from "./arch
 import { describe, error_, fromZod } from "./common.js";
 import { buildComponent, componentSchema, type Component } from "./component.js";
 import { buildChen, chenSchema, type Chen } from "./chen.js";
+import { buildDeployment, deploymentSchema, type Deployment } from "./deployment.js";
 import { buildErd, erdSchema, type Erd } from "./erd.js";
 import { buildClass, classSchema, type ClassDiagram } from "./class.js";
 import { buildState, checkUnsupported, stateSchema, type State } from "./state.js";
@@ -13,7 +14,7 @@ import { buildSequence, sequenceSchema, type Sequence } from "./sequence.js";
 import { buildWorkflow, workflowSchema, type Workflow } from "./workflow.js";
 
 export type Diagram =
-  Architecture | Workflow | Erd | Sequence | Chen | State | ClassDiagram | Component;
+  Architecture | Workflow | Erd | Sequence | Chen | State | ClassDiagram | Component | Deployment;
 
 export const DIAGRAM_TYPES = [
   "architecture",
@@ -24,6 +25,7 @@ export const DIAGRAM_TYPES = [
   "state",
   "class",
   "component",
+  "deployment",
 ] as const;
 
 export interface ValidationResult {
@@ -83,6 +85,12 @@ export function validateDiagram(raw: unknown): ValidationResult {
     if (!parsed.success)
       return { issues: withStartHint(fromZod(parsed.error, componentSchema), type) };
     return buildComponent(parsed.data);
+  }
+  if (type === "deployment") {
+    const parsed = deploymentSchema.safeParse(raw, { reportInput: true });
+    if (!parsed.success)
+      return { issues: withStartHint(fromZod(parsed.error, deploymentSchema), type) };
+    return buildDeployment(parsed.data);
   }
   if (type === "workflow") {
     const parsed = workflowSchema.safeParse(raw, { reportInput: true });

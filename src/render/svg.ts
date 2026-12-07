@@ -79,6 +79,7 @@ export function text(block: TextBlock, cls: string): string {
 }
 
 function group(g: SceneGroup): string {
+  if (g.variant === "node") return deploymentNode(g);
   if (g.variant !== "group") return "";
   return `<g class="t-group" data-id="${escapeXml(g.id)}">${rect(g, "t-group-box", GROUP_RADIUS)}${text(g.label, "t-group-title")}</g>`;
 }
@@ -187,6 +188,18 @@ function chip(node: SceneNode): string {
   return `${rect(box, "t-chip", CHIP_RADIUS)}<svg class="t-icon t-icon-${escapeXml(node.kind)}" x="${num(x + inset)}" y="${num(y + inset)}" width="${GLYPH_SIZE}" height="${GLYPH_SIZE}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round">${markup}</svg>`;
 }
 
+/** A deployment container: the group box with its kind chip, title and note in the header band. */
+function deploymentNode(g: SceneGroup): string {
+  const { id, x, y, w, h, label, icon, header } = g;
+  const head: SceneNode = {
+    ...{ id, x, y, w, h, label, kind: g.kind ?? "", shape: "box" as const },
+    ...(icon !== undefined && { icon }),
+    ...(header !== undefined && { header }),
+  };
+  const note = g.note ? text(g.note, "t-lane-note") : "";
+  return `<g class="t-group t-dnode" data-id="${escapeXml(g.id)}" data-kind="${escapeXml(g.kind ?? "")}">${rect(g, "t-group-box", GROUP_RADIUS)}${chip(head)}${text(g.label, "t-group-title")}${note}</g>`;
+}
+
 function legend(items: SceneLegendItem[]): string {
   const entries = items.map((item) => {
     const s = item.swatch;
@@ -257,7 +270,7 @@ function node(n: SceneNode, family: Family | undefined): string {
     n.mark === "derived" && "t-derived",
     n.class?.abstract && "t-class-abstract",
   ];
-  return `<g class="${cls.filter(Boolean).join(" ")}" data-id="${escapeXml(n.id)}" data-kind="${escapeXml(n.kind)}"${n.source ? ` data-source="${escapeXml(n.source)}"` : ""} tabindex="0">${desc}${shapeMarkup(n.shape, n)}${n.shape === "table" ? tableBody(n) : chip(n)}${(n.ports ?? []).map(port).join("")}${n.class ? classBody(n) : ""}${n.label.lines.length > 0 ? text(n.label, "t-node-label") : ""}${n.mark === "key" || n.mark === "partial" ? underline(n.mark, n.label.x, n.label.y, n.label.lines[0]!, n.label.size, n.label.weight) : ""}${n.subtitle ? text(n.subtitle, "t-node-note") : ""}</g>`;
+  return `<g class="${cls.filter(Boolean).join(" ")}" data-id="${escapeXml(n.id)}" data-kind="${escapeXml(n.kind)}"${n.source ? ` data-source="${escapeXml(n.source)}"` : ""} tabindex="0">${desc}${shapeMarkup(n.shape, n)}${n.shape === "table" ? tableBody(n) : chip(n)}${(n.ports ?? []).map(port).join("")}${(n.artifacts ?? []).map((a) => text(a, "t-node-note t-artifact")).join("")}${n.class ? classBody(n) : ""}${n.label.lines.length > 0 ? text(n.label, "t-node-label") : ""}${n.mark === "key" || n.mark === "partial" ? underline(n.mark, n.label.x, n.label.y, n.label.lines[0]!, n.label.size, n.label.weight) : ""}${n.subtitle ? text(n.subtitle, "t-node-note") : ""}</g>`;
 }
 
 function short(text: string, max: number): string {
@@ -482,7 +495,7 @@ export function renderSvg(scene: Scene): string {
     (scene.type === "class" ? CLASS_CSS : "") +
     (needsTableCss(scene) ? TABLE_CSS : "") +
     (scene.nodes.some((n) => n.shape === "table" && n.family) ? GROUPED_TABLE_CSS : "") +
-    (scene.nodes.some((n) => n.subtitle || n.ports) ? NOTE_CSS : "") +
+    (scene.nodes.some((n) => n.subtitle || n.ports || n.artifacts) ? NOTE_CSS : "") +
     (scene.type === "component" ? COMPONENT_CSS : "") +
     (seq ? SEQUENCE_CSS : "");
   const parts = [
