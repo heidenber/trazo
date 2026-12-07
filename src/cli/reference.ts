@@ -334,6 +334,44 @@ rules
   texts must not be empty
 `;
 
+const deployment = `deployment: the machines and runtimes a system runs on, the artifacts deployed to each, and the links between them.
+
+Top level
+  type          "deployment"
+  title         text
+  description?  text
+  theme?        light | dark | lagoon | dusk
+  direction?    down | right
+  nodes         node[], at least 1
+  links?        link[]
+
+node
+  id            unique; letters, digits, _ . -; starts with a letter or _
+  label?        shown text; defaults to id
+  kind          device | executionEnvironment
+  children?     ids of nodes it contains; drawn as a box around them
+  artifacts?    deployed file names, one row each; only on a node without children
+  note?         shown under the label, up to 3 lines; whole on hover
+  source?       "path/file.ts:line", shown on hover
+
+link (a communication path; the protocol is the label)
+  "a -> b: HTTPS/443"          sync
+  "a ~> b: AMQP"               async
+  {from, to, label?, style?}   style: sync | async | data
+
+defaults
+  theme light, direction down, style sync
+
+rules
+  a node sits in one parent only; nesting cannot form a cycle
+  an executionEnvironment cannot contain a device
+  artifacts go on nodes without children
+  links need existing node ids; a link may end on a container
+  no coordinates, sizes or colors
+  more than 60 nodes warns: split the diagram by area
+  texts must not be empty
+`;
+
 export const REFERENCE: Record<(typeof DIAGRAM_TYPES)[number], string> = {
   architecture,
   workflow,
@@ -343,4 +381,5 @@ export const REFERENCE: Record<(typeof DIAGRAM_TYPES)[number], string> = {
   state,
   class: classDiagram,
   component,
+  deployment,
 };

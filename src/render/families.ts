@@ -72,6 +72,7 @@ export function familyOf(scene: Scene, node: SceneNode): Family | undefined {
     case "sequence":
       return SEQUENCE[node.kind] ?? "compute";
     case "component":
+    case "deployment":
     case "architecture":
       return ARCHITECTURE[node.kind] ?? "compute";
     default:

@@ -1,0 +1,25 @@
+{
+  "type": "deployment",
+  "title": "Order Platform",
+  "description": "Where each artifact runs, and how the machines talk.",
+  "direction": "down",
+  "nodes": [
+    { "id": "phone", "label": "Customer phone", "kind": "device", "note": "iOS 18" },
+    { "id": "app", "label": "App server", "kind": "device", "children": ["tomcat"] },
+    {
+      "id": "tomcat",
+      "label": "Tomcat 10",
+      "kind": "executionEnvironment",
+      "artifacts": ["shop.war", "orders.jar"],
+      "source": "deploy/app/server.xml"
+    },
+    { "id": "db", "label": "DB server", "kind": "device", "children": ["pg"] },
+    {
+      "id": "pg",
+      "label": "PostgreSQL 16",
+      "kind": "executionEnvironment",
+      "artifacts": ["orders.sql"]
+    }
+  ],
+  "links": ["phone -> app: HTTPS/443", "tomcat -> pg: JDBC/5432"]
+}
