@@ -34,7 +34,7 @@ function within(inner: Box, outer: Box): boolean {
 }
 
 /** Liang-Barsky clip of the segment against the box shrunk by EPS on every side. */
-function segmentEntersBox(a: Point, b: Point, box: Box): boolean {
+export function segmentEntersBox(a: Point, b: Point, box: Box): boolean {
   const left = box.x + EPS;
   const right = box.x + box.w - EPS;
   const top = box.y + EPS;
