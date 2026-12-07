@@ -168,28 +168,31 @@ export function checkGeometry(scene: Scene): Issue[] {
   return unique(issues).sort((a, b) => compare(a.code, b.code) || compare(a.message, b.message));
 }
 
-/** Deployment nodes are groups: edges keep out of unrelated ones and stay clear of the header band and its title. */
+/** Deployment nodes and packages are groups: edges keep out of unrelated ones and stay clear of the header band and its title. */
 function checkNodeGroups(scene: Scene, name: (e: SceneEdge) => string): Issue[] {
   const issues: Issue[] = [];
   const boxes = new Map<string, Box>([...scene.groups, ...scene.nodes].map((b) => [b.id, b]));
-  for (const g of scene.groups.filter((x) => x.variant === "node")) {
+  for (const g of scene.groups.filter((x) => x.variant === "node" || x.variant === "package")) {
+    const noun = g.variant === "package" ? "package" : "node";
     const inside = (id: string) => id === g.id || (boxes.has(id) && within(boxes.get(id)!, g));
     const band: Box = { x: g.x, y: g.y, w: g.w, h: g.header ?? 0 };
     // The title, note and icon chip of the header: no line may cross them, whatever its endpoints.
     const ink = [g.label, g.note].flatMap((t) => (t ? inkOf(t) : []));
-    ink.push({
-      x: g.x + CHIP_PAD,
-      y: g.y + ((g.header ?? 0) - CHIP_SIZE) / 2,
-      w: CHIP_SIZE,
-      h: CHIP_SIZE,
-    });
+    ink.push(
+      g.tab ?? {
+        x: g.x + CHIP_PAD,
+        y: g.y + ((g.header ?? 0) - CHIP_SIZE) / 2,
+        w: CHIP_SIZE,
+        h: CHIP_SIZE,
+      },
+    );
     for (const e of scene.edges) {
       const segs = e.points.slice(1).map((p, k) => [e.points[k]!, p] as const);
       if (segs.some(([a, b]) => ink.some((box) => segmentEntersBox(a, b, box))))
         issues.push(
           warning(
             "edge-through-node",
-            `edge ${name(e)} crosses the title of node "${g.id}"`,
+            `edge ${name(e)} crosses the title of ${noun} "${g.id}"`,
             "try another direction",
           ),
         );
@@ -198,7 +201,7 @@ function checkNodeGroups(scene: Scene, name: (e: SceneEdge) => string): Issue[] 
           issues.push(
             warning(
               "edge-through-node",
-              `edge ${name(e)} crosses node "${g.id}"`,
+              `edge ${name(e)} crosses ${noun} "${g.id}"`,
               "try another direction or move the link to the node it belongs to",
             ),
           );
@@ -213,7 +216,7 @@ function checkNodeGroups(scene: Scene, name: (e: SceneEdge) => string): Issue[] 
         issues.push(
           warning(
             "edge-through-node",
-            `edge ${name(e)} crosses the header of node "${g.id}"`,
+            `edge ${name(e)} crosses the header of ${noun} "${g.id}"`,
             "try another direction",
           ),
         );
