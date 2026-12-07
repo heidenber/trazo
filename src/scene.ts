@@ -122,7 +122,7 @@ export interface SceneGroup extends Box {
   id: string;
   label: TextBlock;
   depth: number;
-  variant: "group" | "lane" | "fragment" | "node";
+  variant: "group" | "lane" | "fragment" | "node" | "package";
   /** Deployment node variant only: Lucide icon and node kind. */
   icon?: string;
   kind?: string;
@@ -132,7 +132,7 @@ export interface SceneGroup extends Box {
   note?: TextBlock;
   /** The lane is a column: steps flow down and its label sits in a row at the top. */
   columns?: true;
-  /** Fragment tab box; `label` holds the operator (alt, opt, loop). The renderer does not measure text. */
+  /** Fragment or package tab box; `label` holds the operator (alt, opt, loop). The renderer does not measure text. */
   tab?: Box;
   /** Guard of the first branch. */
   guard?: TextBlock;

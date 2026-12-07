@@ -465,3 +465,39 @@ describe("geometry/edge-through-node (deployment node title)", () => {
     expect(run(270)).toEqual([]);
   });
 });
+
+describe("geometry/edge-through-node (package tab)", () => {
+  const folder = (): SceneGroup => ({
+    ...group("pkg", 100, 100, 200, 200, "package"),
+    header: 40,
+    label: text(["Pkg"], 106, 120),
+    tab: { x: 100, y: 100, w: 90, h: 28 },
+  });
+  const run = (x: number) =>
+    checkGeometry(
+      scene({
+        groups: [folder()],
+        nodes: [node("a", 0, 0), node("app", 120, 160, 160, 100)],
+        edges: [
+          edge("e0", "a", "app", [
+            [x, 40],
+            [x, 160],
+          ]),
+        ],
+      }),
+    );
+
+  it("reports a line into a child that crosses the tab", () => {
+    expect(run(160)).toEqual([
+      warn(
+        "geometry/edge-through-node",
+        'edge a -> app crosses the title of package "pkg"',
+        "try another direction",
+      ),
+    ]);
+  });
+
+  it("accepts a line into a child that passes right of the tab", () => {
+    expect(run(250)).toEqual([]);
+  });
+});
