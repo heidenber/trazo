@@ -236,3 +236,28 @@ describe("examples/deployment.json", () => {
     expect(Buffer.byteLength(first.html!)).toBeLessThan(300 * 1024);
   });
 });
+
+const useCaseText = readFileSync(new URL("../../examples/use-case.json", import.meta.url), "utf8");
+
+describe("examples/use-case.json", () => {
+  it("validates with no issues", () => {
+    expect(validateDiagram(JSON.parse(useCaseText)).issues).toEqual([]);
+  });
+
+  it("renders the expected SVG with its actors, use cases and boundary", async () => {
+    const { diagram } = validateDiagram(JSON.parse(useCaseText));
+    const svg = renderSvg(await layoutDiagram(diagram!));
+    await expect(svg).toMatchFileSnapshot("../__snapshots__/use-case.svg");
+    expect(svg.match(/class="t-actor-head"/g)).toHaveLength(3);
+    expect(svg.match(/<ellipse class="[^"]*t-usecase/g)).toHaveLength(5);
+    expect(svg.match(/class="t-group"/g)).toHaveLength(1);
+  });
+
+  it("makes byte-identical html twice and stays small", async () => {
+    const first = await make(useCaseText);
+    const second = await make(useCaseText);
+    expect(first.ok).toBe(true);
+    expect(first.html).toBe(second.html);
+    expect(Buffer.byteLength(first.html!)).toBeLessThan(300 * 1024);
+  });
+});

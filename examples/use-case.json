@@ -1,0 +1,18 @@
+{
+  "type": "use-case",
+  "title": "Online shop",
+  "description": "Who uses the online shop and for what: browsing, checking out and paying.",
+  "system": "Shop",
+  "actors": [
+    { "id": "customer", "label": "Customer", "uses": ["browse", "checkout"] },
+    { "id": "member", "label": "Member", "parent": "customer", "uses": ["history"] },
+    { "id": "bank", "label": "Payment provider", "side": "right", "uses": ["pay"] }
+  ],
+  "useCases": [
+    { "id": "browse", "label": "Browse catalog" },
+    { "id": "checkout", "label": "Check out", "includes": ["pay"] },
+    { "id": "pay", "label": "Pay" },
+    { "id": "coupon", "label": "Apply coupon", "extends": ["checkout"] },
+    { "id": "history", "label": "View order history", "note": "Members only" }
+  ]
+}

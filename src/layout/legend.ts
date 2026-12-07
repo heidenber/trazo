@@ -43,12 +43,13 @@ const STYLES: { style: SceneEdge["style"]; label: string }[] = [
  */
 export function addLegend(scene: Scene): Scene {
   // An ERD has no node kinds; the family of a table is its group color, explained by the overview.
-  // Chen, state and class diagrams draw their own notation legend.
+  // Chen, state and class diagrams draw their own notation legend; use case labels explain their lines.
   if (
     scene.type === "erd" ||
     scene.type === "chen" ||
     scene.type === "state" ||
-    scene.type === "class"
+    scene.type === "class" ||
+    scene.type === "use-case"
   )
     return scene;
   const usedFamilies = new Set(scene.nodes.map((n) => familyOf(scene, n)));

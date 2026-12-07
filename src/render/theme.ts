@@ -193,6 +193,12 @@ export const CLASS_CSS = `
 .t-relm-directed, .t-relm-dependency { fill: none; }
 `;
 
+/** Appended only to use-case diagrams: the actor's stick figure. */
+export const USE_CASE_CSS = `
+.t-actor-head { fill: var(--t-card, ${B.card}); stroke: var(--t-text, ${B.text}); stroke-width: 1.8; }
+.t-actor-body { fill: none; stroke: var(--t-text, ${B.text}); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+`;
+
 /** Appended only to component diagrams: ports use the card fill and the family stroke. */
 export const COMPONENT_CSS = `
 .t-port { stroke: var(--t-f-stroke, ${B["node-stroke"]}); stroke-width: 1.6; }

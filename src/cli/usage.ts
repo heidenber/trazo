@@ -38,7 +38,7 @@ make and check read .trazo.json from the current directory if present:
   {"theme": "dusk", "themes": {"dusk": {"accent": "#8a5cf6"}}}
 Roles: accent, bg, surface, text, muted (#rrggbb, WCAG AA checked). Theme precedence: --theme,
 the diagram's theme, .trazo.json, light. An invalid .trazo.json is a usage error (exit 2).
-<type> is architecture, workflow, erd, sequence, chen, state, class, component or deployment.
+<type> is architecture, workflow, erd, sequence, chen, state, class, component, deployment or use-case.
 Exit codes: 0 ok, 1 invalid input, 2 usage error, 3 internal error.
 
 Find trazo useful? Star it on GitHub: https://github.com/heidenber/trazo

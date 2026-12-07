@@ -59,6 +59,14 @@ function exit(b: Box, ellipse: boolean, p: Point): Point {
   return { x: half(cx + dx / k), y: half(cy + dy / k) };
 }
 
+/** The stick figure inside an actor box, which is widened by its name below. */
+const figureOf = (b: Box): Box => ({
+  x: b.x + b.w / 2 - FIGURE_W / 2,
+  y: b.y,
+  w: FIGURE_W,
+  h: FIGURE_H,
+});
+
 export async function layoutUseCase(d: UseCaseDiagram): Promise<Scene> {
   // ---- sizes
   const caseSize = new Map(
@@ -147,7 +155,7 @@ export async function layoutUseCase(d: UseCaseDiagram): Promise<Scene> {
     uses.every((u) => {
       const t = caseBox(u);
       const c = (b: Box): Point => ({ x: b.x + b.w / 2, y: b.y + b.h / 2 });
-      const seg: [Point, Point] = [exit(box, false, c(t)), exit(t, true, c(box))];
+      const seg: [Point, Point] = [exit(figureOf(box), false, c(t)), exit(t, true, c(box))];
       return d.useCases.every((o) => o.id === u || !segmentEntersBox(...seg, caseBox(o.id)));
     });
   const actorParent = new Map(d.actors.map((a) => [a.id, a.parent]));
@@ -256,7 +264,8 @@ export async function layoutUseCase(d: UseCaseDiagram): Promise<Scene> {
   const edges: SceneEdge[] = links.map((l, i): SceneEdge => {
     const [a, b] = [placed(l.from), placed(l.to)];
     const centre = (x: Box): Point => ({ x: x.x + x.w / 2, y: x.y + x.h / 2 });
-    const p = exit(a, isCase(l.from), centre(b));
+    // An association leaves the stick figure itself, not the wider box around its name.
+    const p = exit(l.kind === "association" ? figureOf(a) : a, isCase(l.from), centre(b));
     const q = exit(b, isCase(l.to), centre(a));
     const e: SceneEdge = {
       id: `e${i}`,
