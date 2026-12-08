@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Heidenber Palacio Garzón
 
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { make } from "../../src/index.js";
 import { THEME_VARS } from "../../src/render/theme.js";
 import { VIEWER_SCRIPT, panBy, zoomAt } from "../../src/render/viewer.js";
 
@@ -91,5 +93,33 @@ describe("VIEWER_SCRIPT", () => {
     expect(VIEWER_SCRIPT).toContain("diagram");
     expect(VIEWER_SCRIPT).toContain("image/svg+xml");
     expect(VIEWER_SCRIPT).toContain("image/png");
+  });
+});
+
+describe("package nodes in the viewer", () => {
+  it("gives each leaf package a .t-node-label with its label; containers have none", async () => {
+    const raw = JSON.parse(
+      readFileSync(new URL("../../examples/package.json", import.meta.url), "utf8"),
+    );
+    const r = await make(raw);
+    expect(r.ok).toBe(true);
+    const html = (r as { html: string }).html;
+    const seg = (id: string) =>
+      new RegExp(`<g class="[^"]*" data-id="${id}"[^>]*>(.*?)</g>`, "s").exec(html)![1]!;
+    const label = (id: string) =>
+      /<text class="[^"]*t-node-label[^"]*"[^>]*>(.*?)<\/text>/s.exec(seg(id));
+    for (const id of ["web", "orders", "billing", "util"])
+      expect(label(id), `${id} label`).not.toBeNull();
+    expect(
+      label("orders")![1]!
+        .replace(/<[^>]+>/g, "")
+        .trim(),
+    ).toBe("orders");
+    expect(
+      label("util")![1]!
+        .replace(/<[^>]+>/g, "")
+        .trim(),
+    ).toBe("shared.util");
+    expect(label("shop")).toBeNull();
   });
 });

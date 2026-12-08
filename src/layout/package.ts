@@ -96,13 +96,13 @@ export async function layoutPackage(d: PackageDiagram): Promise<Scene> {
   const leafPorts = (id: string): LayoutPort[] => {
     const s = sizes.get(id)!;
     const mid = Math.round((TAB_H + s.header) / 2);
-    // Down: nested leaves link at their right end, clear of the container tab.
-    const x = parentOf.has(id) ? s.width - ELEMENT_INSET : Math.round(s.width / 2);
+    // Down: links meet the body top at its right end, clear of the tab (and of ancestor tabs).
+    const x = s.width - ELEMENT_INSET;
     const out = down
       ? { side: "SOUTH" as const, x, y: s.height }
       : { side: "EAST" as const, x: s.width, y: mid };
     const into = down
-      ? { side: "NORTH" as const, x, y: 0 }
+      ? { side: "NORTH" as const, x, y: TAB_H }
       : { side: "WEST" as const, x: 0, y: mid };
     return [
       ...(linkOut(id) ? [{ id: `${id}:link:out`, ...out }] : []),
@@ -135,6 +135,7 @@ export async function layoutPackage(d: PackageDiagram): Promise<Scene> {
   });
   const layout = await layoutElk(roots.map(build), elkEdges, down ? "DOWN" : "RIGHT", {
     edgeNodeClearance: 20,
+    layerSpacing: 72, // every dependency line stays long enough to show its arrowhead
   });
   const boxOf = (id: string) => layout.boxes.get(id)!;
 
@@ -239,6 +240,41 @@ export async function layoutPackage(d: PackageDiagram): Promise<Scene> {
   const edges: SceneEdge[] = d.dependencies.map((l, i): SceneEdge => {
     const id = `l${i}`;
     const routed = layout.edges.get(id);
+    // The box top beside the tab is empty corner. A leaf end there drops onto the body top; a
+    // container end (no port) slides, with its vertical run, onto the tab top.
+    const clamp = (end: number, pid: string) => {
+      const pts = routed!.points;
+      const pt = pts[end]!;
+      const b = boxOf(pid);
+      const tab = packageTab(b, byId.get(pid)!.label);
+      if (Math.abs(pt.y - b.y) >= 1 || pt.x <= tab.x + tab.w) return;
+      if (!isContainer(byId.get(pid)!)) return void (pts[end] = { x: pt.x, y: b.y + TAB_H });
+      const x = Math.round(tab.x + tab.w / 2);
+      const next = pts[end === 0 ? 1 : end - 1]!;
+      const old = pt.x;
+      pt.x = x;
+      if (next.x !== old) return;
+      if (pts.length > 2) return void (next.x = x);
+      // two points: a jog halfway keeps the other end where it was
+      const my = Math.round((pt.y + next.y) / 2);
+      pts.splice(
+        1,
+        0,
+        ...(end === 0
+          ? [
+              { x, y: my },
+              { x: old, y: my },
+            ]
+          : [
+              { x: old, y: my },
+              { x, y: my },
+            ]),
+      );
+    };
+    if (routed && routed.points.length > 1) {
+      clamp(0, l.from);
+      clamp(routed.points.length - 1, l.to);
+    }
     const out: SceneEdge = {
       id,
       from: l.from,

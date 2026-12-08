@@ -90,11 +90,19 @@ function group(g: SceneGroup): string {
 
 const TAB_RADIUS = 6;
 
+/** The viewer reads a node's name from .t-node-label; a package's visible title is .t-pkg-title, so it gets a hidden twin. */
+const hiddenName = (b: TextBlock) => text(b, "t-node-label").replace(' x="', ' display="none" x="');
+
+/** The folder: the body hangs below the tab, which protrudes above it on the top-left. */
+const folder = (b: Box, tab: Box) =>
+  rect({ x: b.x, y: b.y + tab.h, w: b.w, h: b.h - tab.h }, "t-pkg-body", TAB_RADIUS) +
+  rect(tab, "t-pkg-tab", TAB_RADIUS);
+
 /** A package container: the body, the name tab on its top-left, the title and the note. */
 function packageGroup(g: SceneGroup): string {
   const note = g.note ? text(g.note, "t-lane-note") : "";
   const tab = g.tab ?? { x: g.x, y: g.y, w: 0, h: 0 };
-  return `<g class="t-group t-pkg" data-id="${escapeXml(g.id)}">${rect(g, "t-pkg-body", TAB_RADIUS)}${rect(tab, "t-pkg-tab", TAB_RADIUS)}${text(g.label, "t-pkg-title")}${note}</g>`;
+  return `<g class="t-group t-pkg" data-id="${escapeXml(g.id)}">${folder(g, tab)}${text(g.label, "t-pkg-title")}${note}</g>`;
 }
 
 const bracket = (b: TextBlock): TextBlock => {
@@ -283,7 +291,7 @@ function node(n: SceneNode, family: Family | undefined, pkg: boolean): string {
     n.mark === "derived" && "t-derived",
     n.class?.abstract && "t-class-abstract",
   ];
-  return `<g class="${cls.filter(Boolean).join(" ")}" data-id="${escapeXml(n.id)}" data-kind="${escapeXml(n.kind)}"${n.source ? ` data-source="${escapeXml(n.source)}"` : ""} tabindex="0">${desc}${pkg ? rect(n, "t-pkg-body", TAB_RADIUS) + rect(packageTab(n, n.label.lines[0] ?? ""), "t-pkg-tab", TAB_RADIUS) : shapeMarkup(n.shape, n)}${n.shape === "table" ? tableBody(n) : chip(n)}${(n.ports ?? []).map(port).join("")}${(n.artifacts ?? []).map((a) => text(a, "t-node-note t-artifact")).join("")}${n.class ? classBody(n) : ""}${n.label.lines.length > 0 ? text(n.label, pkg ? "t-pkg-title" : "t-node-label") : ""}${n.mark === "key" || n.mark === "partial" ? underline(n.mark, n.label.x, n.label.y, n.label.lines[0]!, n.label.size, n.label.weight) : ""}${n.subtitle ? text(n.subtitle, "t-node-note") : ""}</g>`;
+  return `<g class="${cls.filter(Boolean).join(" ")}" data-id="${escapeXml(n.id)}" data-kind="${escapeXml(n.kind)}"${n.source ? ` data-source="${escapeXml(n.source)}"` : ""} tabindex="0">${desc}${pkg ? folder(n, packageTab(n, n.label.lines[0] ?? "")) : shapeMarkup(n.shape, n)}${n.shape === "table" ? tableBody(n) : chip(n)}${(n.ports ?? []).map(port).join("")}${(n.artifacts ?? []).map((a) => text(a, "t-node-note t-artifact")).join("")}${n.class ? classBody(n) : ""}${n.label.lines.length > 0 ? text(n.label, pkg ? "t-pkg-title" : "t-node-label") + (pkg ? hiddenName(n.label) : "") : ""}${n.mark === "key" || n.mark === "partial" ? underline(n.mark, n.label.x, n.label.y, n.label.lines[0]!, n.label.size, n.label.weight) : ""}${n.subtitle ? text(n.subtitle, "t-node-note") : ""}</g>`;
 }
 
 function short(text: string, max: number): string {

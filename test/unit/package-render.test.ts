@@ -78,4 +78,86 @@ describe("package render", () => {
   it("adds no legend: the labels explain the lines (D8)", async () => {
     expect((await layoutDiagram(diagram!)).legend).toBeUndefined();
   });
+
+  describe("folder shape: the tab protrudes above the body", () => {
+    const ids = ["shop", "web", "orders", "billing", "util"];
+    const folder = (id: string) => {
+      const m = new RegExp(`<g class="[^"]*" data-id="${id}"[^>]*>(.*?)</g>`, "s").exec(svg)!;
+      const body = /<rect class="t-pkg-body"[^>]*>/.exec(m[1]!)![0];
+      const tab = /<rect class="t-pkg-tab"[^>]*>/.exec(m[1]!)![0];
+      const r = (t: string) => ({
+        x: attr(t, "x"),
+        y: attr(t, "y"),
+        w: attr(t, "width"),
+        h: attr(t, "height"),
+      });
+      const f = { body: r(body), tab: r(tab) };
+      expect(f.tab.y, `${id} tab above body`).toBeLessThan(f.body.y - 10);
+      return f;
+    };
+
+    it("sits the tab on top of the body, left-aligned and narrower", () => {
+      for (const id of ids) {
+        const { body, tab } = folder(id);
+        expect(Math.abs(tab.y + tab.h - body.y), `${id} tab bottom == body top`).toBeLessThan(0.5);
+        expect(Math.abs(tab.x - body.x), `${id} tab left == body left`).toBeLessThan(0.5);
+        expect(tab.w, `${id} tab narrower`).toBeLessThan(body.w);
+      }
+    });
+
+    it("makes the scene box span the tab top to the body bottom", async () => {
+      const s = await layoutPackage(diagram!);
+      for (const id of ids) {
+        const { body, tab } = folder(id);
+        const b = s.nodes.find((n) => n.id === id) ?? s.groups.find((g) => g.id === id)!;
+        expect(Math.abs(b.y - tab.y), `${id} top`).toBeLessThan(0.5);
+        expect(Math.abs(b.y + b.h - (body.y + body.h)), `${id} bottom`).toBeLessThan(0.5);
+        expect(Math.abs(b.x - body.x), `${id} left`).toBeLessThan(0.5);
+      }
+    });
+
+    it("keeps each title inside its own tab", () => {
+      for (const id of ids) {
+        const m = new RegExp(`<g class="[^"]*" data-id="${id}"[^>]*>(.*?)</g>`, "s").exec(svg)!;
+        const t = /<text class="t-text t-pkg-title"[^>]*>/.exec(m[1]!)![0];
+        const { tab } = folder(id);
+        expect(attr(t, "y")).toBeGreaterThanOrEqual(tab.y);
+        expect(attr(t, "y")).toBeLessThanOrEqual(tab.y + tab.h);
+      }
+    });
+
+    it("ends edges on the body or the tab, never in the empty corner beside the tab", async () => {
+      const s = await layoutPackage(diagram!);
+      expect(s.edges).toHaveLength(3);
+      let fromAbove = 0;
+      for (const e of s.edges) {
+        for (const [p, id] of [
+          [e.points[0]!, e.from],
+          [e.points[e.points.length - 1]!, e.to],
+        ] as const) {
+          const { body, tab } = folder(id);
+          if (p.y <= body.y + 2 && id === e.to) fromAbove++;
+          if (p.y >= body.y - 2) continue; // on or below the body top edge
+          const onTab = p.x >= tab.x - 2 && p.x <= tab.x + tab.w + 2 && Math.abs(p.y - tab.y) <= 2;
+          expect(onTab, `${e.id} end at (${p.x}, ${p.y}) on ${id}`).toBe(true);
+        }
+      }
+      // edges that arrive from above must exist, so the check is not vacuous
+      expect(fromAbove).toBe(3);
+    });
+
+    it("shows at least 24px of line before every arrowhead", async () => {
+      const s = await layoutPackage(diagram!);
+      expect(s.edges).toHaveLength(3);
+      for (const e of s.edges) {
+        let len = 0;
+        for (let i = 1; i < e.points.length; i++)
+          len += Math.hypot(
+            e.points[i]!.x - e.points[i - 1]!.x,
+            e.points[i]!.y - e.points[i - 1]!.y,
+          );
+        expect(len, `${e.from} -> ${e.to}`).toBeGreaterThanOrEqual(24 + 12); // scene points include the ~12px arrowhead
+      }
+    });
+  });
 });
