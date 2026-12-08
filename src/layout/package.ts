@@ -84,7 +84,8 @@ export async function layoutPackage(d: PackageDiagram): Promise<Scene> {
                 Math.ceil(widest(noteOf(p), NOTE_SIZE, 400) + 2 * GROUP_TITLE_X),
                 ancestorTab(p.id),
               ),
-          height: header + (rows > 0 ? rows * ELEMENT_STEP + ELEMENT_PAD : 0),
+          // An empty leaf still gets a body as tall as its tab, so it reads as a folder.
+          height: Math.max(header + (rows > 0 ? rows * ELEMENT_STEP + ELEMENT_PAD : 0), 2 * TAB_H),
         },
       ] as const;
     }),

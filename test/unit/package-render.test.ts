@@ -10,7 +10,7 @@ import { renderSvg } from "../../src/render/svg.js";
 
 // Class names pinned here: every package (container or leaf) draws a folder: a name tab
 // `<rect class="t-pkg-tab" x y width height>` and a body `<rect class="t-pkg-body" ...>`, plus its
-// title as `<text class="t-text t-pkg-title" x y>` placed inside the tab; leaf element rows are
+// title as `<text class="t-text t-pkg-title" x y>` (a leaf also carries t-node-label for the viewer) placed inside the tab; leaf element rows are
 // `t-artifact` texts; dependencies reuse `t-rel-dependency` (dashed by the shared stylesheet, open
 // arrowhead `#t-rel-dependency`); an edge label is `<g class="t-edge-label">` with a `t-label-bg`
 // rect behind it.
@@ -23,7 +23,9 @@ const svg = renderSvg(await layoutPackage(diagram!));
 const plain = svg.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
 const attr = (tag: string, name: string) => Number(new RegExp(` ${name}="([^"]+)"`).exec(tag)![1]);
 const tabs = [...svg.matchAll(/<rect class="t-pkg-tab"[^>]*>/g)].map((m) => m[0]);
-const titles = [...svg.matchAll(/<text class="t-text t-pkg-title"[^>]*>/g)].map((m) => m[0]);
+const titles = [...svg.matchAll(/<text class="t-text t-pkg-title(?: t-node-label)?"[^>]*>/g)].map(
+  (m) => m[0],
+);
 const edges = [...svg.matchAll(/<path class="t-edge t-rel t-rel-dependency"[^>]*>/g)].map(
   (m) => m[0],
 );
@@ -119,7 +121,7 @@ describe("package render", () => {
     it("keeps each title inside its own tab", () => {
       for (const id of ids) {
         const m = new RegExp(`<g class="[^"]*" data-id="${id}"[^>]*>(.*?)</g>`, "s").exec(svg)!;
-        const t = /<text class="t-text t-pkg-title"[^>]*>/.exec(m[1]!)![0];
+        const t = /<text class="t-text t-pkg-title(?: t-node-label)?"[^>]*>/.exec(m[1]!)![0];
         const { tab } = folder(id);
         expect(attr(t, "y")).toBeGreaterThanOrEqual(tab.y);
         expect(attr(t, "y")).toBeLessThanOrEqual(tab.y + tab.h);
@@ -159,5 +161,30 @@ describe("package render", () => {
         expect(len, `${e.from} -> ${e.to}`).toBeGreaterThanOrEqual(24 + 12); // scene points include the ~12px arrowhead
       }
     });
+  });
+});
+
+describe("package render: empty leaf", () => {
+  it("gives a leaf with no elements and no note a body at least as tall as its tab", async () => {
+    const { diagram: d } = buildPackage(
+      packageSchema.parse({
+        type: "package",
+        title: "T",
+        packages: [
+          { id: "ext", dependsOn: ["core"] },
+          { id: "core", elements: ["Base"] },
+        ],
+      }),
+    );
+    const out = renderSvg(await layoutPackage(d!));
+    const body =
+      /<g [^>]*data-id="ext"[^]*?<rect class="t-pkg-body" x="[0-9.]+" y="[0-9.]+" width="[0-9.]+" height="([0-9.]+)"/.exec(
+        out,
+      )!;
+    const tab =
+      /<g [^>]*data-id="ext"[^]*?<rect class="t-pkg-tab" x="[0-9.]+" y="[0-9.]+" width="[0-9.]+" height="([0-9.]+)"/.exec(
+        out,
+      )!;
+    expect(Number(body[1])).toBeGreaterThanOrEqual(Number(tab[1]));
   });
 });
