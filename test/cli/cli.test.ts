@@ -923,3 +923,46 @@ describe("use-case", () => {
     });
   });
 });
+
+describe("package", () => {
+  const example = () => JSON.parse(run(["example", "package"]).stdout);
+
+  it("checks and makes the example", () => {
+    write("p.json", example());
+    expect(run(["check", "p.json"])).toEqual({ code: 0, stdout: "ok\n", stderr: "" });
+    expect(run(["make", "p.json"])).toEqual({
+      code: 0,
+      stdout: `${join(dir, "p.html")}
+`,
+      stderr: "",
+    });
+    expect(readFileSync(join(dir, "p.html"), "utf8")).toContain("t-pkg-tab");
+  });
+
+  it("rejects a broken copy with exit 1 and writes no html", () => {
+    const broken = example();
+    broken.packages[2].dependsOn = ["billng"];
+    write("p.json", broken);
+    expect(run(["make", "p.json"])).toEqual({
+      code: 1,
+      stdout: "",
+      stderr:
+        'error  packages[2].dependsOn[0]: unknown package "billng" → did you mean "billing"?\n',
+    });
+    expect(existsSync(join(dir, "p.html"))).toBe(false);
+  });
+
+  it("prints the reference with trazo schema package", () => {
+    const r = run(["schema", "package"]);
+    expect(r.code).toBe(0);
+    expect(r.stdout.split("\n")[0]).toMatch(/^package: /);
+  });
+
+  it("suggests package for a typo", () => {
+    expect(run(["example", "pakage"])).toEqual({
+      code: 2,
+      stdout: "",
+      stderr: usageError('unknown type "pakage" (did you mean "package"?)'),
+    });
+  });
+});

@@ -199,6 +199,15 @@ export const USE_CASE_CSS = `
 .t-actor-body { fill: none; stroke: var(--t-text, ${B.text}); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 `;
 
+/** Appended only to package diagrams: the folder's body and name tab. */
+export const PACKAGE_CSS = `
+.t-pkg-body { fill: var(--t-group-fill, ${B["group-fill"]}); stroke: var(--t-group-stroke, ${B["group-stroke"]}); stroke-width: 1.4; stroke-linejoin: round; }
+.t-node .t-pkg-body { fill: var(--t-card, ${B.card}); stroke: var(--t-card-stroke, ${B["card-stroke"]}); }
+.t-pkg-tab { fill: var(--t-group-fill, ${B["group-fill"]}); stroke: var(--t-group-stroke, ${B["group-stroke"]}); stroke-width: 1.4; stroke-linejoin: round; }
+.t-pkg-title { fill: var(--t-text, ${B.text}); }
+.t-node:focus-visible .t-pkg-body { stroke: var(--t-accent, ${B.accent}); stroke-width: 2.5; }
+`;
+
 /** Appended only to component diagrams: ports use the card fill and the family stroke. */
 export const COMPONENT_CSS = `
 .t-port { stroke: var(--t-f-stroke, ${B["node-stroke"]}); stroke-width: 1.6; }

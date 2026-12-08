@@ -1,0 +1,13 @@
+{
+  "type": "package",
+  "title": "Shop modules",
+  "description": "How the shop code is organized and which package depends on which.",
+  "direction": "down",
+  "packages": [
+    { "id": "shop", "label": "shop", "children": ["web", "orders", "billing"] },
+    { "id": "web", "elements": ["CartPage", "CheckoutPage"], "imports": ["orders"] },
+    { "id": "orders", "elements": ["Order", "OrderLine"], "dependsOn": ["billing"] },
+    { "id": "billing", "elements": ["Invoice"], "accesses": ["util"] },
+    { "id": "util", "label": "shared.util", "note": "No domain types" }
+  ]
+}
