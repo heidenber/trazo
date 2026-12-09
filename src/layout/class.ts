@@ -76,11 +76,18 @@ const memberWidth = (m: ClassMember, method: boolean) =>
   (m.visibility === undefined ? 0 : VISIBILITY_INDENT) +
   textWidth(memberText(m, method), MEMBER_SIZE, 400);
 
-function size(node: ClassNode, loops: number[]): Sized {
+/** Lets another diagram (object) run through the class layout: its own header text, card text and scene kind, no legend. */
+export interface ClassVariant {
+  kind: string;
+  header(node: ClassNode): string;
+  describe(node: ClassNode): string;
+}
+
+function size(node: ClassNode, loops: number[], header = node.id): Sized {
   const stereotype = node.stereotype === undefined ? undefined : `«${node.stereotype}»`;
   const compartments = [node.attributes, node.methods].filter((c) => c.length > 0);
   const widest = Math.max(
-    textWidth(node.id, NAME_SIZE, 600) + 32,
+    textWidth(header, NAME_SIZE, 600) + 32,
     stereotype === undefined ? 0 : textWidth(stereotype, STEREOTYPE_SIZE, 400) + 32,
     ...node.attributes.map((m) => memberWidth(m, false) + 26),
     ...node.methods.map((m) => memberWidth(m, true) + 26),
@@ -120,7 +127,7 @@ const text = (
   anchor,
 });
 
-function sceneNode(s: Sized, x: number, y: number): SceneNode {
+function sceneNode(s: Sized, x: number, y: number, variant?: ClassVariant): SceneNode {
   const { node } = s;
   const cx = x + s.w / 2;
   const c: SceneClass = { rules: [y + s.head], members: [] };
@@ -153,15 +160,16 @@ function sceneNode(s: Sized, x: number, y: number): SceneNode {
   });
   const out: SceneNode = {
     id: node.id,
-    kind: node.stereotype ?? "class",
+    kind: variant?.kind ?? node.stereotype ?? "class",
     shape: "class",
     x,
     y,
     w: s.w,
     h: s.h,
-    label: text(node.id, NAME_SIZE, 600, cx, nameTop),
+    label: text(variant?.header(node) ?? node.id, NAME_SIZE, 600, cx, nameTop),
     class: c,
   };
+  if (variant) out.mark = "key";
   if (node.note !== undefined) out.note = node.note;
   if (node.source !== undefined) out.source = node.source;
   return out;
@@ -398,12 +406,14 @@ function placeText(value: string, size: number, weight: 400 | 600, box: Box): Pl
   return { box, text: text(value, size, weight, box.x + box.w / 2, box.y) };
 }
 
-export async function layoutClass(d: ClassDiagram): Promise<Scene> {
+export async function layoutClass(d: ClassDiagram, variant?: ClassVariant): Promise<Scene> {
   const loopsOf = new Map<string, number[]>(d.classes.map((c) => [c.id, []]));
   d.relations.forEach((r, i) => {
     if (r.from === r.to) loopsOf.get(r.from)!.push(i);
   });
-  const sized = new Map(d.classes.map((c) => [c.id, size(c, loopsOf.get(c.id)!)]));
+  const sized = new Map(
+    d.classes.map((c) => [c.id, size(c, loopsOf.get(c.id)!, variant?.header(c))]),
+  );
   const widest = Math.max(
     0,
     ...d.relations.map((r) => (r.label === undefined ? 0 : textWidth(r.label, LABEL_SIZE, 400))),
@@ -638,8 +648,8 @@ export async function layoutClass(d: ClassDiagram): Promise<Scene> {
 
   const nodes: SceneNode[] = d.classes.map((c) => {
     const b = boxes.get(c.id)!;
-    const n = sceneNode(sized.get(c.id)!, b.x + dx, b.y + dy);
-    const detail = describe(c, d.relations);
+    const n = sceneNode(sized.get(c.id)!, b.x + dx, b.y + dy, variant);
+    const detail = variant ? variant.describe(c) : describe(c, d.relations);
     n.detail = detail;
     return n;
   });
@@ -663,7 +673,7 @@ export async function layoutClass(d: ClassDiagram): Promise<Scene> {
   });
 
   const scene: Scene = {
-    type: d.type,
+    type: variant?.kind ?? d.type,
     title: d.title,
     theme: d.theme,
     width,
@@ -673,7 +683,7 @@ export async function layoutClass(d: ClassDiagram): Promise<Scene> {
     edges,
   };
   if (d.description !== undefined) scene.description = d.description;
-  return legend(scene, d, bottom, width);
+  return variant ? scene : legend(scene, d, bottom, width);
 }
 
 // ---- the card text
