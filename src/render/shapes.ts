@@ -143,6 +143,11 @@ export function shapeMarkup(shape: NodeShape, b: Box): string {
       return ellipse(b, `${cls} t-usecase`);
     case "actor":
       return actorFigure(b);
+    // shortcut: plain card until the dfd render unit draws the Gane-Sarson shapes.
+    case "process":
+    case "store":
+    case "external":
+      return rect(b, cls, CARD_RADIUS);
     case "box":
       return rect(b, cls, CARD_RADIUS, SHADOW);
     case "pill":
