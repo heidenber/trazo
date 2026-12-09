@@ -52,7 +52,11 @@ export type NodeShape =
   // Data flow diagrams (Gane-Sarson): process card with a number band, open-ended store with an id cell, external square.
   | "process"
   | "store"
-  | "external";
+  | "external"
+  // Activity diagrams: flow-final ring with an X, fork/join bar, square-cornered object node.
+  | "flow-final"
+  | "bar"
+  | "object";
 
 /** Chen attribute marks drawn on the label or the outline. */
 export type ChenMark = "key" | "partial" | "derived";

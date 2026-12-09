@@ -32,9 +32,9 @@ const EDGE_LABEL_SIZE = 12;
 const EDGE_WRAP = 140;
 const EDGE_LABEL_PAD = 4;
 /** Gap between two ranks of lane steps. */
-const COLUMN_GAP = LAYER_SPACING + 20;
+export const COLUMN_GAP = LAYER_SPACING + 20;
 /** Space on each side of a label that sits between two ranks. */
-const LABEL_MARGIN = 12;
+export const LABEL_MARGIN = 12;
 
 const half = (v: number) => Math.round(v * 2) / 2;
 const widest = (lines: string[], size: number, weight: 400 | 600) =>
@@ -80,7 +80,7 @@ function decisionPorts(id: string, size: StepSize, flow: "RIGHT" | "DOWN"): Layo
 }
 
 /** Centres the label on the longest segment of the route. */
-function labelOnRoute(points: Point[], lines: string[]): Box | undefined {
+export function labelOnRoute(points: Point[], lines: string[]): Box | undefined {
   let best: [Point, Point] | undefined;
   let bestLength = -1;
   for (let i = 0; i + 1 < points.length; i++) {
@@ -149,7 +149,7 @@ const span = (a: Point, b: Point) => Math.abs(b.x - a.x) + Math.abs(b.y - a.y);
  * stays. Its own route is no obstacle. Order and steps are fixed, so the result
  * is deterministic.
  */
-function separateLabels(
+export function separateLabels(
   routes: readonly Point[][],
   labels: readonly (Box | undefined)[],
   steps: readonly Box[],
@@ -199,7 +199,7 @@ function separateLabels(
   });
 }
 
-function shift(layout: LayoutResult, dx: number): void {
+export function shift(layout: LayoutResult, dx: number): void {
   if (dx === 0) return;
   for (const box of layout.boxes.values()) box.x = half(box.x + dx);
   for (const edge of layout.edges.values()) {
@@ -216,13 +216,13 @@ export function fitScale(scene: { width: number; height: number }): number {
   return Math.min(STAGE.width / scene.width, STAGE.height / scene.height);
 }
 
-function flip(p: { x: number; y: number }): void {
+export function flip(p: { x: number; y: number }): void {
   const x = p.x;
   p.x = p.y;
   p.y = x;
 }
 
-function flipBox(b: Box): void {
+export function flipBox(b: Box): void {
   flip(b);
   const w = b.w;
   b.w = b.h;

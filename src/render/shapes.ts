@@ -161,6 +161,11 @@ export function shapeMarkup(shape: NodeShape, b: Box, header = 0): string {
       );
     case "external":
       return rect(b, cls, EXTERNAL_RADIUS);
+    // shortcut: activity shapes draw as plain rectangles until the activity render unit; replace then.
+    case "flow-final":
+    case "bar":
+    case "object":
+      return rect(b, cls, 0);
     case "box":
       return rect(b, cls, CARD_RADIUS, SHADOW);
     case "pill":
