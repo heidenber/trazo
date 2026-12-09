@@ -76,6 +76,10 @@ npx vitest run -u
 
 Then open the changed SVG files and check the difference is the one you intended. Say in the pull request why the output changed.
 
+`test/unit/example-themes.test.ts` also snapshots the HTML `trazo make` writes for every `examples/*.json` with no theme and with each theme, in `test/__snapshots__/html/`. The lines every example shares (viewer, stylesheet, toolbar) are in `shared.html`; a theme file holds only the lines that differ from the example's default render. A change to the viewer or a palette fails `shared.html` and the theme files it touches, not every example. After an intended render change, run `npx vitest run test/unit/example-themes.test.ts -u` and review the diff of the changed files.
+
+CI never writes snapshots: a missing one fails the test. A new diagram type must commit its example's snapshots (`<example>.<theme>.html` for default, light, dark, lagoon and dusk, plus the SVG above) in the same pull request. The examples are discovered from the directory, so no list needs editing.
+
 ## Pull requests
 
 - One topic per pull request. Small ones get reviewed faster.
