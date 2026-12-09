@@ -11,6 +11,7 @@ import { stateSchema } from "../../src/model/state.js";
 import { classSchema } from "../../src/model/class.js";
 import { componentSchema } from "../../src/model/component.js";
 import { deploymentSchema } from "../../src/model/deployment.js";
+import { activitySchema } from "../../src/model/activity.js";
 import { dfdSchema } from "../../src/model/dfd.js";
 import { erdSchema } from "../../src/model/erd.js";
 import { DIAGRAM_TYPES, validateDiagram, type Diagram } from "../../src/model/index.js";
@@ -34,6 +35,7 @@ const SCHEMAS: Record<DiagramType, z.ZodType> = {
   "use-case": useCaseSchema,
   package: packageSchema,
   dfd: dfdSchema,
+  activity: activitySchema,
 };
 
 // ---------------------------------------------------------------------------
@@ -145,6 +147,42 @@ const styleCheck =
 const edgeStyles = (d: Diagram) => (d as { edges: { style: string }[] }).edges.map((e) => e.style);
 
 const MANUAL: Manual[] = [
+  {
+    type: "activity",
+    what: "node kind",
+    set: [
+      "initial",
+      "final",
+      "flow-final",
+      "action",
+      "decision",
+      "merge",
+      "fork",
+      "join",
+      "object",
+    ],
+    check: () => {
+      const make = (kind: string) => ({
+        type: "activity",
+        title: "T",
+        nodes: [{ id: "a", kind, label: "A" }],
+      });
+      for (const kind of [
+        "initial",
+        "final",
+        "flow-final",
+        "action",
+        "decision",
+        "merge",
+        "fork",
+        "join",
+        "object",
+      ]) {
+        expect(activitySchema.safeParse(make(kind)).success).toBe(true);
+      }
+      expect(errorCodes(make("bogus"))).toContain("schema/enum");
+    },
+  },
   {
     type: "dfd",
     what: "node kind",

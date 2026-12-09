@@ -161,11 +161,19 @@ export function shapeMarkup(shape: NodeShape, b: Box, header = 0): string {
       );
     case "external":
       return rect(b, cls, EXTERNAL_RADIUS);
-    // shortcut: activity shapes draw as plain rectangles until the activity render unit; replace then.
-    case "flow-final":
+    case "flow-final": {
+      const r = (b.w / 2) * 0.5;
+      const [cx, cy] = [b.x + b.w / 2, b.y + b.h / 2];
+      const [x1, x2, y1, y2] = [cx - r, cx + r, cy - r, cy + r].map(num);
+      return (
+        circle(b, "t-state-ring") +
+        `<path class="t-flow-final-x" d="M${x1} ${y1}L${x2} ${y2}M${x1} ${y2}L${x2} ${y1}"/>`
+      );
+    }
     case "bar":
+      return rect(b, `${cls} t-bar`, 0);
     case "object":
-      return rect(b, cls, 0);
+      return rect(b, `${cls} t-object`, 0);
     case "box":
       return rect(b, cls, CARD_RADIUS, SHADOW);
     case "pill":

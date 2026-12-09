@@ -1,0 +1,65 @@
+{
+  "type": "activity",
+  "title": "Order fulfilment",
+  "description": "What happens to an order, which steps run in parallel and what data moves between them.",
+  "direction": "down",
+  "partitions": [
+    { "id": "customer", "label": "Customer", "nodes": ["start", "place", "paid"] },
+    {
+      "id": "shop",
+      "label": "Shop",
+      "nodes": [
+        "check",
+        "ok",
+        "split",
+        "pay",
+        "pack",
+        "sync",
+        "order",
+        "speed",
+        "ship",
+        "courier",
+        "merge",
+        "done",
+        "rejected"
+      ]
+    }
+  ],
+  "nodes": [
+    { "id": "start", "kind": "initial" },
+    { "id": "place", "label": "Place order", "kind": "action" },
+    { "id": "check", "label": "Check stock", "kind": "action" },
+    { "id": "ok", "kind": "decision" },
+    { "id": "split", "kind": "fork" },
+    { "id": "pay", "label": "Charge card", "kind": "action" },
+    { "id": "pack", "label": "Pack items", "kind": "action" },
+    { "id": "sync", "kind": "join" },
+    { "id": "order", "label": "Order", "kind": "object", "state": "paid" },
+    { "id": "speed", "kind": "decision" },
+    { "id": "ship", "label": "Ship order", "kind": "action" },
+    { "id": "courier", "label": "Send by courier", "kind": "action" },
+    { "id": "merge", "kind": "merge" },
+    { "id": "paid", "label": "Notify customer", "kind": "action" },
+    { "id": "done", "kind": "final" },
+    { "id": "rejected", "kind": "flow-final" }
+  ],
+  "flows": [
+    "start -> place",
+    "place -> check: submit",
+    "check -> ok",
+    "ok -> split: in stock",
+    "ok -> rejected: out of stock",
+    "split -> pay",
+    "split -> pack",
+    "pay -> sync",
+    "pack -> sync",
+    "sync -> order",
+    "order -> speed",
+    "speed -> ship: standard",
+    "speed -> courier: express",
+    "ship -> merge",
+    "courier -> merge",
+    "merge -> paid",
+    "paid -> done"
+  ]
+}

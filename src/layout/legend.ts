@@ -36,6 +36,15 @@ const DFD_LABELS: Record<string, string> = {
   external: "External entity",
 };
 
+const ACTIVITY_LABELS: Record<string, string> = {
+  compute: "Action",
+  data: "Decision / merge",
+  messaging: "Fork / join",
+  client: "Object",
+  external: "Final",
+  end: "Flow final",
+};
+
 const STYLES: { style: SceneEdge["style"]; label: string }[] = [
   { style: "sync", label: "Sync" },
   { style: "async", label: "Async" },
@@ -63,13 +72,22 @@ export function addLegend(scene: Scene): Scene {
   const usedFamilies = new Set(scene.nodes.map((n) => familyOf(scene, n)));
   const usedStyles = new Set(scene.edges.map((e) => e.style));
   const families = FAMILIES.filter((f) => usedFamilies.has(f));
-  const styles = scene.type === "dfd" ? [] : STYLES.filter((s) => usedStyles.has(s.style));
+  const styles =
+    scene.type === "dfd" || scene.type === "activity"
+      ? []
+      : STYLES.filter((s) => usedStyles.has(s.style));
   if (families.length <= 1 && styles.length <= 1) return scene;
 
   const entries = [
     ...families.map((f) => ({
       family: f as string,
-      label: (scene.type === "dfd" ? DFD_LABELS : FAMILY_LABELS)[f]!,
+      // Activity swatches draw the mark seen on the diagram (see activityGlyph).
+      ...(scene.type === "activity" ? { glyph: `activity-${f}` } : {}),
+      label: (scene.type === "dfd"
+        ? DFD_LABELS
+        : scene.type === "activity"
+          ? ACTIVITY_LABELS
+          : FAMILY_LABELS)[f]!,
     })),
     ...styles.map((s) => ({ style: s.style, label: s.label })),
   ];
@@ -88,7 +106,9 @@ export function addLegend(scene: Scene): Scene {
     const y = top + row * (ROW_H + ROW_GAP);
     const textX = x + SWATCH_W + TEXT_GAP;
     legend.push({
-      ...("family" in entry ? { family: entry.family } : { style: entry.style }),
+      ...("family" in entry
+        ? { family: entry.family, ...(entry.glyph ? { glyph: entry.glyph } : {}) }
+        : { style: entry.style }),
       swatch: { x, y: y + (ROW_H - SWATCH_H) / 2, w: SWATCH_W, h: SWATCH_H },
       label: {
         lines: [entry.label],

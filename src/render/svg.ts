@@ -20,7 +20,7 @@ import { lineHeight } from "../text/measure.js";
 import { CHIP_PAD, CHIP_RADIUS, CHIP_SIZE, GLYPH_SIZE } from "./card.js";
 import { chenCard, chenEdge, glyph, underline } from "./chen.js";
 import { classBody, classEdge, classGlyph, relationMarkers, relationTexts } from "./class.js";
-import { stateGlyph } from "./state.js";
+import { activityGlyph, stateGlyph } from "./state.js";
 import { ICONS } from "./generated/icons.js";
 import { familyOf, type Family } from "./families.js";
 import {
@@ -39,6 +39,7 @@ import {
   USE_CASE_CSS,
   PACKAGE_CSS,
   DFD_CSS,
+  ACTIVITY_CSS,
   COMPONENT_CSS,
   STATE_CSS,
   GROUPED_TABLE_CSS,
@@ -224,11 +225,13 @@ function legend(items: SceneLegendItem[]): string {
     const s = item.swatch;
     const mid = s.y + s.h / 2;
     const mark = item.glyph
-      ? item.glyph.startsWith("state-")
-        ? stateGlyph(item.glyph, s)
-        : item.glyph.startsWith("class-")
-          ? classGlyph(item.glyph, s)
-          : glyph(item.glyph, s)
+      ? item.glyph.startsWith("activity-")
+        ? activityGlyph(item.glyph, s)
+        : item.glyph.startsWith("state-")
+          ? stateGlyph(item.glyph, s)
+          : item.glyph.startsWith("class-")
+            ? classGlyph(item.glyph, s)
+            : glyph(item.glyph, s)
       : item.family
         ? rect(s, "t-legend-swatch", LEGEND_SWATCH_RADIUS)
         : `<line class="t-legend-line t-legend-${item.style}" x1="${num(s.x)}" y1="${num(mid)}" x2="${num(s.x + s.w)}" y2="${num(mid)}"/>`;
@@ -517,6 +520,7 @@ export function renderSvg(scene: Scene): string {
     (scene.type === "use-case" ? USE_CASE_CSS : "") +
     (scene.type === "package" ? PACKAGE_CSS : "") +
     (scene.type === "dfd" ? DFD_CSS : "") +
+    (scene.type === "activity" ? ACTIVITY_CSS : "") +
     (needsTableCss(scene) ? TABLE_CSS : "") +
     (scene.nodes.some((n) => n.shape === "table" && n.family) ? GROUPED_TABLE_CSS : "") +
     (scene.nodes.some((n) => n.subtitle || n.ports || n.artifacts) ? NOTE_CSS : "") +

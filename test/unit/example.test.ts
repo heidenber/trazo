@@ -310,3 +310,32 @@ describe("examples/package.json", () => {
     expect(Buffer.byteLength(first.html!)).toBeLessThan(300 * 1024);
   });
 });
+
+const activityText = readFileSync(new URL("../../examples/activity.json", import.meta.url), "utf8");
+
+describe("examples/activity.json", () => {
+  it("validates with no issues", () => {
+    expect(validateDiagram(JSON.parse(activityText)).issues).toEqual([]);
+  });
+
+  it("renders the expected SVG with every kind, the lanes and the legend", async () => {
+    const { diagram } = validateDiagram(JSON.parse(activityText));
+    const svg = renderSvg(await layoutDiagram(diagram!));
+    await expect(svg).toMatchFileSnapshot("../__snapshots__/activity.svg");
+    // The legend repeats one mark per kind; count the nodes only.
+    const diagramOnly = svg.slice(0, svg.indexOf('<g class="t-legend">'));
+    expect(diagramOnly.match(/class="t-node-box t-bar"/g)).toHaveLength(2);
+    expect(diagramOnly.match(/class="t-node-box t-object"/g)).toHaveLength(1);
+    expect(diagramOnly.match(/class="t-flow-final-x"/g)).toHaveLength(1);
+    expect(svg.match(/<g class="t-lane/g)).toHaveLength(2);
+    expect(svg).toContain('<g class="t-legend">');
+  });
+
+  it("makes byte-identical html twice and stays small", async () => {
+    const first = await make(activityText);
+    const second = await make(activityText);
+    expect(first.ok).toBe(true);
+    expect(first.html).toBe(second.html);
+    expect(Buffer.byteLength(first.html!)).toBeLessThan(300 * 1024);
+  });
+});

@@ -494,6 +494,53 @@ rules
   texts must not be empty
 `;
 
+const activity = `activity: UML activity diagram: actions, decisions, parallel branches (fork and join), data objects and who does each step (partitions).
+
+Top level
+  type          "activity"
+  title         text
+  description?  text
+  theme?        light | dark | lagoon | dusk
+  direction?    down | right
+  nodes         node[], at least 1
+  flows?        flow[]
+  partitions?   partition[]
+
+node
+  id            unique, also among partition ids; letters, digits, _ . -; starts with a letter or _
+  kind          initial | final | flow-final | action | decision | merge | fork | join | object (required)
+  label?        text; required for action and object, optional on the others
+  state?        object only: shown as [state] under the name
+  note?         shown under the label, up to 3 lines; whole on hover
+  source?       "path/file.ts:line", shown on hover
+
+flow (an arrow)
+  "from -> to: text"
+  {from, to, label?, style?}   style: sync (the only one: every flow looks the same)
+  only "->" is accepted; on an edge leaving a decision the text is the guard, drawn as [text]
+
+partition (a lane: a column when direction is down, a row when right)
+  id            unique
+  label?        text shown on the lane; defaults to id
+  note?         shown under the label
+  nodes         node ids, at least 1; each node sits in one partition
+
+defaults
+  theme light, direction down; no partitions means no lanes
+
+rules
+  from and to must be existing node ids
+  initial: no incoming flow and exactly one outgoing; final and flow-final: no outgoing flow
+  decision and fork: one incoming, at least two outgoing; merge and join: at least two incoming, one outgoing
+  an object has at most one incoming and one outgoing flow, and no flow joins two objects
+  with partitions every node must be in exactly one
+  warns: no initial, no final, a decision flow without a guard, a node with no outgoing flow, an unreachable node, more than 6 partitions
+  layout is automatic: no coordinates, sizes or colors
+  more than 40 nodes warns: split the diagram by area
+  texts must not be empty
+  for a sequential process with roles and no parallel branches or data objects use workflow
+`;
+
 export const REFERENCE: Record<(typeof DIAGRAM_TYPES)[number], string> = {
   architecture,
   workflow,
@@ -507,4 +554,5 @@ export const REFERENCE: Record<(typeof DIAGRAM_TYPES)[number], string> = {
   "use-case": useCase,
   package: packageDiagram,
   dfd,
+  activity,
 };

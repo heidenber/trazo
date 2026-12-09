@@ -9,6 +9,7 @@ import { buildChen, chenSchema, type Chen } from "./chen.js";
 import { buildDeployment, deploymentSchema, type Deployment } from "./deployment.js";
 import { buildErd, erdSchema, type Erd } from "./erd.js";
 import { buildClass, classSchema, type ClassDiagram } from "./class.js";
+import { activitySchema, buildActivity, type ActivityDiagram } from "./activity.js";
 import { buildDfd, dfdSchema, type DfdDiagram } from "./dfd.js";
 import { buildPackage, packageSchema, type PackageDiagram } from "./package.js";
 import { buildUseCase, useCaseSchema, type UseCaseDiagram } from "./use-case.js";
@@ -28,7 +29,8 @@ export type Diagram =
   | Deployment
   | UseCaseDiagram
   | PackageDiagram
-  | DfdDiagram;
+  | DfdDiagram
+  | ActivityDiagram;
 
 export const DIAGRAM_TYPES = [
   "architecture",
@@ -43,6 +45,7 @@ export const DIAGRAM_TYPES = [
   "use-case",
   "package",
   "dfd",
+  "activity",
 ] as const;
 
 export interface ValidationResult {
@@ -125,6 +128,12 @@ export function validateDiagram(raw: unknown): ValidationResult {
     const parsed = dfdSchema.safeParse(raw, { reportInput: true });
     if (!parsed.success) return { issues: withStartHint(fromZod(parsed.error, dfdSchema), type) };
     return buildDfd(parsed.data);
+  }
+  if (type === "activity") {
+    const parsed = activitySchema.safeParse(raw, { reportInput: true });
+    if (!parsed.success)
+      return { issues: withStartHint(fromZod(parsed.error, activitySchema), type) };
+    return buildActivity(parsed.data);
   }
   if (type === "workflow") {
     const parsed = workflowSchema.safeParse(raw, { reportInput: true });
