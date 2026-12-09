@@ -313,3 +313,56 @@ describe("activity layout", () => {
     expect(checkGeometry(await scene(wide))).toEqual([]);
   });
 });
+
+describe("activity layout: interleaved partitions", () => {
+  const trip = {
+    type: "activity",
+    title: "Handover",
+    partitions: [
+      { id: "a", label: "A", nodes: ["s", "a1", "a2", "a3"] },
+      { id: "b", label: "B", nodes: ["b1", "b2"] },
+      { id: "c", label: "C", nodes: ["c1", "c2", "e"] },
+    ],
+    nodes: [
+      { id: "s", kind: "initial" },
+      { id: "a1", label: "A one", kind: "action" },
+      { id: "b1", label: "B one", kind: "action" },
+      { id: "c1", label: "C one", kind: "action" },
+      { id: "a2", label: "A two", kind: "action" },
+      { id: "b2", label: "B two", kind: "action" },
+      { id: "c2", label: "C two", kind: "action" },
+      { id: "a3", label: "A three", kind: "action" },
+      { id: "e", kind: "final" },
+    ],
+    flows: [
+      "s -> a1",
+      "a1 -> b1",
+      "b1 -> c1",
+      "c1 -> a2",
+      "a2 -> b2",
+      "b2 -> c2",
+      "c2 -> a3",
+      "a3 -> e",
+    ],
+  };
+
+  it("goes through three partitions and back with no backward edge, down and right", async () => {
+    for (const direction of ["down", "right"] as const) {
+      const s = await scene({ ...trip, direction });
+      expect(s.nodes).toHaveLength(9);
+      expect(s.edges).toHaveLength(8);
+      for (const e of s.edges) {
+        const [from, to] = [node(s, e.from), node(s, e.to)];
+        const [a, b] = [e.points[0]!, e.points.at(-1)!];
+        if (direction === "down") {
+          expect(b.y).toBeGreaterThan(a.y - EPS);
+          expect(from.y + from.h).toBeLessThanOrEqual(to.y + EPS);
+        } else {
+          expect(b.x).toBeGreaterThan(a.x - EPS);
+          expect(from.x + from.w).toBeLessThanOrEqual(to.x + EPS);
+        }
+      }
+      expect(checkGeometry(s)).toEqual([]);
+    }
+  });
+});

@@ -214,6 +214,14 @@ export const DFD_CSS = `
 .t-dfd-number { fill: var(--t-muted, ${B.muted}); font-weight: 600; }
 `;
 
+/** Appended only to activity diagrams: initial/final dots and rings, the flow-final X and the solid fork/join bar. */
+export const ACTIVITY_CSS = `
+.t-state-initial, .t-state-dot { fill: var(--t-text, ${B.text}); stroke: none; }
+.t-state-ring { fill: var(--t-card, ${B.card}); stroke: var(--t-text, ${B.text}); stroke-width: 1.8; }
+.t-flow-final-x { fill: none; stroke: var(--t-text, ${B.text}); stroke-width: 1.8; stroke-linecap: round; }
+.t-node .t-node-box.t-bar, .t-legend .t-node-box.t-bar { fill: var(--t-text, ${B.text}); stroke: var(--t-text, ${B.text}); }
+`;
+
 /** Appended only to component diagrams: ports use the card fill and the family stroke. */
 export const COMPONENT_CSS = `
 .t-port { stroke: var(--t-f-stroke, ${B["node-stroke"]}); stroke-width: 1.6; }

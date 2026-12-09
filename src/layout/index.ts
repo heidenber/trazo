@@ -9,6 +9,7 @@ import { layoutComponent } from "./component.js";
 import { layoutClass } from "./class.js";
 import { layoutDeployment } from "./deployment.js";
 import { layoutErd } from "./erd.js";
+import { layoutActivity } from "./activity.js";
 import { layoutDfd } from "./dfd.js";
 import { layoutPackage } from "./package.js";
 import { layoutUseCase } from "./use-case.js";
@@ -28,6 +29,7 @@ async function layoutScene(diagram: Diagram): Promise<Scene> {
   if (diagram.type === "use-case") return layoutUseCase(diagram);
   if (diagram.type === "package") return layoutPackage(diagram);
   if (diagram.type === "dfd") return layoutDfd(diagram);
+  if (diagram.type === "activity") return layoutActivity(diagram);
   if (diagram.type === "workflow") return layoutWorkflow(diagram);
   return layoutArchitecture(diagram);
 }

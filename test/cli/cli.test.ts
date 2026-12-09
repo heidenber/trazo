@@ -1007,3 +1007,44 @@ describe("dfd", () => {
     expect(r.stdout.split("\n")[0]).toMatch(/^dfd: /);
   });
 });
+
+describe("activity", () => {
+  const example = () => JSON.parse(run(["example", "activity"]).stdout);
+
+  it("prints the example with trazo example activity", () => {
+    const r = run(["example", "activity"]);
+    expect(r.code).toBe(0);
+    expect(JSON.parse(r.stdout).type).toBe("activity");
+    expect(r.stderr).toBe("");
+  });
+
+  it("checks and makes the example", () => {
+    write("a.json", example());
+    expect(run(["check", "a.json"])).toEqual({ code: 0, stdout: "ok\n", stderr: "" });
+    expect(run(["make", "a.json"])).toEqual({
+      code: 0,
+      stdout: `${join(dir, "a.html")}
+`,
+      stderr: "",
+    });
+    expect(readFileSync(join(dir, "a.html"), "utf8")).toContain("t-bar");
+  });
+
+  it("rejects a broken copy with exit 1 and writes no html", () => {
+    const broken = example();
+    broken.flows[1] = "place -> chek: submit";
+    write("a.json", broken);
+    expect(run(["make", "a.json"])).toEqual({
+      code: 1,
+      stdout: "",
+      stderr: 'error  flows[1].to: unknown node "chek" \u2192 did you mean "check"?\n',
+    });
+    expect(existsSync(join(dir, "a.html"))).toBe(false);
+  });
+
+  it("prints the reference with trazo schema activity", () => {
+    const r = run(["schema", "activity"]);
+    expect(r.code).toBe(0);
+    expect(r.stdout.split("\n")[0]).toMatch(/^activity: /);
+  });
+});

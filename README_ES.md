@@ -149,6 +149,7 @@ trazo example erd | trazo make - -o erd.html
 | Comportamiento UML | [`use-case`](docs/types/use-case.es.md) | Actores y casos de uso, con include, extend y generalización. |
 |  | [`state`](docs/types/state.es.md) | Estados y transiciones con etiqueta de evento, como un riel. |
 |  | [`sequence`](docs/types/sequence.es.md) | Mensajes entre participantes, con notas y fragmentos. |
+|  | [`activity`](docs/types/activity.es.md) | Acciones, decisiones, ramas en paralelo, objetos de datos y quién hace cada paso. |
 | Datos | [`erd`](docs/types/erd.es.md) | Tablas, columnas y claves foráneas, con pata de gallo. |
 |  | [`chen`](docs/types/chen.es.md) | Entidades, atributos y relaciones de Chen, para enseñar. |
 | Proceso | [`workflow`](docs/types/workflow.es.md) | Pasos y decisiones, opcionalmente en carriles. |

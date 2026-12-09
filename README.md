@@ -149,6 +149,7 @@ trazo example erd | trazo make - -o erd.html
 | UML behavior | [`use-case`](docs/types/use-case.md) | Actors and use cases, with include, extend and generalization. |
 |  | [`state`](docs/types/state.md) | States and event-labelled transitions, as a rail. |
 |  | [`sequence`](docs/types/sequence.md) | Messages between participants, with notes and fragments. |
+|  | [`activity`](docs/types/activity.md) | Actions, decisions, parallel branches, data objects and who does each step. |
 | Data | [`erd`](docs/types/erd.md) | Tables, columns and foreign keys, with crow's foot ends. |
 |  | [`chen`](docs/types/chen.md) | Chen entities, attributes and relationships, for teaching. |
 | Process | [`workflow`](docs/types/workflow.md) | Steps and decisions, optionally in lanes. |
