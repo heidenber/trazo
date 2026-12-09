@@ -152,6 +152,7 @@ trazo example erd | trazo make - -o erd.html
 | Data | [`erd`](docs/types/erd.md) | Tables, columns and foreign keys, with crow's foot ends. |
 |  | [`chen`](docs/types/chen.md) | Chen entities, attributes and relationships, for teaching. |
 | Process | [`workflow`](docs/types/workflow.md) | Steps and decisions, optionally in lanes. |
+|  | [`dfd`](docs/types/dfd.md) | Data flow: external entities, processes, stores and the data between them. |
 
 `trazo schema <type>` prints the fields of a type in about 40 lines; `trazo example <type>` prints a complete example. Each type has its own page with the full description.
 

@@ -1,0 +1,23 @@
+{
+  "type": "dfd",
+  "title": "Order handling",
+  "description": "Where order data comes from, what transforms it, where it is kept and where it goes.",
+  "nodes": [
+    { "id": "customer", "label": "Customer", "kind": "external" },
+    { "id": "take", "label": "Take order", "kind": "process" },
+    { "id": "bill", "label": "Bill order", "kind": "process" },
+    { "id": "orders", "label": "Orders", "kind": "store" },
+    { "id": "bank", "label": "Bank", "kind": "external" }
+  ],
+  "flows": [
+    "customer -> take: order details",
+    "take -> orders: new order",
+    "orders -> bill: order total",
+    "bill -> bank: payment request",
+    "bank -> bill: payment result",
+    "bill -> customer: invoice"
+  ],
+  "boundaries": [
+    { "id": "internal", "label": "Shop backend", "children": ["take", "bill", "orders"] }
+  ]
+}

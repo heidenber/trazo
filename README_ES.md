@@ -152,6 +152,7 @@ trazo example erd | trazo make - -o erd.html
 | Datos | [`erd`](docs/types/erd.es.md) | Tablas, columnas y claves foráneas, con pata de gallo. |
 |  | [`chen`](docs/types/chen.es.md) | Entidades, atributos y relaciones de Chen, para enseñar. |
 | Proceso | [`workflow`](docs/types/workflow.es.md) | Pasos y decisiones, opcionalmente en carriles. |
+|  | [`dfd`](docs/types/dfd.es.md) | Flujo de datos: entidades externas, procesos, almacenes y los datos entre ellos. |
 
 `trazo schema <type>` imprime los campos de un tipo en unas 40 líneas; `trazo example <type>` imprime un ejemplo completo. Cada tipo tiene su propia página con la descripción completa.
 

@@ -29,6 +29,13 @@ const FAMILY_LABELS: Record<string, string> = {
   task: "Task",
 };
 
+// A data flow diagram names its families by what they draw, and all its flows share one style.
+const DFD_LABELS: Record<string, string> = {
+  compute: "Process",
+  data: "Data store",
+  external: "External entity",
+};
+
 const STYLES: { style: SceneEdge["style"]; label: string }[] = [
   { style: "sync", label: "Sync" },
   { style: "async", label: "Async" },
@@ -56,11 +63,14 @@ export function addLegend(scene: Scene): Scene {
   const usedFamilies = new Set(scene.nodes.map((n) => familyOf(scene, n)));
   const usedStyles = new Set(scene.edges.map((e) => e.style));
   const families = FAMILIES.filter((f) => usedFamilies.has(f));
-  const styles = STYLES.filter((s) => usedStyles.has(s.style));
+  const styles = scene.type === "dfd" ? [] : STYLES.filter((s) => usedStyles.has(s.style));
   if (families.length <= 1 && styles.length <= 1) return scene;
 
   const entries = [
-    ...families.map((f) => ({ family: f as string, label: FAMILY_LABELS[f]! })),
+    ...families.map((f) => ({
+      family: f as string,
+      label: (scene.type === "dfd" ? DFD_LABELS : FAMILY_LABELS)[f]!,
+    })),
     ...styles.map((s) => ({ style: s.style, label: s.label })),
   ];
 

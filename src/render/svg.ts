@@ -38,6 +38,7 @@ import {
   CLASS_CSS,
   USE_CASE_CSS,
   PACKAGE_CSS,
+  DFD_CSS,
   COMPONENT_CSS,
   STATE_CSS,
   GROUPED_TABLE_CSS,
@@ -81,11 +82,11 @@ export function text(block: TextBlock, cls: string): string {
   return `<text class="t-text ${cls}" x="${num(block.x)}" y="${num(block.y)}" font-size="${block.size}" font-weight="${block.weight}"${anchor}>${spans}</text>`;
 }
 
-function group(g: SceneGroup): string {
+function group(g: SceneGroup, boundary: boolean): string {
   if (g.variant === "node") return deploymentNode(g);
   if (g.variant === "package") return packageGroup(g);
   if (g.variant !== "group") return "";
-  return `<g class="t-group" data-id="${escapeXml(g.id)}">${rect(g, "t-group-box", GROUP_RADIUS)}${text(g.label, "t-group-title")}</g>`;
+  return `<g class="t-group${boundary ? " t-boundary" : ""}" data-id="${escapeXml(g.id)}">${rect(g, "t-group-box", GROUP_RADIUS)}${text(g.label, "t-group-title")}</g>`;
 }
 
 const TAB_RADIUS = 6;
@@ -288,7 +289,7 @@ function node(n: SceneNode, family: Family | undefined, pkg: boolean): string {
     n.mark === "derived" && "t-derived",
     n.class?.abstract && "t-class-abstract",
   ];
-  return `<g class="${cls.filter(Boolean).join(" ")}" data-id="${escapeXml(n.id)}" data-kind="${escapeXml(n.kind)}"${n.source ? ` data-source="${escapeXml(n.source)}"` : ""} tabindex="0">${desc}${pkg ? folder(n, packageTab(n, n.label.lines[0] ?? "")) : shapeMarkup(n.shape, n)}${n.shape === "table" ? tableBody(n) : chip(n)}${(n.ports ?? []).map(port).join("")}${(n.artifacts ?? []).map((a) => text(a, "t-node-note t-artifact")).join("")}${n.class ? classBody(n) : ""}${n.label.lines.length > 0 ? text(n.label, pkg ? "t-pkg-title t-node-label" : "t-node-label") : ""}${n.mark === "key" || n.mark === "partial" ? underline(n.mark, n.label.x, n.label.y, n.label.lines[0]!, n.label.size, n.label.weight) : ""}${n.subtitle ? text(n.subtitle, "t-node-note") : ""}</g>`;
+  return `<g class="${cls.filter(Boolean).join(" ")}" data-id="${escapeXml(n.id)}" data-kind="${escapeXml(n.kind)}"${n.source ? ` data-source="${escapeXml(n.source)}"` : ""} tabindex="0">${desc}${pkg ? folder(n, packageTab(n, n.label.lines[0] ?? "")) : shapeMarkup(n.shape, n, n.header)}${n.number ? text(n.number, "t-dfd-number") : ""}${n.shape === "table" ? tableBody(n) : chip(n)}${(n.ports ?? []).map(port).join("")}${(n.artifacts ?? []).map((a) => text(a, "t-node-note t-artifact")).join("")}${n.class ? classBody(n) : ""}${n.label.lines.length > 0 ? text(n.label, pkg ? "t-pkg-title t-node-label" : "t-node-label") : ""}${n.mark === "key" || n.mark === "partial" ? underline(n.mark, n.label.x, n.label.y, n.label.lines[0]!, n.label.size, n.label.weight) : ""}${n.subtitle ? text(n.subtitle, "t-node-note") : ""}</g>`;
 }
 
 function short(text: string, max: number): string {
@@ -515,6 +516,7 @@ export function renderSvg(scene: Scene): string {
       : "") +
     (scene.type === "use-case" ? USE_CASE_CSS : "") +
     (scene.type === "package" ? PACKAGE_CSS : "") +
+    (scene.type === "dfd" ? DFD_CSS : "") +
     (needsTableCss(scene) ? TABLE_CSS : "") +
     (scene.nodes.some((n) => n.shape === "table" && n.family) ? GROUPED_TABLE_CSS : "") +
     (scene.nodes.some((n) => n.subtitle || n.ports || n.artifacts) ? NOTE_CSS : "") +
@@ -534,7 +536,7 @@ export function renderSvg(scene: Scene): string {
     `<style>${css}</style>`,
     ...(scene.lifelines ?? []).map(lifeline),
     ...lanes(scene.groups),
-    ...scene.groups.map(group),
+    ...scene.groups.map((g) => group(g, scene.type === "dfd")),
     ...scene.groups.map(fragment),
     ...scene.edges.map((e) => (e.rel ? classEdge(e) : e.chen ? chenEdge(e) : edge(e, seq))),
     ...scene.edges.map((e) =>

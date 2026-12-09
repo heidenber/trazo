@@ -451,6 +451,49 @@ rules
   texts must not be empty
 `;
 
+const dfd = `dfd: data flow diagram (Gane-Sarson): external entities, numbered processes and data stores, the data that flows between them, and optional trust boundaries.
+
+Top level
+  type          "dfd"
+  title         text
+  description?  text
+  theme?        light | dark | lagoon | dusk
+  direction?    right | down
+  nodes         node[], at least 1
+  flows?        flow[]
+  boundaries?   boundary[]
+
+node (process: rounded card with its number; store: open-ended box with its id; external: square card)
+  id            unique; letters, digits, _ . -; starts with a letter or _
+  kind          process | store | external (required)
+  label?        text shown on the card; defaults to id
+  note?         shown under the label, up to 3 lines; whole on hover
+  source?       "path/file.ts:line", shown on hover
+
+flow (an arrow; the label is the data that moves)
+  "from -> to: data"
+  {from, to, label?, style?}   style: sync (the only one: every flow looks the same)
+  only "->" is accepted; two opposite flows are two separate lines
+
+boundary (dashed box, e.g. a trust boundary)
+  id            unique, also among node ids
+  label?        text shown on the box; defaults to id
+  children      node or boundary ids inside it, at least 1; each sits in one boundary only
+
+defaults
+  theme light, direction right; processes are numbered 1, 2, ... and stores D1, D2, ... in declaration order
+
+rules
+  from and to must be existing node ids (not boundaries)
+  data must pass through a process: store to store, external to external and external to store are errors
+  a node cannot send data to itself
+  warns: a flow without a label, a process with outputs but no input (or inputs but no output), a node with no flows
+  boundary children cannot form a cycle
+  layout is automatic: no coordinates, sizes or colors
+  more than 60 nodes warns: split the diagram by area
+  texts must not be empty
+`;
+
 export const REFERENCE: Record<(typeof DIAGRAM_TYPES)[number], string> = {
   architecture,
   workflow,
@@ -463,4 +506,5 @@ export const REFERENCE: Record<(typeof DIAGRAM_TYPES)[number], string> = {
   deployment,
   "use-case": useCase,
   package: packageDiagram,
+  dfd,
 };

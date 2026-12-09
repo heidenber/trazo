@@ -208,6 +208,12 @@ export const PACKAGE_CSS = `
 .t-node:focus-visible .t-pkg-body { stroke: var(--t-accent, ${B.accent}); stroke-width: 2.5; }
 `;
 
+/** Appended only to data flow diagrams: the dashed trust boundary and the process number / store id. */
+export const DFD_CSS = `
+.t-boundary .t-group-box { stroke-dasharray: 7 5; stroke-width: 1.4; }
+.t-dfd-number { fill: var(--t-muted, ${B.muted}); font-weight: 600; }
+`;
+
 /** Appended only to component diagrams: ports use the card fill and the family stroke. */
 export const COMPONENT_CSS = `
 .t-port { stroke: var(--t-f-stroke, ${B["node-stroke"]}); stroke-width: 1.6; }
