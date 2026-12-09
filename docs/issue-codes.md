@@ -76,6 +76,10 @@ for a suggested fix.
 | `json/syntax` | Error | The input is malformed JSON. |
 | `lane/missing` | Error | A workflow with lanes has a step outside all lanes. |
 | `lane/multiple-lanes` | Error | A workflow step is listed in more than one lane. |
+| `object/duplicate-slot` | Warning | An object sets the same slot name twice; an instance has one value per attribute. |
+| `object/link-syntax` | Error | A link string cannot be read (`"order1 -- line1 : has"`), or uses a class operator or multiplicity. |
+| `object/slot-syntax` | Error | A slot is not `name = value` (`"status = PLACED"`). |
+| `object/unused` | Warning | An object is in no link, in a diagram that has links. |
 | `package/conflicting-dependency` | Error | The same package pair is declared under two dependency kinds; the later declaration is reported. |
 | `package/dependency-cycle` | Warning | Packages depend on each other in a loop; the diagram is drawn anyway. |
 | `package/elements-on-container` | Error | A package has both `children` and `elements`; elements go in a package with no children. |
@@ -90,6 +94,7 @@ for a suggested fix.
 | `ref/unknown-component` | Error | A link or group child names an undeclared component or group. |
 | `ref/unknown-entity` | Error | A participant names an entity that is not declared (relationship ids do not count). |
 | `ref/unknown-node` | Error | A reference names an undeclared architecture node or group. |
+| `ref/unknown-object` | Error | A link names an object that is not declared. |
 | `ref/unknown-participant` | Error | A sequence element references an undeclared participant. |
 | `ref/unknown-state` | Error | A transition names a state that is not declared. |
 | `ref/unknown-step` | Error | A workflow reference names an undeclared step. |
@@ -109,7 +114,7 @@ for a suggested fix.
 | `sequence/orphan-reply` | Warning | A reply has no earlier request in the opposite direction. |
 | `sequence/self-reply` | Error | A participant sends a reply to itself. |
 | `sequence/unused-participant` | Warning | A declared participant never appears in a message or note. |
-| `size/large` | Warning | The diagram or table exceeds a recommended size. In `--json` it carries `data: {metric, actual, limit}`; `metric` is one of `nodes`, `tables`, `columns`, `messages`, `participants`, `steps`, `components`, `use cases`, `packages`. |
+| `size/large` | Warning | The diagram or table exceeds a recommended size. In `--json` it carries `data: {metric, actual, limit}`; `metric` is one of `nodes`, `tables`, `columns`, `messages`, `participants`, `steps`, `components`, `use cases`, `packages`, `objects`. |
 | `state/dead-end` | Warning | A state that is not final has no outgoing transitions. |
 | `state/final-outgoing` | Error | A transition leaves a final state. |
 | `state/initial-count` | Error | A state diagram does not have exactly one initial state. |
