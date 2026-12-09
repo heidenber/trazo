@@ -101,12 +101,33 @@ type Parsed = z.output<typeof activitySchema>;
 const LARGE_DIAGRAM = 40;
 const MAX_PARTITIONS = 6;
 
-// [incoming rule, outgoing rule, hint] per kind; a rule is "one" (exactly 1) or "many" (at least 2).
-const ARITY: Partial<Record<ActivityKind, ["one" | "many", "one" | "many", string]>> = {
-  decision: ["one", "many", "a decision chooses between at least two outcomes"],
-  fork: ["one", "many", "a fork splits one flow into at least two parallel branches"],
-  merge: ["many", "one", "a merge joins at least two alternative flows into one"],
-  join: ["many", "one", "a join waits for at least two parallel branches and continues as one"],
+// [code, incoming rule, outgoing rule, hint] per kind; a rule is "one" (exactly 1) or "many" (at least 2).
+// Codes are literals so the docs-sync test can find them in src/.
+const ARITY: Partial<Record<ActivityKind, [string, "one" | "many", "one" | "many", string]>> = {
+  decision: [
+    "activity/decision-arity",
+    "one",
+    "many",
+    "a decision chooses between at least two outcomes",
+  ],
+  fork: [
+    "activity/fork-arity",
+    "one",
+    "many",
+    "a fork splits one flow into at least two parallel branches",
+  ],
+  merge: [
+    "activity/merge-arity",
+    "many",
+    "one",
+    "a merge joins at least two alternative flows into one",
+  ],
+  join: [
+    "activity/join-arity",
+    "many",
+    "one",
+    "a join waits for at least two parallel branches and continues as one",
+  ],
 };
 const WORDS = { one: "exactly one", many: "at least two" };
 const meets = (rule: "one" | "many", n: number) => (rule === "one" ? n === 1 : n >= 2);
@@ -326,13 +347,13 @@ function checkStructure(
         );
     }
     const rule = ARITY[n.kind];
-    if (rule && !(meets(rule[0], inn) && meets(rule[1], out)))
+    if (rule && !(meets(rule[1], inn) && meets(rule[2], out)))
       issues.push(
         error_(
-          `activity/${n.kind}-arity`,
+          rule[0],
           at,
-          `${n.kind} "${n.id}" needs ${WORDS[rule[0]]} incoming and ${WORDS[rule[1]]} outgoing flows (has ${inn} in, ${out} out)`,
-          rule[2],
+          `${n.kind} "${n.id}" needs ${WORDS[rule[1]]} incoming and ${WORDS[rule[2]]} outgoing flows (has ${inn} in, ${out} out)`,
+          rule[3],
         ),
       );
     if (n.kind === "object" && (inn > 1 || out > 1)) {
