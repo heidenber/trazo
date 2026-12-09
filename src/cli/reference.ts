@@ -541,6 +541,39 @@ rules
   for a sequential process with roles and no parallel branches or data objects use workflow
 `;
 
+const object = `object: UML object diagram: concrete instances with the values of their slots, and the links between them.
+
+Top level
+  type         "object"
+  title        text
+  description? text
+  theme?       light | dark | lagoon | dusk
+  objects      object[], at least 1
+  links?       string[]
+
+object
+  id           unique instance name, drawn as "id : Class"; letters, digits, _ . -
+  class        text: the class name, shown after the id
+  slots?       string[]: "status = PLACED"; the value is any text, kept as written
+  note?        hover text
+  detail?      longer text for the viewer's detail card only
+  source?      "path/file.ts:line"
+
+link: "a [role] -- [role] b [: label]"
+  role         one word at an end, optional; plain line, no arrows
+  example      "ana buyer -- orders order1 : places"
+
+defaults: theme light; no legend
+
+rules
+  links name existing objects
+  a slot is "name = value"; the same slot name twice warns
+  an object in no link warns when the diagram has links
+  more than 40 objects warns: split the diagram by area
+  for inheritance, multiplicities or methods use class; for values of one instance use object
+  texts must not be empty
+`;
+
 export const REFERENCE: Record<(typeof DIAGRAM_TYPES)[number], string> = {
   architecture,
   workflow,
@@ -555,4 +588,5 @@ export const REFERENCE: Record<(typeof DIAGRAM_TYPES)[number], string> = {
   package: packageDiagram,
   dfd,
   activity,
+  object,
 };

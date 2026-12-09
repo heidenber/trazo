@@ -339,3 +339,27 @@ describe("examples/activity.json", () => {
     expect(Buffer.byteLength(first.html!)).toBeLessThan(300 * 1024);
   });
 });
+
+const objectText = readFileSync(new URL("../../examples/object.json", import.meta.url), "utf8");
+
+describe("examples/object.json", () => {
+  it("validates with no issues", () => {
+    expect(validateDiagram(JSON.parse(objectText)).issues).toEqual([]);
+  });
+
+  it("renders the expected SVG with underlined headers, slot rows and no legend", async () => {
+    const { diagram } = validateDiagram(JSON.parse(objectText));
+    const svg = renderSvg(await layoutDiagram(diagram!));
+    await expect(svg).toMatchFileSnapshot("../__snapshots__/object.svg");
+    expect(svg.match(/class="t-text t-class-member"/g)).toHaveLength(8);
+    expect(svg).not.toContain('<g class="t-legend">');
+  });
+
+  it("makes byte-identical html twice and stays small", async () => {
+    const first = await make(objectText);
+    const second = await make(objectText);
+    expect(first.ok).toBe(true);
+    expect(first.html).toBe(second.html);
+    expect(Buffer.byteLength(first.html!)).toBeLessThan(300 * 1024);
+  });
+});

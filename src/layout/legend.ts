@@ -66,7 +66,8 @@ export function addLegend(scene: Scene): Scene {
     scene.type === "state" ||
     scene.type === "class" ||
     scene.type === "use-case" ||
-    scene.type === "package"
+    scene.type === "package" ||
+    scene.type === "object"
   )
     return scene;
   const usedFamilies = new Set(scene.nodes.map((n) => familyOf(scene, n)));

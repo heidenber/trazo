@@ -66,6 +66,7 @@ const ACTIVITY: Record<string, Family> = {
 // Class diagrams: the whole box takes the color of its kind.
 const CLASS: Record<string, Family> = {
   class: "compute",
+  object: "compute",
   abstract: "decision",
   interface: "messaging",
   enum: "data",
@@ -79,6 +80,7 @@ export function familyOf(scene: Scene, node: SceneNode): Family | undefined {
     case "chen":
       return CHEN[node.shape];
     case "class":
+    case "object":
       return CLASS[node.kind];
     case "state":
       return node.kind === "exception" ? "end" : node.kind === "state" ? "task" : undefined;

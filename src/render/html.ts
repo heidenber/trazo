@@ -55,7 +55,8 @@ export function renderHtml(scene: Scene, options: HtmlOptions = {}): string {
       scene.type !== "erd" &&
       scene.type !== "chen" &&
       scene.type !== "state" &&
-      scene.type !== "class",
+      scene.type !== "class" &&
+      scene.type !== "object",
     svg: renderSvg(scene),
     ...(options.palettes === undefined ? {} : { palettes: options.palettes }),
     ...(source === undefined ? {} : { source }),

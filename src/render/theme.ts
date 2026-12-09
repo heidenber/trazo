@@ -139,6 +139,10 @@ export const OVERVIEW_CSS = `
 .t-overview-control[aria-expanded="false"] .t-overview-chevron { transform: rotate(-90deg); transform-box: fill-box; transform-origin: center; }
 `;
 
+/** The key underline, shared by Chen and object diagrams. */
+const UNDERLINE_CSS = `.t-chen-underline { stroke: var(--t-text, ${B.text}); stroke-width: 1.5; stroke-linecap: butt; }
+`;
+
 /**
  * Appended only to Chen diagrams. Every color is a theme variable with its light fallback;
  * links have butt ends because the layout placed them exactly on the outlines.
@@ -152,8 +156,7 @@ export const CHEN_CSS = `
 .t-chen-link, .t-chen-attr { fill: none; stroke-linecap: butt; stroke-linejoin: miter; }
 .t-chen-link { stroke: var(--t-text, ${B.text}); stroke-width: 1.7; }
 .t-chen-attr { stroke: var(--t-muted, ${B.muted}); stroke-width: 1.25; }
-.t-chen-underline { stroke: var(--t-text, ${B.text}); stroke-width: 1.5; stroke-linecap: butt; }
-.t-u-partial { stroke-dasharray: 3.5 2.5; }
+${UNDERLINE_CSS}.t-u-partial { stroke-dasharray: 3.5 2.5; }
 .t-chen-card { fill: var(--t-text, ${B.text}); paint-order: stroke; stroke: var(--t-bg, ${B.bg}); stroke-width: 4px; stroke-linejoin: round; }
 `;
 
@@ -175,6 +178,10 @@ export const STATE_CSS = `
  * Appended only to class diagrams, after the legend rules. Relation lines end exactly on the class
  * borders (butt caps); markers are <marker> elements drawn in the same colors as their lines.
  */
+/** Appended only to object diagrams, after the class rules: the underlined instance header. */
+export const OBJECT_CSS = `
+${UNDERLINE_CSS}`;
+
 export const CLASS_CSS = `
 .t-class-rule { fill: none; stroke: var(--t-f-stroke, ${B["node-stroke"]}); stroke-opacity: 0.55; stroke-width: 1; }
 .t-class-stereo { fill: var(--t-muted, ${B.muted}); }
