@@ -7,6 +7,21 @@ for a suggested fix.
 
 | Code | Severity | Meaning |
 | --- | --- | --- |
+| `activity/dead-end` | Warning | A node other than a final or flow-final node has no outgoing flow. |
+| `activity/decision-arity` | Error | A decision without exactly one incoming and at least two outgoing flows. |
+| `activity/decision-guard` | Warning | A flow leaving a decision has no guard text. |
+| `activity/final-outgoing` | Error | A final or flow-final node has an outgoing flow. |
+| `activity/fork-arity` | Error | A fork without exactly one incoming and at least two outgoing flows. |
+| `activity/initial-incoming` | Error | An initial node has an incoming flow, or does not have exactly one outgoing flow. |
+| `activity/join-arity` | Error | A join without at least two incoming and exactly one outgoing flow. |
+| `activity/label-required` | Error | An action or object node has no label. |
+| `activity/merge-arity` | Error | A merge without at least two incoming and exactly one outgoing flow. |
+| `activity/no-final` | Warning | The activity has neither a final nor a flow-final node. |
+| `activity/no-initial` | Warning | The activity has no initial node. |
+| `activity/object-flow` | Error | A flow joins two object nodes, or an object has more than one incoming or outgoing flow. |
+| `activity/self-flow` | Error | A flow starts and ends at the same node. |
+| `activity/state-on-non-object` | Error | `state` is set on a node that is not an object. |
+| `activity/unreachable` | Warning | A node cannot be reached from any initial node. |
 | `chen/attribute-kind` | Error | An attribute kind is not allowed there: a composite attribute with a kind other than `multivalued`, `key` or `partial` on a relationship attribute, or `key` or `partial` on a part of a composite. |
 | `chen/duplicate-attribute` | Error | Two sibling attributes of one entity, relationship or composite have the same name. |
 | `chen/identifying-no-weak` | Error | An identifying relationship has no weak entity among its participants. |
@@ -66,6 +81,9 @@ for a suggested fix.
 | `package/elements-on-container` | Error | A package has both `children` and `elements`; elements go in a package with no children. |
 | `package/nested-dependency` | Error | A package depends on one of its own ancestors or descendants. |
 | `package/self-dependency` | Error | A package lists itself in a relation field. |
+| `partition/many` | Warning | An activity has more than 6 partitions. |
+| `partition/missing` | Error | An activity with partitions has a node outside all partitions. |
+| `partition/multiple-partitions` | Error | An activity node is listed in more than one partition. |
 | `ref/duplicate-id` | Error | An identifier is declared more than once. |
 | `ref/unknown-class` | Error | A relation names a class that is not declared. |
 | `ref/unknown-column` | Error | A foreign key refers to a column that does not exist. |
