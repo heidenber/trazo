@@ -48,7 +48,11 @@ export type NodeShape =
   | "class"
   // Use case diagrams: an ellipse use case, and a stick-figure actor with its name below.
   | "usecase"
-  | "actor";
+  | "actor"
+  // Data flow diagrams (Gane-Sarson): process card with a number band, open-ended store with an id cell, external square.
+  | "process"
+  | "store"
+  | "external";
 
 /** Chen attribute marks drawn on the label or the outline. */
 export type ChenMark = "key" | "partial" | "derived";
@@ -114,6 +118,8 @@ export interface SceneNode extends Box {
   header?: number;
   /** Component nodes only. */
   ports?: ScenePort[];
+  /** DFD process and store only: the number ("1") or id ("D1"), in the top band of a process or the left cell of a store. */
+  number?: TextBlock;
   /** Deployment leaf nodes only: artifact names, one row each below the header. */
   artifacts?: TextBlock[];
 }
