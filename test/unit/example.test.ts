@@ -237,6 +237,31 @@ describe("examples/deployment.json", () => {
   });
 });
 
+const dfdText = readFileSync(new URL("../../examples/dfd.json", import.meta.url), "utf8");
+
+describe("examples/dfd.json", () => {
+  it("validates with no issues", () => {
+    expect(validateDiagram(JSON.parse(dfdText)).issues).toEqual([]);
+  });
+
+  it("renders the expected SVG with every shape, number and the boundary", async () => {
+    const { diagram } = validateDiagram(JSON.parse(dfdText));
+    const svg = renderSvg(await layoutDiagram(diagram!));
+    await expect(svg).toMatchFileSnapshot("../__snapshots__/dfd.svg");
+    expect(svg.match(/class="t-text t-dfd-number"/g)).toHaveLength(3);
+    expect(svg.match(/class="t-node-box t-dfd-store"/g)).toHaveLength(1);
+    expect(svg.match(/class="t-group t-boundary"/g)).toHaveLength(1);
+  });
+
+  it("makes byte-identical html twice and stays small", async () => {
+    const first = await make(dfdText);
+    const second = await make(dfdText);
+    expect(first.ok).toBe(true);
+    expect(first.html).toBe(second.html);
+    expect(Buffer.byteLength(first.html!)).toBeLessThan(300 * 1024);
+  });
+});
+
 const useCaseText = readFileSync(new URL("../../examples/use-case.json", import.meta.url), "utf8");
 
 describe("examples/use-case.json", () => {

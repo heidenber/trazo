@@ -115,7 +115,12 @@ function actorFigure(b: Box): string {
   return head + body;
 }
 
-export function shapeMarkup(shape: NodeShape, b: Box): string {
+/** Corner radius of a DFD process; an external entity is a near-square card. */
+const PROCESS_RADIUS = 10;
+const EXTERNAL_RADIUS = 2;
+
+/** `header`: height of a process's number band or width of a store's id cell. */
+export function shapeMarkup(shape: NodeShape, b: Box, header = 0): string {
   const cls = "t-node-box";
   const inner = `${cls} t-node-inner`;
   switch (shape) {
@@ -143,11 +148,19 @@ export function shapeMarkup(shape: NodeShape, b: Box): string {
       return ellipse(b, `${cls} t-usecase`);
     case "actor":
       return actorFigure(b);
-    // shortcut: plain card until the dfd render unit draws the Gane-Sarson shapes.
     case "process":
+      return (
+        rect(b, cls, PROCESS_RADIUS) +
+        line(b.x, b.y + header, b.x + b.w, b.y + header, "t-node-rule")
+      );
     case "store":
+      // Open-ended: no right side. The path is not closed, so the fill still covers the box.
+      return (
+        `<path class="${cls} t-dfd-store" d="M${num(b.x + b.w)} ${num(b.y)}H${num(b.x)}V${num(b.y + b.h)}H${num(b.x + b.w)}"/>` +
+        line(b.x + header, b.y, b.x + header, b.y + b.h, "t-node-rule")
+      );
     case "external":
-      return rect(b, cls, CARD_RADIUS);
+      return rect(b, cls, EXTERNAL_RADIUS);
     case "box":
       return rect(b, cls, CARD_RADIUS, SHADOW);
     case "pill":

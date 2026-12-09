@@ -9,6 +9,7 @@ import { buildChen, chenSchema, type Chen } from "./chen.js";
 import { buildDeployment, deploymentSchema, type Deployment } from "./deployment.js";
 import { buildErd, erdSchema, type Erd } from "./erd.js";
 import { buildClass, classSchema, type ClassDiagram } from "./class.js";
+import { buildDfd, dfdSchema, type DfdDiagram } from "./dfd.js";
 import { buildPackage, packageSchema, type PackageDiagram } from "./package.js";
 import { buildUseCase, useCaseSchema, type UseCaseDiagram } from "./use-case.js";
 import { buildState, checkUnsupported, stateSchema, type State } from "./state.js";
@@ -26,7 +27,8 @@ export type Diagram =
   | Component
   | Deployment
   | UseCaseDiagram
-  | PackageDiagram;
+  | PackageDiagram
+  | DfdDiagram;
 
 export const DIAGRAM_TYPES = [
   "architecture",
@@ -40,6 +42,7 @@ export const DIAGRAM_TYPES = [
   "deployment",
   "use-case",
   "package",
+  "dfd",
 ] as const;
 
 export interface ValidationResult {
@@ -117,6 +120,11 @@ export function validateDiagram(raw: unknown): ValidationResult {
     if (!parsed.success)
       return { issues: withStartHint(fromZod(parsed.error, packageSchema), type) };
     return buildPackage(parsed.data);
+  }
+  if (type === "dfd") {
+    const parsed = dfdSchema.safeParse(raw, { reportInput: true });
+    if (!parsed.success) return { issues: withStartHint(fromZod(parsed.error, dfdSchema), type) };
+    return buildDfd(parsed.data);
   }
   if (type === "workflow") {
     const parsed = workflowSchema.safeParse(raw, { reportInput: true });

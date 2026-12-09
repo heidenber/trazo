@@ -966,3 +966,44 @@ describe("package", () => {
     });
   });
 });
+
+describe("dfd", () => {
+  const example = () => JSON.parse(run(["example", "dfd"]).stdout);
+
+  it("prints the example with trazo example dfd", () => {
+    const r = run(["example", "dfd"]);
+    expect(r.code).toBe(0);
+    expect(JSON.parse(r.stdout).type).toBe("dfd");
+    expect(r.stderr).toBe("");
+  });
+
+  it("checks and makes the example", () => {
+    write("f.json", example());
+    expect(run(["check", "f.json"])).toEqual({ code: 0, stdout: "ok\n", stderr: "" });
+    expect(run(["make", "f.json"])).toEqual({
+      code: 0,
+      stdout: `${join(dir, "f.html")}
+`,
+      stderr: "",
+    });
+    expect(readFileSync(join(dir, "f.html"), "utf8")).toContain("t-dfd-number");
+  });
+
+  it("rejects a broken copy with exit 1 and writes no html", () => {
+    const broken = example();
+    broken.flows[0] = "customer -> tak: order details";
+    write("f.json", broken);
+    expect(run(["make", "f.json"])).toEqual({
+      code: 1,
+      stdout: "",
+      stderr: 'error  flows[0].to: unknown node "tak" \u2192 did you mean "take"?\n',
+    });
+    expect(existsSync(join(dir, "f.html"))).toBe(false);
+  });
+
+  it("prints the reference with trazo schema dfd", () => {
+    const r = run(["schema", "dfd"]);
+    expect(r.code).toBe(0);
+    expect(r.stdout.split("\n")[0]).toMatch(/^dfd: /);
+  });
+});

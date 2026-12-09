@@ -11,6 +11,7 @@ import { stateSchema } from "../../src/model/state.js";
 import { classSchema } from "../../src/model/class.js";
 import { componentSchema } from "../../src/model/component.js";
 import { deploymentSchema } from "../../src/model/deployment.js";
+import { dfdSchema } from "../../src/model/dfd.js";
 import { erdSchema } from "../../src/model/erd.js";
 import { DIAGRAM_TYPES, validateDiagram, type Diagram } from "../../src/model/index.js";
 import { packageSchema } from "../../src/model/package.js";
@@ -32,6 +33,7 @@ const SCHEMAS: Record<DiagramType, z.ZodType> = {
   deployment: deploymentSchema,
   "use-case": useCaseSchema,
   package: packageSchema,
+  dfd: dfdSchema,
 };
 
 // ---------------------------------------------------------------------------
@@ -143,6 +145,22 @@ const styleCheck =
 const edgeStyles = (d: Diagram) => (d as { edges: { style: string }[] }).edges.map((e) => e.style);
 
 const MANUAL: Manual[] = [
+  {
+    type: "dfd",
+    what: "node kind",
+    set: ["process", "store", "external"],
+    check: () => {
+      const make = (kind: string) => ({
+        type: "dfd",
+        title: "T",
+        nodes: [{ id: "a", kind }],
+      });
+      for (const kind of ["process", "store", "external"]) {
+        expect((build(make(kind)) as { nodes: { kind: string }[] }).nodes[0]!.kind).toBe(kind);
+      }
+      expect(errorCodes(make("bogus"))).toContain("schema/enum");
+    },
+  },
   {
     type: "architecture",
     what: "edge style",

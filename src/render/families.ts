@@ -48,6 +48,9 @@ const CHEN: Partial<Record<SceneNode["shape"], Family>> = {
   multivalued: "data",
 };
 
+// Data flow diagrams: one family per kind; the legend names them Process, Data store, External entity.
+const DFD: Record<string, Family> = { process: "compute", store: "data", external: "external" };
+
 // Class diagrams: the whole box takes the color of its kind.
 const CLASS: Record<string, Family> = {
   class: "compute",
@@ -72,6 +75,8 @@ export function familyOf(scene: Scene, node: SceneNode): Family | undefined {
     case "sequence":
     case "use-case":
       return SEQUENCE[node.kind] ?? "compute";
+    case "dfd":
+      return DFD[node.kind];
     case "component":
     case "deployment":
     case "architecture":
