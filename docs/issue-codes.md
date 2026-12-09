@@ -39,6 +39,12 @@ for a suggested fix.
 | `column/unknown-mark` | Error | A column mark is unrecognised. |
 | `deployment/artifact-on-container` | Error | A deployment node has both `children` and `artifacts`; artifacts go on a node with no children. |
 | `deployment/kind-nesting` | Error | A `device` is listed in the `children` of an `executionEnvironment`. |
+| `dfd/flow-without-process` | Error | A flow joins two stores, two externals, or a store and an external; data must pass through a process. |
+| `dfd/no-input` | Warning | A process has outgoing flows but no incoming flow. |
+| `dfd/no-output` | Warning | A process has incoming flows but no outgoing flow. |
+| `dfd/self-flow` | Error | A flow starts and ends at the same node. |
+| `dfd/unconnected` | Warning | A node has no flows. |
+| `dfd/unnamed-flow` | Warning | A flow has no label saying what data moves. |
 | `edge/arrow` | Error | An edge uses an unsupported arrow. |
 | `edge/duplicate` | Warning | An edge repeats an earlier edge. |
 | `edge/syntax` | Error | An edge cannot be parsed from its declaration. |
