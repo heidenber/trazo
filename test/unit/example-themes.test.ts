@@ -46,30 +46,71 @@ const renders = Object.fromEntries(
   ),
 ) as Record<string, Record<string, string[]>>;
 
-const defaults = examples.map((name) => renders[name]!["default"]!);
-const common = new Set(defaults[0]!.filter((line) => defaults.every((d) => d.includes(line))));
+// What every page shares (viewer, stylesheet, toolbar) is fixed by two tiny documents of different
+// types, never by the example set: adding an example must not rewrite the other examples snapshots.
+const tiny = [
+  { type: "architecture", title: "T", nodes: [{ id: "a", label: "A", kind: "service" }] },
+  {
+    type: "sequence",
+    title: "T",
+    participants: [{ id: "a" }, { id: "b" }],
+    messages: ["a -> b: hi"],
+  },
+];
+const tinyLines = await Promise.all(
+  tiny.map(async (d) => {
+    const r = await make(JSON.stringify(d));
+    if (!r.ok) throw new Error("reference document is invalid");
+    return normalize(r.html!).split("\n");
+  }),
+);
+const reference = tinyLines[0]!.filter((l) => tinyLines[1]!.includes(l));
+const common = new Set(reference);
 
-describe("html of every example", () => {
-  it("snapshots the lines all examples share", async () => {
-    await expect(defaults[0]!.filter((l) => common.has(l)).join("\n")).toMatchFileSnapshot(
-      "../__snapshots__/html/shared.html",
-    );
-  });
-
-  describe.each(examples)("examples/%s.json", (name) => {
-    const byTheme = renders[name]!;
-    it.each(themes.map(label))("theme %s", async (theme) => {
-      expect(byTheme[theme]!.length).toBeGreaterThan(0);
+// The snapshot files for a set of examples: shared.html plus one file per example and theme.
+function snapshotFiles(names: string[]): Record<string, string> {
+  const defaults = names.map((n) => renders[n]!["default"]!);
+  const files: Record<string, string> = {
+    "shared.html": [...reference].join("\n"),
+  };
+  for (const name of names)
+    for (const theme of themes.map(label)) {
+      const byTheme = renders[name]!;
       const base = new Set(byTheme["default"]);
       const own = new Set(byTheme[theme]);
-      const snapshot =
+      files[`${name}.${theme}.html`] =
         theme === "default"
           ? byTheme[theme]!.filter((l) => !common.has(l)).join("\n")
           : [
               ...byTheme["default"]!.filter((l) => !own.has(l)).map((l) => `- ${l}`),
               ...byTheme[theme]!.filter((l) => !base.has(l)).map((l) => `+ ${l}`),
             ].join("\n");
-      await expect(snapshot).toMatchFileSnapshot(`../__snapshots__/html/${name}.${theme}.html`);
+    }
+  return files;
+}
+
+const all = snapshotFiles(examples);
+
+describe("html of every example", () => {
+  it("does not change other examples snapshot files when an example is added or removed", () => {
+    for (const out of examples) {
+      const rest = examples.filter((n) => n !== out);
+      const without = snapshotFiles(rest);
+      for (const file of Object.keys(without))
+        expect(without[file], `${file} without ${out}`).toBe(all[file]);
+    }
+  });
+
+  it("snapshots the lines all examples share", async () => {
+    await expect(all["shared.html"]!).toMatchFileSnapshot("../__snapshots__/html/shared.html");
+  });
+
+  describe.each(examples)("examples/%s.json", (name) => {
+    it.each(themes.map(label))("theme %s", async (theme) => {
+      expect(renders[name]![theme]!.length).toBeGreaterThan(0);
+      await expect(all[`${name}.${theme}.html`]!).toMatchFileSnapshot(
+        `../__snapshots__/html/${name}.${theme}.html`,
+      );
     });
   });
 });

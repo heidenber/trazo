@@ -36,6 +36,7 @@ import {
 import {
   CHEN_CSS,
   CLASS_CSS,
+  OBJECT_CSS,
   USE_CASE_CSS,
   PACKAGE_CSS,
   DFD_CSS,
@@ -514,9 +515,13 @@ export function renderSvg(scene: Scene): string {
     (scene.groups.some((g) => g.note) ? LANE_NOTE_CSS : "") +
     (scene.type === "chen" ? CHEN_CSS : "") +
     (scene.type === "state" ? STATE_CSS : "") +
-    (scene.type === "class" || scene.type === "use-case" || scene.type === "package"
+    (scene.type === "class" ||
+    scene.type === "use-case" ||
+    scene.type === "package" ||
+    scene.type === "object"
       ? CLASS_CSS
       : "") +
+    (scene.type === "object" ? OBJECT_CSS : "") +
     (scene.type === "use-case" ? USE_CASE_CSS : "") +
     (scene.type === "package" ? PACKAGE_CSS : "") +
     (scene.type === "dfd" ? DFD_CSS : "") +

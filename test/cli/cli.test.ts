@@ -1048,3 +1048,44 @@ describe("activity", () => {
     expect(r.stdout.split("\n")[0]).toMatch(/^activity: /);
   });
 });
+
+describe("object", () => {
+  const example = () => JSON.parse(run(["example", "object"]).stdout);
+
+  it("prints the example with trazo example object", () => {
+    const r = run(["example", "object"]);
+    expect(r.code).toBe(0);
+    expect(JSON.parse(r.stdout).type).toBe("object");
+    expect(r.stderr).toBe("");
+  });
+
+  it("checks and makes the example", () => {
+    write("o.json", example());
+    expect(run(["check", "o.json"])).toEqual({ code: 0, stdout: "ok\n", stderr: "" });
+    expect(run(["make", "o.json"])).toEqual({
+      code: 0,
+      stdout: `${join(dir, "o.html")}
+`,
+      stderr: "",
+    });
+    expect(readFileSync(join(dir, "o.html"), "utf8")).toContain("t-class-member");
+  });
+
+  it("rejects a broken copy with exit 1 and writes no html", () => {
+    const broken = example();
+    broken.links[1] = "order1 -- lin1";
+    write("o.json", broken);
+    expect(run(["make", "o.json"])).toEqual({
+      code: 1,
+      stdout: "",
+      stderr: 'error  links[1].to: unknown object "lin1" → did you mean "line1"?\n',
+    });
+    expect(existsSync(join(dir, "o.html"))).toBe(false);
+  });
+
+  it("prints the reference with trazo schema object", () => {
+    const r = run(["schema", "object"]);
+    expect(r.code).toBe(0);
+    expect(r.stdout.split("\n")[0]).toMatch(/^object: /);
+  });
+});

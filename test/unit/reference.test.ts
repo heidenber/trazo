@@ -11,6 +11,7 @@ import { stateSchema } from "../../src/model/state.js";
 import { classSchema } from "../../src/model/class.js";
 import { componentSchema } from "../../src/model/component.js";
 import { deploymentSchema } from "../../src/model/deployment.js";
+import { objectSchema } from "../../src/model/object.js";
 import { activitySchema } from "../../src/model/activity.js";
 import { dfdSchema } from "../../src/model/dfd.js";
 import { erdSchema } from "../../src/model/erd.js";
@@ -36,6 +37,7 @@ const SCHEMAS: Record<DiagramType, z.ZodType> = {
   package: packageSchema,
   dfd: dfdSchema,
   activity: activitySchema,
+  object: objectSchema,
 };
 
 // ---------------------------------------------------------------------------
