@@ -17,7 +17,7 @@
 
 <p align="center"><sub>Mismo JSON, mismo diagrama · Un único HTML autocontenido · Sin servidor ni red · Exporta PNG, SVG y PDF</sub></p>
 
-![Diagrama entidad-relación generado por trazo, con tablas, columnas y claves foráneas](https://raw.githubusercontent.com/heidenber/trazo/main/docs/erd-light.png)
+![Diagrama de arquitectura generado por trazo: una tienda de impresión de fotos con storefront, API gateway, servicios de backend, almacenes de datos y proveedores externos](https://raw.githubusercontent.com/heidenber/trazo/main/docs/architecture-light.png)
 
 ## Inicio rápido
 
@@ -39,7 +39,7 @@ Necesitas un agente que pueda ejecutar comandos, como Claude Code, Codex, Pi, Cu
 
    Abre el archivo HTML en el navegador. Para cambiar el diagrama, vuelve a pedírselo al agente.
 
-Los otros tipos son `workflow`, `erd`, `sequence`, `chen`, `state`, `class`, `component`, `deployment`, `use-case` y `package` (ver [Tipos de diagrama](#tipos-de-diagrama)).
+Los demás tipos de diagrama están en [Tipos de diagrama](#tipos-de-diagrama).
 
 ## Demo
 
@@ -123,7 +123,7 @@ npm i -g .
 | `trazo doctor [--json]` | Revisa Node, `.trazo.json`, el contraste de los temas y las copias instaladas de la skill en las 16 rutas de agentes; solo lectura, sin red. Sale con 1 solo si una revisión falla. |
 | `trazo skill install --agent claude\|pi\|codex\|cursor\|cline\|copilot\|gemini\|opencode [--scope user\|project]` | Instala la skill de trazo para un agente, en tu directorio personal por defecto o en el proyecto actual con `--scope project`; si ya existe una copia, se actualiza. |
 
-`<input>` es un archivo JSON, o `-` para leer de stdin. `<type>` es `architecture`, `workflow`, `erd`, `sequence`, `chen`, `state`, `class`, `component`, `deployment`, `use-case` o `package`. Sin `-o`, `make` escribe `<input>` con extensión `.html`; con `-o -`, o cuando `<input>` es `-` y no hay `-o`, escribe el HTML en stdout. `--json` imprime una línea JSON en lugar de texto plano y cubre los resultados (`make`, `check`); los errores de uso (salida 2) son siempre texto plano en stderr.
+`<input>` es un archivo JSON, o `-` para leer de stdin. `<type>` es uno de los [tipos de diagrama](#tipos-de-diagrama). Sin `-o`, `make` escribe `<input>` con extensión `.html`; con `-o -`, o cuando `<input>` es `-` y no hay `-o`, escribe el HTML en stdout. `--json` imprime una línea JSON en lugar de texto plano y cubre los resultados (`make`, `check`); los errores de uso (salida 2) son siempre texto plano en stderr.
 
 Cuatro temas: `light` y `dark`, más `lagoon` (claro, turquesa) y `dusk` (oscuro, violeta). Se eligen con el campo JSON `theme` o con `--theme`; el botón de la página alterna entre el tema claro y el oscuro de cada par.
 
@@ -139,28 +139,21 @@ trazo example erd | trazo make - -o erd.html
 
 ## Tipos de diagrama
 
-- `architecture`: servicios, almacenes, colas y personas, agrupados en cajas. `trazo example architecture`
-- `workflow`: pasos y decisiones, opcionalmente en carriles. `trazo example workflow`
-- `erd`: tablas, columnas y claves foráneas, con terminaciones de pata de gallo; los ERD de varias tablas agregan un overview con índice de tablas. `trazo example erd`
-- `sequence`: mensajes entre participantes, con notas y fragmentos `alt`, `opt` y `loop`. `trazo example sequence`
-- `chen`: diagramas entidad-relación de Chen para enseñar: entidades y entidades débiles, atributos (clave, clave parcial, multivaluado, derivado, compuesto), relaciones binarias con cardinalidad 1, N y M y participación total o parcial. Las relaciones ternarias se rechazan por ahora. Los atributos de cada entidad van en una columna a su lado, cada línea termina exactamente sobre el contorno de sus figuras y debajo del diagrama se dibuja una leyenda de la notación (en inglés). Como el ERD, no tiene animación de flujo. `trazo example chen` imprime el ejemplo Universidad.
-- `state`: diagramas de estados UML, notación básica: estados, un estado inicial y uno final, y transiciones con la etiqueta de un evento (también autotransiciones). Los estados compuestos, los pseudoestados de historia y de decisión y las regiones se rechazan por ahora. `trazo check` lo valida y `trazo example state` imprime un pedido de compra. `trazo make` lo dibuja como un riel: el camino feliz (la cadena más larga de estados ordinarios desde el inicial) es una fila gruesa de izquierda a derecha, las transiciones que vuelven a él van por arriba y las de cancelación y fallo por abajo, punteadas, con los estados de excepción teñidos del color de fallo; el nombre del evento va sobre la línea y una autotransición es un lazo sobre su estado. Debajo del diagrama se dibuja una leyenda (en inglés) de los elementos usados, y el visor no tiene el interruptor Flow.
-- `class`: diagramas de clases UML, notación básica: clases con atributos y métodos escritos como cadenas UML (`"+ id: UUID"`, `"- total(): Money"`), los estereotipos `abstract`, `interface` y `enum`, y relaciones escritas en una línea (`"Order 1 *-- 1..* OrderLine : has"`): asociación, asociación dirigida, composición, agregación, generalización, realización y dependencia, con multiplicidades y etiqueta opcionales. No admite paquetes, genéricos ni clases anidadas. `trazo check` lo valida y `trazo example class` imprime una tienda en línea. `trazo make` lo dibuja con las clases en capas de izquierda a derecha (cada jerarquía es un grupo pequeño en su borde): una caja por clase con nombre, atributos y métodos, teñida según su tipo, y líneas cuyos extremos y marcadores quedan exactamente sobre el borde de las clases (triángulo hueco para generalización y realización, rombo lleno o hueco para composición y agregación, flecha abierta para asociación dirigida y dependencia), con multiplicidades y etiquetas junto a los extremos. Debajo del diagrama se dibuja una leyenda de los tipos y relaciones usados (en inglés) y, como el ERD, no tiene animación Flow.
-- `component`: diagramas de componentes UML, notación básica: componentes con las interfaces que `provides` (ofrece) y `requires` (necesita), por nombre, y `links` simples para otras dependencias. Cada interfaz requerida se dibuja como una línea desde quien la necesita hasta el único componente que la ofrece; las interfaces aparecen como bolas (ofrecidas, borde izquierdo) y sockets (requeridas, borde derecho). Una interfaz con dos proveedores es un error; una que nadie ofrece, una advertencia. `trazo check` lo valida y `trazo example component` imprime un módulo de pedidos. `trazo make` lo dibuja de izquierda a derecha con los grupos como límites.
-- `deployment`: diagramas de despliegue UML: nodos de `kind` `device` o `executionEnvironment`, anidados con `children`, los `artifacts` desplegados en cada nodo hoja (una fila cada uno) y `links` como caminos de comunicación con el protocolo como etiqueta. Un contenedor se dibuja como una caja con el ícono de su tipo y el título en una franja superior; un link puede terminar en un contenedor. Poner artifacts en un nodo con hijos, o un device dentro de un execution environment, son errores. `trazo check` lo valida y `trazo example deployment` imprime una plataforma de pedidos. `trazo make` lo dibuja de arriba hacia abajo por defecto, o de izquierda a derecha con `"direction": "right"`.
-- `use-case`: diagramas de casos de uso UML: `actors` (monigotes, fuera del cuadro del sistema) con los casos que `uses` (usan), y `useCases` (elipses) que `includes` (incluyen) o `extends` (extienden) a otros; `parent` marca una generalización entre actores o entre casos de uso. El título `system` dibuja el cuadro alrededor de los casos de uso. Una autorrelación, un ciclo de `parent` y un par incluido y extendido a la vez son errores; un caso de uso que nadie usa, una advertencia. `trazo check` lo valida y `trazo example use-case` imprime una tienda en línea. `trazo make` dibuja los actores en columnas junto al cuadro (`side` izquierda o derecha) con líneas simples a sus casos de uso, flechas punteadas con las etiquetas «include» y «extend», y triángulos huecos para la generalización.
-- `package`: diagramas de paquetes UML: `packages` dibujados como carpetas con una pestaña de nombre, anidados con `children`, los `elements` que contienen (una fila cada uno, en paquetes sin hijos) y las dependencias entre paquetes: `dependsOn` como flecha punteada, `imports`, `accesses` y `merges` como la misma flecha con las etiquetas «import», «access» y «merge». Un paquete que depende de sí mismo, de su padre o de uno de sus hijos, y un par con dos tipos de dependencia, son errores; paquetes que dependen entre sí en ciclo, una advertencia. `trazo check` lo valida y `trazo example package` imprime los módulos de una tienda. `trazo make` lo dibuja de arriba hacia abajo por defecto, o de izquierda a derecha con `"direction": "right"`.
+| Familia | Tipo | Qué dibuja |
+|---|---|---|
+| Software y arquitectura | [`architecture`](docs/types/architecture.es.md) | Servicios, almacenes, colas y personas, agrupados en cajas. |
+|  | [`component`](docs/types/component.es.md) | Componentes con interfaces ofrecidas y requeridas. |
+|  | [`package`](docs/types/package.es.md) | Paquetes como carpetas, anidados, con dependencias entre ellos. |
+|  | [`deployment`](docs/types/deployment.es.md) | Nodos, los artefactos desplegados en ellos y caminos de comunicación. |
+|  | [`class`](docs/types/class.es.md) | Clases, atributos, métodos y las relaciones entre ellas. |
+| Comportamiento UML | [`use-case`](docs/types/use-case.es.md) | Actores y casos de uso, con include, extend y generalización. |
+|  | [`state`](docs/types/state.es.md) | Estados y transiciones con etiqueta de evento, como un riel. |
+|  | [`sequence`](docs/types/sequence.es.md) | Mensajes entre participantes, con notas y fragmentos. |
+| Datos | [`erd`](docs/types/erd.es.md) | Tablas, columnas y claves foráneas, con pata de gallo. |
+|  | [`chen`](docs/types/chen.es.md) | Entidades, atributos y relaciones de Chen, para enseñar. |
+| Proceso | [`workflow`](docs/types/workflow.es.md) | Pasos y decisiones, opcionalmente en carriles. |
 
-`trazo schema <type>` imprime los campos de cada tipo en unas 40 líneas.
-
-Los ejemplos incluidos (`trazo example <type>`) tal como los dibuja trazo; el ERD es la imagen del principio. Haz clic en uno para verlo en tamaño completo.
-
-<p align="center"><a href="https://github.com/heidenber/trazo/blob/main/docs/architecture-light.png"><img src="https://raw.githubusercontent.com/heidenber/trazo/main/docs/architecture-light.png" width="100%" alt="Ejemplo de arquitectura: una tienda de impresión de fotos con storefront, API gateway, servicios de backend, almacenes de datos y proveedores externos"></a></p>
-<p align="center"><a href="https://github.com/heidenber/trazo/blob/main/docs/workflow-light.png"><img src="https://raw.githubusercontent.com/heidenber/trazo/main/docs/workflow-light.png" width="100%" alt="Ejemplo de workflow: una solicitud de compra que pasa por los carriles Requester, Procurement y Finance, con decisiones y un reintento"></a></p>
-<p align="center"><a href="https://github.com/heidenber/trazo/blob/main/docs/sequence-light.png"><img src="https://raw.githubusercontent.com/heidenber/trazo/main/docs/sequence-light.png" width="600" alt="Ejemplo de secuencia: un checkout entre comprador, storefront, API de pedidos, inventario y proveedor de pago, con fragmentos alt y loop"></a></p>
-<p align="center"><a href="https://github.com/heidenber/trazo/blob/main/docs/chen-light.png"><img src="https://raw.githubusercontent.com/heidenber/trazo/main/docs/chen-light.png" width="100%" alt="Ejemplo de Chen: una universidad con estudiantes, secciones, cursos, profesores y departamentos, sus columnas de atributos, rombos de relación y líneas dobles de participación total"></a></p>
-<p align="center"><a href="https://github.com/heidenber/trazo/blob/main/docs/state-light.png"><img src="https://raw.githubusercontent.com/heidenber/trazo/main/docs/state-light.png" width="100%" alt="Ejemplo de estados: un pedido de compra cuyo camino feliz va de Draft a Delivered en una fila, con Rejected arriba, Cancelled abajo en rojo punteado y una leyenda"></a></p>
-<p align="center"><a href="https://github.com/heidenber/trazo/blob/main/docs/class-light.png"><img src="https://raw.githubusercontent.com/heidenber/trazo/main/docs/class-light.png" width="100%" alt="Ejemplo de clases: una tienda en línea con Person, Customer, Order, OrderLine, Product, la interfaz Payment con dos implementaciones y el enum OrderStatus, con triángulos huecos, rombos, una flecha abierta, multiplicidades y una leyenda"></a></p>
+`trazo schema <type>` imprime los campos de un tipo en unas 40 líneas; `trazo example <type>` imprime un ejemplo completo. Cada tipo tiene su propia página con la descripción completa.
 
 ## Skill para agentes
 
