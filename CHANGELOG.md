@@ -4,6 +4,8 @@ All notable changes to trazo are listed here. The format follows [Keep a Changel
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-10
+
 ### Added
 
 - `trazo doctor [--json]`: read-only checks of the Node version, the `.trazo.json` config, theme contrast and whether the installed skill copies at the agent paths are up to date. It changes nothing (no `--fix`), uses no network and exits 1 only if a check fails.
@@ -18,6 +20,10 @@ All notable changes to trazo are listed here. The format follows [Keep a Changel
 - Diagram type `component` (UML component diagram, basic notation): components with the interfaces they provide and require, drawn as balls and sockets on the box borders, with a line from each requirer to the one provider of the interface and plain `links` for other dependencies. Fixed left-to-right layout. `trazo example component` prints a starting point and `trazo schema component` the reference.
 - Project config `.trazo.json`, read from the current directory only: `theme` (default for diagrams that set none) and `themes.<theme>.<role>` color overrides (`accent`, `bg`, `surface`, `text`, `muted`, `#rrggbb`, WCAG AA checked). Precedence: `--theme`, the diagram's `theme`, the config, `light`. Applies to `make` and `check`; an invalid file (bad JSON, unknown key, bad theme, role or color, failing contrast) exits 2 with a one-line message naming `.trazo.json` and writes nothing. Without the file nothing changes.
 - `trazo skill install` gains the agents `cursor`, `cline`, `copilot`, `gemini` and `opencode` and `--scope user|project` (default `user`, unchanged). `--scope project` installs under the current directory for all eight agents (for example `.cursor/skills/trazo`, `.github/skills/trazo` for Copilot, `.pi/skills/trazo` for Pi). The README lists each agent's user and project path with a link to its official documentation. An existing copy is still replaced and reported as `updated <path>`.
+
+### Fixed
+
+- TypeScript users get the library types: `package.json` declares `types` and a `types` condition in `exports`, so `import { make } from "@heidenber/trazo"` resolves `dist/index.d.ts` (#75).
 
 ## [0.2.0] - 2026-11-25
 
@@ -113,7 +119,8 @@ First release. Needs Node 22 or later.
 - Library API: `check` and `make`, which accept JSON text or a parsed object.
 - An agent skill for Claude Code and Pi (`skill/SKILL.md`) and the same text for Codex (`skill/AGENTS.md`).
 
-[Unreleased]: https://github.com/heidenber/trazo/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/heidenber/trazo/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/heidenber/trazo/releases/tag/v0.3.0
 [0.2.0]: https://github.com/heidenber/trazo/releases/tag/v0.2.0
 [0.1.4]: https://github.com/heidenber/trazo/releases/tag/v0.1.4
 [0.1.3]: https://github.com/heidenber/trazo/releases/tag/v0.1.3
