@@ -4,6 +4,8 @@ All notable changes to trazo are listed here. The format follows [Keep a Changel
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-10
+
 ### Added
 
 - `trazo doctor [--json]`: read-only checks of the Node version, the `.trazo.json` config, theme contrast and whether the installed skill copies at the agent paths are up to date. It changes nothing (no `--fix`), uses no network and exits 1 only if a check fails.
@@ -113,7 +115,8 @@ First release. Needs Node 22 or later.
 - Library API: `check` and `make`, which accept JSON text or a parsed object.
 - An agent skill for Claude Code and Pi (`skill/SKILL.md`) and the same text for Codex (`skill/AGENTS.md`).
 
-[Unreleased]: https://github.com/heidenber/trazo/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/heidenber/trazo/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/heidenber/trazo/releases/tag/v0.3.0
 [0.2.0]: https://github.com/heidenber/trazo/releases/tag/v0.2.0
 [0.1.4]: https://github.com/heidenber/trazo/releases/tag/v0.1.4
 [0.1.3]: https://github.com/heidenber/trazo/releases/tag/v0.1.3
