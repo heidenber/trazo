@@ -1,6 +1,6 @@
 ---
 name: trazo
-description: Use when the user asks for a software diagram (architecture, workflow, data model, sequence, state, class, UML component/package/deployment/use-case/activity/object, DFD, module-graph...) or an interactive HTML diagram. trazo turns semantic JSON into a laid-out, self-contained HTML file.
+description: Use when the user asks for a software diagram (architecture, workflow, data model/entity-relationship (ERD, Chen), sequence, state, class, UML component/package/deployment/use-case/activity/object, DFD, module-graph...) or an interactive HTML diagram. trazo turns semantic JSON into HTML.
 license: Apache-2.0
 ---
 
@@ -11,4 +11,4 @@ license: Apache-2.0
 5. Run `trazo check <file>`. Then run `trazo make <file>`, adding `-o <path>.html` to choose the output, and tell the user the path.
 6. If `check` reports errors, each line gives a path and a hint. Fix every listed problem, apply any "did you mean" suggestion, and run `check` again. Edit the file in place; do not rewrite it.
 7. Geometry warnings go to stderr and do not fail the run. For `text-overflow` and `label-overlap`, shorten the label. For `edge-through-node` and `node-overlap`, change `direction`, group related nodes or split the diagram. `outside-canvas` and `outside-group` are defects in the tool: do not chase them.
-8. Over 60 nodes the tool warns: split into several diagrams.
+8. If `check` warns a diagram is too large (`size/large` in `--json`), split it into several diagrams.

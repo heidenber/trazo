@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Heidenber Palacio Garzón
 
-import { spawnSync } from "node:child_process";
+import { execSync, spawnSync } from "node:child_process";
 import { cpSync, mkdtempSync, readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
@@ -67,6 +67,23 @@ describe("skill/SKILL.md", () => {
         c,
       );
     }
+  });
+
+  it("claims no fixed node threshold and only names issue codes that exist in src", () => {
+    expect(skill.body).not.toMatch(/\b\d+ (?:nodes|steps|tables)\b/);
+    const src = execSync("git ls-files src", { cwd: root, encoding: "utf8" })
+      .split("\n")
+      .filter((f) => f.endsWith(".ts"))
+      .map((f) => read(f))
+      .join("\n");
+    const named = [...skill.body.matchAll(/`([a-z]+\/[a-z-]+)`/g)].map((m) => m[1]!);
+    expect(named).toContain("size/large");
+    for (const c of named) expect(src, `src lacks issue code ${c}`).toContain(`"${c}"`);
+  });
+
+  it("mentions entity-relationship and Chen in the description", () => {
+    expect(skill.fields.description).toMatch(/entity-relationship/i);
+    expect(skill.fields.description).toMatch(/chen/i);
   });
 
   it("only names geometry codes that exist", () => {
