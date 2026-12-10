@@ -1,6 +1,6 @@
 ---
 name: trazo
-description: Use when the user asks for a software diagram (architecture, workflow, data model, sequence, state, class...) or an interactive HTML diagram. trazo turns semantic JSON into a laid-out, self-contained HTML file.
+description: Use when the user asks for a software diagram (architecture, workflow, data model, sequence, state, class, UML component/package/deployment/use-case/activity/object, DFD, module-graph...) or an interactive HTML diagram. trazo turns semantic JSON into a laid-out, self-contained HTML file.
 license: Apache-2.0
 ---
 

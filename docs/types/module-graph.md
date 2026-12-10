@@ -10,7 +10,7 @@ Dependency graphs: which module imports which, and where the imports loop back. 
 | Relation | dependency kinds | sync, async and data edges | one import, one direction |
 | Cycles | text warning only | not checked | marked in the picture |
 
-If you describe nested folders, use [`package`](package.md); a running system, [`architecture`](architecture.md); "who imports whom, any loops?", `module-graph`. `trazo check` validates it and `trazo example module-graph` prints a small shop with one cycle. `trazo make` lays it out top-down by default.
+If you describe nested folders, use [`package`](package.md); a running system, [`architecture`](architecture.md); "who imports whom, any loops?", `module-graph`. `trazo check` validates it and `trazo example module-graph` prints a small shop with one cycle. That cycle is there on purpose, so `trazo check` reports a `module-graph/import-cycle` warning for the example and still renders it. `trazo make` lays it out top-down by default.
 
 ```sh
 trazo example module-graph

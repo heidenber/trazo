@@ -10,7 +10,7 @@ Grafos de dependencias: qué módulo importa a cuál y dónde los imports se cie
 | Relación | tipos de dependencia | aristas sync, async y de datos | un import, una dirección |
 | Ciclos | solo advertencia en texto | no se comprueban | marcados en el dibujo |
 
-Si describes carpetas anidadas, usa [`package`](package.es.md); un sistema en ejecución, [`architecture`](architecture.es.md); «¿quién importa a quién, hay ciclos?», `module-graph`. `trazo check` lo valida y `trazo example module-graph` imprime una tienda pequeña con un ciclo. `trazo make` lo dibuja de arriba abajo por defecto.
+Si describes carpetas anidadas, usa [`package`](package.es.md); un sistema en ejecución, [`architecture`](architecture.es.md); «¿quién importa a quién, hay ciclos?», `module-graph`. `trazo check` lo valida y `trazo example module-graph` imprime una tienda pequeña con un ciclo. Ese ciclo está a propósito, así que `trazo check` avisa `module-graph/import-cycle` con el ejemplo y aun así lo dibuja. `trazo make` lo dibuja de arriba abajo por defecto.
 
 ```sh
 trazo example module-graph

@@ -2,7 +2,7 @@
 <!-- trazo:start -->
 ## trazo
 
-Use when the user asks for a software diagram (architecture, workflow, data model, sequence, state, class...) or an interactive HTML diagram. trazo turns semantic JSON into a laid-out, self-contained HTML file.
+Use when the user asks for a software diagram (architecture, workflow, data model, sequence, state, class, UML component/package/deployment/use-case/activity/object, DFD, module-graph...) or an interactive HTML diagram. trazo turns semantic JSON into a laid-out, self-contained HTML file.
 
 1. Pick the type from the request: architecture, workflow, erd, sequence, chen, state, class, component, deployment, use-case, package, dfd, activity, object, module-graph. Run `trazo schema <type>`: its first line says what the type draws.
 2. Know the content first. When the diagram describes code, read it first and draw only what you found; never add parts that only sound likely. Keep one level of detail per diagram (services or modules, not both). If the request does not say what to cover and the code does not settle it, ask the user.
