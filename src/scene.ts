@@ -126,6 +126,8 @@ export interface SceneNode extends Box {
   number?: TextBlock;
   /** Deployment leaf nodes only: artifact names, one row each below the header. */
   artifacts?: TextBlock[];
+  /** Module-graph only: the module is part of an import cycle (absent otherwise). */
+  cycle?: true;
 }
 
 export interface SceneGroup extends Box {
@@ -189,6 +191,8 @@ export interface SceneEdge {
   rel?: SceneRelation;
   /** State transitions: the happy path is drawn thick, transitions into or out of an exception state dashed. */
   weight?: "main" | "exception";
+  /** Module-graph only: the import closes a cycle (absent otherwise). */
+  cycle?: true;
 }
 
 export interface SceneLifeline {
