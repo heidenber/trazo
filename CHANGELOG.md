@@ -21,6 +21,10 @@ All notable changes to trazo are listed here. The format follows [Keep a Changel
 - Project config `.trazo.json`, read from the current directory only: `theme` (default for diagrams that set none) and `themes.<theme>.<role>` color overrides (`accent`, `bg`, `surface`, `text`, `muted`, `#rrggbb`, WCAG AA checked). Precedence: `--theme`, the diagram's `theme`, the config, `light`. Applies to `make` and `check`; an invalid file (bad JSON, unknown key, bad theme, role or color, failing contrast) exits 2 with a one-line message naming `.trazo.json` and writes nothing. Without the file nothing changes.
 - `trazo skill install` gains the agents `cursor`, `cline`, `copilot`, `gemini` and `opencode` and `--scope user|project` (default `user`, unchanged). `--scope project` installs under the current directory for all eight agents (for example `.cursor/skills/trazo`, `.github/skills/trazo` for Copilot, `.pi/skills/trazo` for Pi). The README lists each agent's user and project path with a link to its official documentation. An existing copy is still replaced and reported as `updated <path>`.
 
+### Fixed
+
+- TypeScript users get the library types: `package.json` declares `types` and a `types` condition in `exports`, so `import { make } from "@heidenber/trazo"` resolves `dist/index.d.ts` (#75).
+
 ## [0.2.0] - 2026-11-25
 
 ### Added
