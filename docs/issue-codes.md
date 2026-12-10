@@ -76,6 +76,8 @@ for a suggested fix.
 | `json/syntax` | Error | The input is malformed JSON. |
 | `lane/missing` | Error | A workflow with lanes has a step outside all lanes. |
 | `lane/multiple-lanes` | Error | A workflow step is listed in more than one lane. |
+| `module-graph/import-cycle` | Warning | Modules import each other in a loop; one issue per cycle, and the diagram is drawn with the cycle marked. |
+| `module-graph/self-import` | Error | A module lists itself in `imports`. |
 | `object/duplicate-slot` | Warning | An object sets the same slot name twice; an instance has one value per attribute. |
 | `object/link-syntax` | Error | A link string cannot be read (`"order1 -- line1 : has"`), or uses a class operator or multiplicity. |
 | `object/slot-syntax` | Error | A slot is not `name = value` (`"status = PLACED"`). |
@@ -114,7 +116,7 @@ for a suggested fix.
 | `sequence/orphan-reply` | Warning | A reply has no earlier request in the opposite direction. |
 | `sequence/self-reply` | Error | A participant sends a reply to itself. |
 | `sequence/unused-participant` | Warning | A declared participant never appears in a message or note. |
-| `size/large` | Warning | The diagram or table exceeds a recommended size. In `--json` it carries `data: {metric, actual, limit}`; `metric` is one of `nodes`, `tables`, `columns`, `messages`, `participants`, `steps`, `components`, `use cases`, `packages`, `objects`. |
+| `size/large` | Warning | The diagram or table exceeds a recommended size. In `--json` it carries `data: {metric, actual, limit}`; `metric` is one of `nodes`, `tables`, `columns`, `messages`, `participants`, `steps`, `components`, `use cases`, `packages`, `objects`, `modules`. |
 | `state/dead-end` | Warning | A state that is not final has no outgoing transitions. |
 | `state/final-outgoing` | Error | A transition leaves a final state. |
 | `state/initial-count` | Error | A state diagram does not have exactly one initial state. |
