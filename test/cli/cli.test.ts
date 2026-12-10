@@ -1089,3 +1089,51 @@ describe("object", () => {
     expect(r.stdout.split("\n")[0]).toMatch(/^object: /);
   });
 });
+
+describe("module-graph", () => {
+  const example = () => JSON.parse(run(["example", "module-graph"]).stdout);
+
+  it("prints the example with trazo example module-graph", () => {
+    const r = run(["example", "module-graph"]);
+    expect(r.code).toBe(0);
+    expect(JSON.parse(r.stdout).type).toBe("module-graph");
+    expect(r.stderr).toBe("");
+  });
+
+  it("checks the example with the cycle as a warning, and makes it", () => {
+    write("m.json", example());
+    const c = run(["check", "m.json"]);
+    expect(c.code).toBe(0);
+    expect(c.stderr).toContain("warn   modules[1]");
+    expect(c.stderr).toContain("modules import each other: orders -> billing -> orders");
+    const r = run(["make", "m.json"]);
+    expect(r.code).toBe(0);
+    expect(r.stdout).toBe(`${join(dir, "m.html")}\n`);
+    const html = readFileSync(join(dir, "m.html"), "utf8");
+    expect(html).toContain("t-cycle");
+    expect(html).toContain("Import cycle");
+  });
+
+  it("rejects a self-import with exit 1 and writes no html", () => {
+    const broken = example();
+    broken.modules[3].imports = ["util"];
+    write("m.json", broken);
+    const r = run(["make", "m.json"]);
+    expect(r.code).toBe(1);
+    expect(r.stdout).toBe("");
+    expect(r.stderr).toContain('module "util" imports itself');
+    expect(existsSync(join(dir, "m.html"))).toBe(false);
+  });
+
+  it("prints the reference with trazo schema module-graph", () => {
+    const r = run(["schema", "module-graph"]);
+    expect(r.code).toBe(0);
+    expect(r.stdout.split("\n")[0]).toMatch(/^module-graph: /);
+  });
+
+  it("names module-graph in --help", () => {
+    expect(run(["--help"]).stdout).toContain(
+      "<type> is architecture, workflow, erd, sequence, chen, state, class, component, deployment, use-case, package, dfd, activity, object or module-graph.",
+    );
+  });
+});

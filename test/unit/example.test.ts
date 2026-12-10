@@ -363,3 +363,35 @@ describe("examples/object.json", () => {
     expect(Buffer.byteLength(first.html!)).toBeLessThan(300 * 1024);
   });
 });
+
+const moduleGraphText = readFileSync(
+  new URL("../../examples/module-graph.json", import.meta.url),
+  "utf8",
+);
+
+describe("examples/module-graph.json", () => {
+  it("validates with only the import-cycle warning", () => {
+    const { issues } = validateDiagram(JSON.parse(moduleGraphText));
+    expect(issues.map((i) => [i.code, i.severity])).toEqual([
+      ["module-graph/import-cycle", "warning"],
+    ]);
+  });
+
+  it("renders the expected SVG: 4 cards, 2 groups, 2 cycle cards, 2 cycle edges, a two-item legend", async () => {
+    const { diagram } = validateDiagram(JSON.parse(moduleGraphText));
+    const svg = renderSvg(await layoutDiagram(diagram!));
+    await expect(svg).toMatchFileSnapshot("../__snapshots__/module-graph.svg");
+    expect(svg.match(/<g class="t-node[^"]*" data-id=/g)).toHaveLength(4);
+    expect(svg.match(/<g class="t-node[^"]*t-cycle[^"]*" data-id=/g)).toHaveLength(2);
+    expect(svg.match(/<path class="t-edge[^"]*t-cycle/g)).toHaveLength(2);
+    expect(svg).toContain('<g class="t-legend">');
+  });
+
+  it("makes byte-identical html twice and stays small", async () => {
+    const first = await make(moduleGraphText);
+    const second = await make(moduleGraphText);
+    expect(first.ok).toBe(true);
+    expect(first.html).toBe(second.html);
+    expect(Buffer.byteLength(first.html!)).toBeLessThan(300 * 1024);
+  });
+});

@@ -207,6 +207,8 @@ export interface SceneLegendItem {
   /** Chen, state or class notation symbol drawn inside the swatch box instead of a plain swatch. */
   glyph?: string;
   style?: SceneEdge["style"];
+  /** Module-graph only: the swatch is the import-cycle line. */
+  cycle?: true;
   swatch: Box;
   label: TextBlock;
 }

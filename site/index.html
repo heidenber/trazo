@@ -729,6 +729,14 @@
                     ><span class="qn mono">object</span>
                   </button>
                 </li>
+                <li>
+                  <button type="button" class="q" data-i="14" aria-pressed="false">
+                    <span class="qt"
+                      ><span lang="en">Which modules import each other?</span
+                      ><span lang="es">¿Qué módulos se importan entre sí?</span></span
+                    ><span class="qn mono">module-graph</span>
+                  </button>
+                </li>
               </ul>
               <div>
                 <div class="pv" id="pv0">
@@ -1870,6 +1878,85 @@
                     <span lang="en">Print a ready-made example:</span
                     ><span lang="es">Imprime un ejemplo listo para editar:</span>
                     <code>trazo example object</code>
+                  </p>
+                </div>
+                <div class="pv" id="pv14" hidden>
+                  <div class="card win">
+                    <div class="bar">
+                      <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span
+                      ><span class="mono">module-graph</span
+                      ><span class="muted"
+                        ><span lang="en">schematic</span><span lang="es">esquema</span></span
+                      >
+                    </div>
+                    <div class="pvb">
+                      <svg
+                        class="thumb"
+                        viewBox="0 0 160 96"
+                        aria-hidden="true"
+                        xmlns="http://www.w3.org/2000/svg"
+                      >
+                        <rect
+                          class="b"
+                          x="58"
+                          y="6"
+                          width="44"
+                          height="22"
+                          rx="5"
+                          fill="var(--k1t)"
+                          stroke="var(--k1)"
+                        />
+                        <rect
+                          class="b"
+                          x="14"
+                          y="66"
+                          width="44"
+                          height="22"
+                          rx="5"
+                          fill="var(--k1t)"
+                          stroke="var(--k1)"
+                        />
+                        <rect
+                          class="b"
+                          x="102"
+                          y="66"
+                          width="44"
+                          height="22"
+                          rx="5"
+                          fill="var(--k1t)"
+                          stroke="var(--k1)"
+                        />
+                        <path class="l" d="M80 28V44M80 44L36 66M80 44L124 66" />
+                        <path class="l" d="M58 77H102M102 82H58" stroke-dasharray="5 3" />
+                      </svg>
+                    </div>
+                  </div>
+                  <h3>
+                    <span lang="en">See who imports whom, and where it loops.</span
+                    ><span lang="es">Mira quién importa a quién y dónde se cierra el ciclo.</span>
+                  </h3>
+                  <p class="muted">
+                    <span lang="en"
+                      >Modules as cards with arrows from importer to imported; import cycles drawn
+                      heavier and dashed.</span
+                    ><span lang="es"
+                      >Módulos como tarjetas con flechas del que importa al importado; los ciclos de
+                      importación, más gruesos y discontinuos.</span
+                    >
+                  </p>
+                  <p class="ask">
+                    <b><span lang="en">You ask</span><span lang="es">Tú pides</span></b>
+                    <span lang="en"
+                      >“Show which modules import which, and mark any import cycle.”</span
+                    ><span lang="es"
+                      >«Muestra qué módulos importan a cuáles y marca los ciclos de
+                      importación.»</span
+                    >
+                  </p>
+                  <p class="muted code-l">
+                    <span lang="en">Print a ready-made example:</span
+                    ><span lang="es">Imprime un ejemplo listo para editar:</span>
+                    <code>trazo example module-graph</code>
                   </p>
                 </div>
               </div>

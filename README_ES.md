@@ -147,6 +147,7 @@ trazo example erd | trazo make - -o erd.html
 |  | [`deployment`](docs/types/deployment.es.md) | Nodos, los artefactos desplegados en ellos y caminos de comunicación. |
 |  | [`class`](docs/types/class.es.md) | Clases, atributos, métodos y las relaciones entre ellas. |
 |  | [`object`](docs/types/object.es.md) | Instancias concretas con los valores de sus atributos y los enlaces entre ellas. |
+|  | [`module-graph`](docs/types/module-graph.es.md) | Qué módulo importa a cuál, con los ciclos de importación marcados. |
 | Comportamiento UML | [`use-case`](docs/types/use-case.es.md) | Actores y casos de uso, con include, extend y generalización. |
 |  | [`state`](docs/types/state.es.md) | Estados y transiciones con etiqueta de evento, como un riel. |
 |  | [`sequence`](docs/types/sequence.es.md) | Mensajes entre participantes, con notas y fragmentos. |

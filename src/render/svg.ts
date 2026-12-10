@@ -37,6 +37,7 @@ import {
   CHEN_CSS,
   CLASS_CSS,
   OBJECT_CSS,
+  MODULE_GRAPH_CSS,
   USE_CASE_CSS,
   PACKAGE_CSS,
   DFD_CSS,
@@ -158,7 +159,7 @@ function edge(e: SceneEdge, seq: boolean): string {
     e.weight === "exception"
       ? EXCEPTION_HEAD
       : markerId(e.style, seq && OPEN_STYLES.includes(e.style));
-  const attrs = `class="t-edge t-edge-${e.style}${weight}" data-from="${escapeXml(e.from)}" data-to="${escapeXml(e.to)}" d="${d}"`;
+  const attrs = `class="t-edge t-edge-${e.style}${weight}${e.cycle ? " t-cycle" : ""}" data-from="${escapeXml(e.from)}" data-to="${escapeXml(e.to)}" d="${d}"`;
   if (!e.ends) return `<path ${attrs} marker-end="url(#${head})" ${id}/>`;
   const halo = EDGE_HALO ? `<path class="t-edge-halo" d="${d}" ${id}/>` : "";
   return `${halo}<path ${attrs} marker-start="url(#t-end-${e.ends.from})" marker-end="url(#t-end-${e.ends.to})" ${id}/>`;
@@ -238,7 +239,9 @@ function legend(items: SceneLegendItem[]): string {
         : `<line class="t-legend-line t-legend-${item.style}" x1="${num(s.x)}" y1="${num(mid)}" x2="${num(s.x + s.w)}" y2="${num(mid)}"/>`;
     const cls = item.family
       ? `t-legend-item t-fam-${item.family}${item.glyph ? " t-tint" : ""}`
-      : "t-legend-item";
+      : item.cycle
+        ? "t-legend-item t-cycle"
+        : "t-legend-item";
     return `<g class="${cls}">${mark}${text(item.label, "t-legend-label")}</g>`;
   });
   return `<g class="t-legend">${entries.join("")}</g>`;
@@ -291,6 +294,7 @@ function node(n: SceneNode, family: Family | undefined, pkg: boolean): string {
     n.shape !== "box" && `t-shape-${n.shape}`,
     tint && "t-tint",
     n.mark === "derived" && "t-derived",
+    n.cycle && "t-cycle",
     n.class?.abstract && "t-class-abstract",
   ];
   return `<g class="${cls.filter(Boolean).join(" ")}" data-id="${escapeXml(n.id)}" data-kind="${escapeXml(n.kind)}"${n.source ? ` data-source="${escapeXml(n.source)}"` : ""} tabindex="0">${desc}${pkg ? folder(n, packageTab(n, n.label.lines[0] ?? "")) : shapeMarkup(n.shape, n, n.header)}${n.number ? text(n.number, "t-dfd-number") : ""}${n.shape === "table" ? tableBody(n) : chip(n)}${(n.ports ?? []).map(port).join("")}${(n.artifacts ?? []).map((a) => text(a, "t-node-note t-artifact")).join("")}${n.class ? classBody(n) : ""}${n.label.lines.length > 0 ? text(n.label, pkg ? "t-pkg-title t-node-label" : "t-node-label") : ""}${n.mark === "key" || n.mark === "partial" ? underline(n.mark, n.label.x, n.label.y, n.label.lines[0]!, n.label.size, n.label.weight) : ""}${n.subtitle ? text(n.subtitle, "t-node-note") : ""}</g>`;
@@ -522,6 +526,7 @@ export function renderSvg(scene: Scene): string {
       ? CLASS_CSS
       : "") +
     (scene.type === "object" ? OBJECT_CSS : "") +
+    (scene.type === "module-graph" ? MODULE_GRAPH_CSS : "") +
     (scene.type === "use-case" ? USE_CASE_CSS : "") +
     (scene.type === "package" ? PACKAGE_CSS : "") +
     (scene.type === "dfd" ? DFD_CSS : "") +

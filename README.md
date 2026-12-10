@@ -147,6 +147,7 @@ trazo example erd | trazo make - -o erd.html
 |  | [`deployment`](docs/types/deployment.md) | Nodes, the artifacts deployed on them and communication paths. |
 |  | [`class`](docs/types/class.md) | Classes, attributes, methods and the relations between them. |
 |  | [`object`](docs/types/object.md) | Concrete instances with their slot values, and the links between them. |
+|  | [`module-graph`](docs/types/module-graph.md) | Which module imports which, with import cycles marked. |
 | UML behavior | [`use-case`](docs/types/use-case.md) | Actors and use cases, with include, extend and generalization. |
 |  | [`state`](docs/types/state.md) | States and event-labelled transitions, as a rail. |
 |  | [`sequence`](docs/types/sequence.md) | Messages between participants, with notes and fragments. |
