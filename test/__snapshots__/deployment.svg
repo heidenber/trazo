@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="diagram" viewBox="0 0 292 712" role="img" aria-labelledby="t-title t-desc">
+<title id="t-title">Order Platform</title>
+<desc id="t-desc">Where each artifact runs, and how the machines talk.</desc>
+<defs><marker id="t-arrowhead" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path class="t-arrow" d="M1.8 1.8L8.4 5L1.8 8.2z"/></marker><filter id="t-shadow" x="-30%" y="-40%" width="160%" height="220%" color-interpolation-filters="sRGB"><feDropShadow dx="0" dy="1" stdDeviation="1" class="t-shadow-near"/><feDropShadow dx="0" dy="6" stdDeviation="8" class="t-shadow-far"/></filter></defs>
+<style>
+.t-text { font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; font-kerning: none; font-variant-ligatures: none; font-feature-settings: "kern" 0, "liga" 0, "calt" 0; fill: var(--t-text, #151a2b); }
+.t-group-title { fill: var(--t-muted, #5a6379); }
+.t-group-box { fill: var(--t-group-fill, #edf0f9); stroke: var(--t-group-stroke, #d3d9ea); stroke-width: 1; }
+.t-node-box { fill: var(--t-card, #ffffff); stroke: var(--t-card-stroke, #dde2ee); stroke-width: 1; stroke-linejoin: round; }
+.t-tint .t-node-box { fill: var(--t-f-fill, #ffffff); stroke: var(--t-f-stroke, #818694); stroke-width: 1.5; }
+.t-tint .t-node-rule { stroke: var(--t-f-stroke, #818694); }
+.t-chip { fill: var(--t-f-fill, #edf0f9); stroke: var(--t-f-stroke, #818694); stroke-opacity: 0.35; stroke-width: 1; }
+.t-node:focus { outline: none; }
+.t-node:focus-visible .t-node-box { stroke: var(--t-accent, #4457e8); stroke-width: 2.5; }
+.t-icon { color: var(--t-f-stroke, var(--t-icon, #5a6379)); }
+.t-edge { fill: none; stroke: var(--t-edge, #1b5eda); stroke-width: 1.7; stroke-linejoin: round; stroke-linecap: round; }
+.t-edge-async { stroke: var(--t-edge-async, #803bce); }
+.t-edge-data { stroke: var(--t-edge-data, #1a9386); }
+.t-edge-reply { stroke: var(--t-edge-reply, #606e80); }
+.t-edge-async { stroke-dasharray: 6 5; }
+.t-edge-data { stroke-dasharray: 0.1 5.2; stroke-width: 2.4; }
+.t-arrow { fill: var(--t-edge, #1b5eda); stroke: var(--t-edge, #1b5eda); stroke-width: 1.4; stroke-linejoin: round; }
+.t-arrow-async { fill: var(--t-edge-async, #803bce); stroke: var(--t-edge-async, #803bce); }
+.t-arrow-data { fill: var(--t-edge-data, #1a9386); stroke: var(--t-edge-data, #1a9386); }
+.t-arrow-reply { fill: var(--t-edge-reply, #606e80); stroke: var(--t-edge-reply, #606e80); }
+.t-label-bg { fill: var(--t-label-bg, #ffffff); stroke: var(--t-border, #dde2ee); stroke-width: 1; }
+.t-label { fill: var(--t-muted, #5a6379); }
+
+.t-shadow-near { flood-color: var(--t-shadow, rgba(30, 41, 80, 0.16)); flood-opacity: 0.35; }
+.t-shadow-far { flood-color: var(--t-shadow, rgba(30, 41, 80, 0.16)); flood-opacity: 0.5; }
+.t-fam-compute { --t-f-fill: var(--t-fam-compute-fill, #e6e7f9); --t-f-stroke: var(--t-fam-compute-stroke, #2d36be); }
+
+.t-node-note { fill: var(--t-muted, #5a6379); }
+</style>
+<g class="t-group t-dnode" data-id="app" data-kind="device"><rect class="t-group-box" x="97" y="224" width="171" height="166" rx="16"/><rect class="t-chip" x="109" y="233" width="30" height="30" rx="9"/><svg class="t-icon t-icon-device" x="116" y="240" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20v2" /><path d="M12 2v2" /><path d="M17 20v2" /><path d="M17 2v2" /><path d="M2 12h2" /><path d="M2 17h2" /><path d="M2 7h2" /><path d="M20 12h2" /><path d="M20 17h2" /><path d="M20 7h2" /><path d="M7 20v2" /><path d="M7 2v2" /><rect x="4" y="4" width="16" height="16" rx="2" /><rect x="8" y="8" width="8" height="8" rx="1" /></svg><text class="t-text t-group-title" x="149" y="253" font-size="14" font-weight="600"><tspan x="149" dy="0">App server</tspan></text></g>
+<g class="t-group t-dnode" data-id="db" data-kind="device"><rect class="t-group-box" x="72" y="544" width="196" height="144" rx="16"/><rect class="t-chip" x="84" y="553" width="30" height="30" rx="9"/><svg class="t-icon t-icon-device" x="91" y="560" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20v2" /><path d="M12 2v2" /><path d="M17 20v2" /><path d="M17 2v2" /><path d="M2 12h2" /><path d="M2 17h2" /><path d="M2 7h2" /><path d="M20 12h2" /><path d="M20 17h2" /><path d="M20 7h2" /><path d="M7 20v2" /><path d="M7 2v2" /><rect x="4" y="4" width="16" height="16" rx="2" /><rect x="8" y="8" width="8" height="8" rx="1" /></svg><text class="t-text t-group-title" x="124" y="573" font-size="14" font-weight="600"><tspan x="124" dy="0">DB server</tspan></text></g>
+<path class="t-edge t-edge-sync" data-from="phone" data-to="app" d="M113 80 L113 224" marker-end="url(#t-arrowhead)" data-edge="l0"/>
+<path class="t-edge t-edge-sync" data-from="tomcat" data-to="pg" d="M234 374 L234 592" marker-end="url(#t-arrowhead)" data-edge="l1"/>
+<g class="t-edge-label" data-edge="l0"><rect class="t-label-bg" x="27" y="140" width="84" height="24" rx="11"/><text class="t-text t-label" x="69" y="156" font-size="12" font-weight="400" text-anchor="middle"><tspan x="69" dy="0">HTTPS/443</tspan></text></g>
+<g class="t-edge-label" data-edge="l1"><rect class="t-label-bg" x="149" y="455" width="83" height="24" rx="11"/><text class="t-text t-label" x="190.5" y="471" font-size="12" font-weight="400" text-anchor="middle"><tspan x="190.5" dy="0">JDBC/5432</tspan></text></g>
+<g class="t-node t-fam-compute" data-id="phone" data-kind="device" tabindex="0"><desc>iOS 18</desc><rect class="t-node-box" x="24" y="24" width="177" height="56" rx="12" filter="url(#t-shadow)"/><rect class="t-chip" x="36" y="37" width="30" height="30" rx="9"/><svg class="t-icon t-icon-device" x="43" y="44" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20v2" /><path d="M12 2v2" /><path d="M17 20v2" /><path d="M17 2v2" /><path d="M2 12h2" /><path d="M2 17h2" /><path d="M2 7h2" /><path d="M20 12h2" /><path d="M20 17h2" /><path d="M20 7h2" /><path d="M7 20v2" /><path d="M7 2v2" /><rect x="4" y="4" width="16" height="16" rx="2" /><rect x="8" y="8" width="8" height="8" rx="1" /></svg><text class="t-text t-node-label" x="76" y="48.5" font-size="14" font-weight="600"><tspan x="76" dy="0">Customer phone</tspan></text><text class="t-text t-node-note" x="76" y="66.5" font-size="12" font-weight="400"><tspan x="76" dy="0">iOS 18</tspan></text></g>
+<g class="t-node t-fam-compute" data-id="tomcat" data-kind="executionEnvironment" data-source="deploy/app/server.xml" tabindex="0"><desc>deploy/app/server.xml</desc><rect class="t-node-box" x="113" y="272" width="139" height="102" rx="12" filter="url(#t-shadow)"/><rect class="t-chip" x="125" y="281" width="30" height="30" rx="9"/><svg class="t-icon t-icon-executionEnvironment" x="132" y="288" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z" /><path d="m3.3 7 8.7 5 8.7-5" /><path d="M12 22V12" /></svg><text class="t-text t-node-note t-artifact" x="131" y="335" font-size="11" font-weight="400"><tspan x="131" dy="0">shop.war</tspan></text><text class="t-text t-node-note t-artifact" x="131" y="357" font-size="11" font-weight="400"><tspan x="131" dy="0">orders.jar</tspan></text><text class="t-text t-node-label" x="165" y="301" font-size="14" font-weight="600"><tspan x="165" dy="0">Tomcat 10</tspan></text></g>
+<g class="t-node t-fam-compute" data-id="pg" data-kind="executionEnvironment" tabindex="0"><rect class="t-node-box" x="88" y="592" width="164" height="80" rx="12" filter="url(#t-shadow)"/><rect class="t-chip" x="100" y="601" width="30" height="30" rx="9"/><svg class="t-icon t-icon-executionEnvironment" x="107" y="608" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z" /><path d="m3.3 7 8.7 5 8.7-5" /><path d="M12 22V12" /></svg><text class="t-text t-node-note t-artifact" x="106" y="655" font-size="11" font-weight="400"><tspan x="106" dy="0">orders.sql</tspan></text><text class="t-text t-node-label" x="140" y="621" font-size="14" font-weight="600"><tspan x="140" dy="0">PostgreSQL 16</tspan></text></g>
+</svg>

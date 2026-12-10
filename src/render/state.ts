@@ -22,6 +22,27 @@ function head(cls: string, x: number, y: number, dx: number, dy: number): string
 }
 
 /** A small drawing of one state-diagram element inside the legend swatch box. */
+/** Legend marks of an activity diagram, named by the family each kind takes (see ACTIVITY in families.ts). */
+export function activityGlyph(name: string, s: Box): string {
+  const cx = s.x + s.w / 2;
+  const cy = s.y + s.h / 2;
+  const at = (w: number, h: number): Box => ({ x: cx - w / 2, y: cy - h / 2, w, h });
+  switch (name) {
+    case "activity-compute":
+      return rect(s, "t-node-box", 8);
+    case "activity-data":
+      return shapeMarkup("diamond", at(20, s.h));
+    case "activity-messaging":
+      return shapeMarkup("bar", at(20, 5));
+    case "activity-client":
+      return shapeMarkup("object", s);
+    case "activity-external":
+      return stateGlyph("state-final", s);
+    default:
+      return shapeMarkup("flow-final", at(20, 20));
+  }
+}
+
 export function stateGlyph(name: string, s: Box): string {
   const cx = s.x + s.w / 2;
   const cy = s.y + s.h / 2;

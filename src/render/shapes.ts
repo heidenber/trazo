@@ -105,7 +105,22 @@ function innerDiamond(b: Box): Box {
   return { x: b.x + a * (1 - k), y: b.y + h * (1 - k), w: b.w * k, h: b.h * k };
 }
 
-export function shapeMarkup(shape: NodeShape, b: Box): string {
+/** A stick figure centered at the top of its box; the name goes below it. */
+function actorFigure(b: Box): string {
+  const cx = b.x + b.w / 2;
+  const x = (dx: number) => num(cx + dx);
+  const y = (dy: number) => num(b.y + dy);
+  const head = `<circle class="t-actor-head" cx="${x(0)}" cy="${y(8)}" r="7"/>`;
+  const body = `<path class="t-actor-body" d="M${x(0)} ${y(15)}V${y(30)}M${x(-12)} ${y(21)}H${x(12)}M${x(-10)} ${y(44)}L${x(0)} ${y(30)}L${x(10)} ${y(44)}"/>`;
+  return head + body;
+}
+
+/** Corner radius of a DFD process; an external entity is a near-square card. */
+const PROCESS_RADIUS = 10;
+const EXTERNAL_RADIUS = 2;
+
+/** `header`: height of a process's number band or width of a store's id cell. */
+export function shapeMarkup(shape: NodeShape, b: Box, header = 0): string {
   const cls = "t-node-box";
   const inner = `${cls} t-node-inner`;
   switch (shape) {
@@ -129,6 +144,36 @@ export function shapeMarkup(shape: NodeShape, b: Box): string {
       return ellipse(b, cls);
     case "multivalued":
       return ellipse(b, cls) + ellipse(inset(b, DOUBLE_GAP), inner);
+    case "usecase":
+      return ellipse(b, `${cls} t-usecase`);
+    case "actor":
+      return actorFigure(b);
+    case "process":
+      return (
+        rect(b, cls, PROCESS_RADIUS) +
+        line(b.x, b.y + header, b.x + b.w, b.y + header, "t-node-rule")
+      );
+    case "store":
+      // Open-ended: no right side. The path is not closed, so the fill still covers the box.
+      return (
+        `<path class="${cls} t-dfd-store" d="M${num(b.x + b.w)} ${num(b.y)}H${num(b.x)}V${num(b.y + b.h)}H${num(b.x + b.w)}"/>` +
+        line(b.x + header, b.y, b.x + header, b.y + b.h, "t-node-rule")
+      );
+    case "external":
+      return rect(b, cls, EXTERNAL_RADIUS);
+    case "flow-final": {
+      const r = (b.w / 2) * 0.5;
+      const [cx, cy] = [b.x + b.w / 2, b.y + b.h / 2];
+      const [x1, x2, y1, y2] = [cx - r, cx + r, cy - r, cy + r].map(num);
+      return (
+        circle(b, "t-state-ring") +
+        `<path class="t-flow-final-x" d="M${x1} ${y1}L${x2} ${y2}M${x1} ${y2}L${x2} ${y1}"/>`
+      );
+    }
+    case "bar":
+      return rect(b, `${cls} t-bar`, 0);
+    case "object":
+      return rect(b, `${cls} t-object`, 0);
     case "box":
       return rect(b, cls, CARD_RADIUS, SHADOW);
     case "pill":

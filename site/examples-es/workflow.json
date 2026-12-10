@@ -1,0 +1,97 @@
+{
+  "type": "workflow",
+  "title": "Solicitud de compra",
+  "description": "Desde la solicitud de un equipo hasta la factura pagada al proveedor.",
+  "lanes": [
+    {
+      "id": "requester",
+      "label": "Solicitante",
+      "steps": [
+        "start",
+        "submit",
+        "end"
+      ]
+    },
+    {
+      "id": "procurement",
+      "label": "Compras",
+      "steps": [
+        "check",
+        "reject",
+        "vendor",
+        "order",
+        "delivery"
+      ]
+    },
+    {
+      "id": "finance",
+      "label": "Finanzas",
+      "steps": [
+        "pay",
+        "paid"
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "kind": "start"
+    },
+    {
+      "id": "submit",
+      "label": "Enviar solicitud",
+      "note": "Artículo, cantidad y centro de costos."
+    },
+    {
+      "id": "check",
+      "label": "¿Hay presupuesto?",
+      "kind": "decision"
+    },
+    {
+      "id": "reject",
+      "label": "Avisar rechazo"
+    },
+    {
+      "id": "vendor",
+      "label": "Alta de proveedor",
+      "kind": "subprocess",
+      "note": "Se omite si el proveedor ya está aprobado."
+    },
+    {
+      "id": "order",
+      "label": "Hacer pedido"
+    },
+    {
+      "id": "delivery",
+      "label": "Esperar entrega",
+      "kind": "wait"
+    },
+    {
+      "id": "pay",
+      "label": "Enviar pago"
+    },
+    {
+      "id": "paid",
+      "label": "¿Banco aceptó?",
+      "kind": "decision"
+    },
+    {
+      "id": "end",
+      "kind": "end"
+    }
+  ],
+  "edges": [
+    "start -> submit",
+    "submit -> check",
+    "check -> vendor: hay presupuesto",
+    "check -> reject: excede presupuesto",
+    "reject -> end",
+    "vendor -> order",
+    "order -> delivery",
+    "order ~> pay: factura",
+    "delivery -> pay",
+    "pay -> paid",
+    "paid -> pay: reintentar",
+    "paid -> end: liquidado"
+  ]
+}

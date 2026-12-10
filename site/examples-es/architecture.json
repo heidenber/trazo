@@ -1,0 +1,90 @@
+{
+  "type": "architecture",
+  "title": "Tienda de impresión de fotos",
+  "description": "Cómo viaja un pedido desde la tienda hasta el laboratorio de impresión.",
+  "nodes": [
+    {
+      "id": "customer",
+      "label": "Cliente",
+      "kind": "user"
+    },
+    {
+      "id": "storefront",
+      "label": "Tienda",
+      "kind": "client"
+    },
+    {
+      "id": "gateway",
+      "label": "Pasarela API",
+      "kind": "gateway"
+    },
+    {
+      "id": "orders",
+      "label": "Servicio de pedidos",
+      "kind": "service",
+      "note": "Gestiona el ciclo de vida del pedido: creado, pagado, en impresión, enviado.",
+      "source": "services/orders/src/index.ts:24"
+    },
+    {
+      "id": "catalog",
+      "label": "Servicio de catálogo",
+      "kind": "service"
+    },
+    {
+      "id": "ordersdb",
+      "label": "BD de pedidos",
+      "kind": "database"
+    },
+    {
+      "id": "cache",
+      "label": "Caché de precios",
+      "kind": "cache"
+    },
+    {
+      "id": "events",
+      "label": "Eventos de pedidos",
+      "kind": "queue"
+    },
+    {
+      "id": "labworker",
+      "label": "Proceso del laboratorio",
+      "kind": "function"
+    },
+    {
+      "id": "payments",
+      "label": "Proveedor de pagos",
+      "kind": "external"
+    }
+  ],
+  "groups": [
+    {
+      "id": "backend",
+      "label": "Backend",
+      "children": [
+        "orders",
+        "catalog",
+        "data",
+        "events"
+      ]
+    },
+    {
+      "id": "data",
+      "label": "Almacenes de datos",
+      "children": [
+        "ordersdb",
+        "cache"
+      ]
+    }
+  ],
+  "edges": [
+    "customer -> storefront: explora",
+    "storefront -> gateway: HTTPS",
+    "gateway -> orders: crear pedido",
+    "gateway -> catalog: listar productos",
+    "catalog -> cache: leer precios",
+    "orders -> ordersdb: guardar pedido",
+    "orders -> payments: cobrar con tarjeta",
+    "orders ~> events: order.paid",
+    "events ~> labworker: entregar trabajo"
+  ]
+}

@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="diagram" viewBox="0 0 303 559" role="img" aria-labelledby="t-title t-desc">
+<title id="t-title">Shop imports</title>
+<desc id="t-desc">Which module imports which; orders and billing import each other.</desc>
+<defs><marker id="t-arrowhead" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path class="t-arrow" d="M1.8 1.8L8.4 5L1.8 8.2z"/></marker><filter id="t-shadow" x="-30%" y="-40%" width="160%" height="220%" color-interpolation-filters="sRGB"><feDropShadow dx="0" dy="1" stdDeviation="1" class="t-shadow-near"/><feDropShadow dx="0" dy="6" stdDeviation="8" class="t-shadow-far"/></filter></defs>
+<style>
+.t-text { font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; font-kerning: none; font-variant-ligatures: none; font-feature-settings: "kern" 0, "liga" 0, "calt" 0; fill: var(--t-text, #151a2b); }
+.t-group-title { fill: var(--t-muted, #5a6379); }
+.t-group-box { fill: var(--t-group-fill, #edf0f9); stroke: var(--t-group-stroke, #d3d9ea); stroke-width: 1; }
+.t-node-box { fill: var(--t-card, #ffffff); stroke: var(--t-card-stroke, #dde2ee); stroke-width: 1; stroke-linejoin: round; }
+.t-tint .t-node-box { fill: var(--t-f-fill, #ffffff); stroke: var(--t-f-stroke, #818694); stroke-width: 1.5; }
+.t-tint .t-node-rule { stroke: var(--t-f-stroke, #818694); }
+.t-chip { fill: var(--t-f-fill, #edf0f9); stroke: var(--t-f-stroke, #818694); stroke-opacity: 0.35; stroke-width: 1; }
+.t-node:focus { outline: none; }
+.t-node:focus-visible .t-node-box { stroke: var(--t-accent, #4457e8); stroke-width: 2.5; }
+.t-icon { color: var(--t-f-stroke, var(--t-icon, #5a6379)); }
+.t-edge { fill: none; stroke: var(--t-edge, #1b5eda); stroke-width: 1.7; stroke-linejoin: round; stroke-linecap: round; }
+.t-edge-async { stroke: var(--t-edge-async, #803bce); }
+.t-edge-data { stroke: var(--t-edge-data, #1a9386); }
+.t-edge-reply { stroke: var(--t-edge-reply, #606e80); }
+.t-edge-async { stroke-dasharray: 6 5; }
+.t-edge-data { stroke-dasharray: 0.1 5.2; stroke-width: 2.4; }
+.t-arrow { fill: var(--t-edge, #1b5eda); stroke: var(--t-edge, #1b5eda); stroke-width: 1.4; stroke-linejoin: round; }
+.t-arrow-async { fill: var(--t-edge-async, #803bce); stroke: var(--t-edge-async, #803bce); }
+.t-arrow-data { fill: var(--t-edge-data, #1a9386); stroke: var(--t-edge-data, #1a9386); }
+.t-arrow-reply { fill: var(--t-edge-reply, #606e80); stroke: var(--t-edge-reply, #606e80); }
+.t-label-bg { fill: var(--t-label-bg, #ffffff); stroke: var(--t-border, #dde2ee); stroke-width: 1; }
+.t-label { fill: var(--t-muted, #5a6379); }
+
+.t-shadow-near { flood-color: var(--t-shadow, rgba(30, 41, 80, 0.16)); flood-opacity: 0.35; }
+.t-shadow-far { flood-color: var(--t-shadow, rgba(30, 41, 80, 0.16)); flood-opacity: 0.5; }
+
+.t-legend-label { fill: var(--t-muted, #5a6379); }
+.t-legend-item .t-legend-swatch { fill: var(--t-f-fill, #edf0f9); stroke: var(--t-f-stroke, #818694); stroke-width: 1.25; }
+.t-legend-line { fill: none; stroke: var(--t-edge, #1b5eda); stroke-width: 1.7; stroke-linecap: round; }
+.t-legend-async { stroke: var(--t-edge-async, #803bce); }
+.t-legend-data { stroke: var(--t-edge-data, #1a9386); }
+.t-legend-reply { stroke: var(--t-edge-reply, #606e80); }
+.t-legend-async { stroke-dasharray: 6 5; }
+.t-legend-data { stroke-dasharray: 0.1 5.2; stroke-width: 2.4; }
+.t-legend-reply { stroke-dasharray: 5 4; }
+
+.t-node.t-cycle .t-node-box { stroke: var(--t-text, #151a2b); stroke-width: 2.4; }
+.t-edge.t-cycle { stroke-dasharray: 7 4; stroke-width: 2.4; }
+.t-legend-item.t-cycle .t-legend-line { stroke-dasharray: 7 4; stroke-width: 2.4; }
+
+.t-node-note { fill: var(--t-muted, #5a6379); }
+</style>
+<g class="t-group" data-id="ui"><rect class="t-group-box" x="127" y="24" width="152" height="100" rx="16"/><text class="t-text t-group-title" x="139" y="44" font-size="12" font-weight="600"><tspan x="139" dy="0">UI</tspan></text></g>
+<g class="t-group" data-id="domain"><rect class="t-group-box" x="24" y="194" width="189" height="176" rx="16"/><text class="t-text t-group-title" x="36" y="214" font-size="12" font-weight="600"><tspan x="36" dy="0">Domain</tspan></text></g>
+<path class="t-edge t-edge-sync" data-from="web" data-to="orders" d="M183 108 L183 136.5 Q183 139 180.5 139 L180.5 139 Q178 139 178 141.5 L178 290 Q178 296 172 296 L167 296 Q166 296 166 297 L166 306" marker-end="url(#t-arrowhead)" data-edge="e0"/>
+<path class="t-edge t-edge-sync" data-from="web" data-to="util" d="M223 108 L223 375 Q223 385 213 385 L175 385 Q165 385 165 395 L165 435" marker-end="url(#t-arrowhead)" data-edge="e1"/>
+<path class="t-edge t-edge-sync t-cycle" data-from="orders" data-to="billing" d="M135 306 L135 296 L136 296 L136 286" marker-end="url(#t-arrowhead)" data-edge="e2"/>
+<path class="t-edge t-edge-sync" data-from="orders" data-to="util" d="M135 354 L135 435" marker-end="url(#t-arrowhead)" data-edge="e3"/>
+<path class="t-edge t-edge-sync t-cycle" data-from="billing" data-to="orders" d="M104 286 L104 306" marker-end="url(#t-arrowhead)" data-edge="e4"/>
+<path class="t-edge t-edge-sync" data-from="billing" data-to="util" d="M72 286 L72 291 Q72 296 67 296 L67 296 Q62 296 62 301 L62 375 Q62 385 72 385 L95 385 Q105 385 105 395 L105 435" marker-end="url(#t-arrowhead)" data-edge="e5"/>
+<g class="t-node" data-id="web" data-kind="module" tabindex="0"><rect class="t-node-box" x="143" y="60" width="120" height="48" rx="12" filter="url(#t-shadow)"/><text class="t-text t-node-label" x="155" y="89" font-size="14" font-weight="600"><tspan x="155" dy="0">web/app</tspan></text></g>
+<g class="t-node t-cycle" data-id="orders" data-kind="module" tabindex="0"><rect class="t-node-box" x="73" y="306" width="124" height="48" rx="12" filter="url(#t-shadow)"/><text class="t-text t-node-label" x="85" y="335" font-size="14" font-weight="600"><tspan x="85" dy="0">domain/orders</tspan></text></g>
+<g class="t-node t-cycle" data-id="billing" data-kind="module" tabindex="0"><desc>Reads order totals</desc><rect class="t-node-box" x="40" y="230" width="128" height="56" rx="12" filter="url(#t-shadow)"/><text class="t-text t-node-label" x="52" y="254.5" font-size="14" font-weight="600"><tspan x="52" dy="0">domain/billing</tspan></text><text class="t-text t-node-note" x="52" y="272.5" font-size="12" font-weight="400"><tspan x="52" dy="0">Reads order totals</tspan></text></g>
+<g class="t-node" data-id="util" data-kind="module" tabindex="0"><rect class="t-node-box" x="75" y="435" width="120" height="48" rx="12" filter="url(#t-shadow)"/><text class="t-text t-node-label" x="87" y="464" font-size="14" font-weight="600"><tspan x="87" dy="0">shared/util</tspan></text></g>
+<g class="t-legend"><g class="t-legend-item"><line class="t-legend-line t-legend-sync" x1="24" y1="533" x2="48" y2="533"/><text class="t-text t-legend-label" x="56" y="537.37" font-size="12" font-weight="400"><tspan x="56" dy="0">Import</tspan></text></g><g class="t-legend-item t-cycle"><line class="t-legend-line t-legend-sync" x1="112.72" y1="533" x2="136.72" y2="533"/><text class="t-text t-legend-label" x="144.72" y="537.37" font-size="12" font-weight="400"><tspan x="144.72" dy="0">Import cycle</tspan></text></g></g>
+</svg>

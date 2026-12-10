@@ -9,18 +9,24 @@ import { suggest } from "../validate/issues.js";
 import { writeAtomic, writeError } from "./io.js";
 import { UsageError } from "./usage.js";
 
-/** Documented user-level skill locations, relative to the home directory. */
-const LOCATIONS = {
-  claude: [".claude", "skills", "trazo"],
-  pi: [".pi", "agent", "skills", "trazo"],
-  codex: [".agents", "skills", "trazo"],
+/** Documented skill locations per agent, relative to the home directory (user) or the cwd (project). */
+export const LOCATIONS = {
+  claude: { user: [".claude", "skills"], project: [".claude", "skills"] },
+  pi: { user: [".pi", "agent", "skills"], project: [".pi", "skills"] },
+  codex: { user: [".agents", "skills"], project: [".agents", "skills"] },
+  cursor: { user: [".cursor", "skills"], project: [".cursor", "skills"] },
+  cline: { user: [".cline", "skills"], project: [".cline", "skills"] },
+  copilot: { user: [".copilot", "skills"], project: [".github", "skills"] },
+  gemini: { user: [".gemini", "skills"], project: [".gemini", "skills"] },
+  opencode: { user: [".config", "opencode", "skills"], project: [".opencode", "skills"] },
 } as const;
 
 const AGENTS = Object.keys(LOCATIONS);
+const SCOPES = ["user", "project"];
 const ACTIONS = ["install"];
 
-/** `trazo skill install --agent <agent>`: copy SKILL.md, overwriting an older copy. */
-export function skill(args: string[], agent: string | undefined): string {
+/** `trazo skill install --agent <agent> [--scope user|project]`: copy SKILL.md, overwriting an older copy. */
+export function skill(args: string[], agent: string | undefined, scope: string = "user"): string {
   const [action, ...extra] = args;
   if (action === undefined) throw new UsageError(`missing <action> (use ${ACTIONS.join(", ")})`);
   if (!ACTIONS.includes(action)) {
@@ -38,8 +44,16 @@ export function skill(args: string[], agent: string | undefined): string {
       `unknown agent "${agent}" ${guess ? `(did you mean "${guess}"?)` : `(use one of: ${AGENTS.join(", ")})`}`,
     );
   }
+  if (!SCOPES.includes(scope)) {
+    const guess = suggest(scope, SCOPES);
+    throw new UsageError(
+      `unknown scope "${scope}" ${guess ? `(did you mean "${guess}"?)` : `(use one of: ${SCOPES.join(", ")})`}`,
+    );
+  }
 
-  const target = join(homedir(), ...LOCATIONS[agent as keyof typeof LOCATIONS], "SKILL.md");
+  const base = scope === "project" ? process.cwd() : homedir();
+  const dirs = LOCATIONS[agent as keyof typeof LOCATIONS][scope as "user" | "project"];
+  const target = join(base, ...dirs, "trazo", "SKILL.md");
   const source = fileURLToPath(new URL("../../skill/SKILL.md", import.meta.url));
   let content: string;
   try {

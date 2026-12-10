@@ -6,7 +6,7 @@ import { describe, expect, it } from "vitest";
 import { checkGeometry } from "../../src/check/geometry.js";
 import { check, make } from "../../src/index.js";
 import { layoutDiagram } from "../../src/layout/index.js";
-import { validateDiagram } from "../../src/model/index.js";
+import { DIAGRAM_TYPES, validateDiagram } from "../../src/model/index.js";
 import type { Box, Scene, SceneEdge, SceneGroup, SceneNode } from "../../src/scene.js";
 
 const text = (lines: string[], x = 0, y = 0) => ({
@@ -320,16 +320,8 @@ describe("ordering", () => {
 describe("examples", () => {
   const files = readdirSync("examples").filter((f) => f.endsWith(".json"));
 
-  it("finds the seven examples", () => {
-    expect(files.sort()).toEqual([
-      "architecture.json",
-      "chen.json",
-      "class.json",
-      "erd.json",
-      "sequence.json",
-      "state.json",
-      "workflow.json",
-    ]);
+  it("finds one example per diagram type", () => {
+    expect(files.sort()).toEqual(DIAGRAM_TYPES.map((t) => `${t}.json`).sort());
   });
 
   it.each(files)("%s has no geometry warnings", async (file) => {
@@ -360,5 +352,152 @@ describe("parent", () => {
         file,
       ).toBe(true);
     }
+  });
+});
+
+describe("geometry/edge-through-node (deployment nodes)", () => {
+  const box = (): SceneGroup => ({ ...group("srv", 100, 100, 200, 200, "node"), header: 48 });
+  const inner = node("app", 120, 160, 160, 100);
+  const outside = [node("a", 0, 0), node("b", 100, 400)];
+  const run = (edges: SceneEdge[]) =>
+    checkGeometry(scene({ groups: [box()], nodes: [inner, ...outside], edges }));
+
+  it("reports an unrelated edge that enters the node box", () => {
+    const e = edge("e0", "a", "b", [
+      [10, 40],
+      [10, 200],
+      [110, 200],
+      [110, 380],
+    ]);
+    expect(run([e])).toEqual([
+      warn(
+        "geometry/edge-through-node",
+        'edge a -> b crosses node "srv"',
+        "try another direction or move the link to the node it belongs to",
+      ),
+    ]);
+  });
+
+  it("accepts an unrelated edge that passes beside the node box", () => {
+    const e = edge("e0", "a", "b", [
+      [10, 40],
+      [10, 450],
+      [100, 450],
+    ]);
+    expect(run([e])).toEqual([]);
+  });
+
+  it("accepts an edge that ends on the node border and one that goes straight down into a child", () => {
+    const toBox = edge("e0", "a", "srv", [
+      [50, 40],
+      [50, 100],
+    ]);
+    const intoChild = edge("e1", "a", "app", [
+      [200, 40],
+      [200, 160],
+    ]);
+    expect(run([toBox, intoChild])).toEqual([]);
+  });
+
+  it("reports an edge to the node that runs into its header band", () => {
+    const e = edge("e0", "a", "srv", [
+      [200, 40],
+      [200, 104],
+      [100, 104],
+    ]);
+    expect(run([e])).toEqual([
+      warn(
+        "geometry/edge-through-node",
+        'edge a -> srv crosses the header of node "srv"',
+        "try another direction",
+      ),
+    ]);
+  });
+
+  it("reports an edge into a child that runs along the header band", () => {
+    const e = edge("e0", "a", "app", [
+      [50, 40],
+      [50, 104],
+      [200, 104],
+      [200, 160],
+    ]);
+    expect(run([e])).toEqual([
+      warn(
+        "geometry/edge-through-node",
+        'edge a -> app crosses the header of node "srv"',
+        "try another direction",
+      ),
+    ]);
+  });
+});
+
+describe("geometry/edge-through-node (deployment node title)", () => {
+  const titled = (): SceneGroup => ({
+    ...group("srv", 100, 100, 200, 200, "node"),
+    header: 48,
+    label: text(["Server"], 136, 130),
+  });
+  const run = (x: number) =>
+    checkGeometry(
+      scene({
+        groups: [titled()],
+        nodes: [node("a", 0, 0), node("app", 120, 160, 160, 100)],
+        edges: [
+          edge("e0", "a", "app", [
+            [x, 40],
+            [x, 160],
+          ]),
+        ],
+      }),
+    );
+
+  it("reports a line into a child that crosses the title", () => {
+    expect(run(150)).toEqual([
+      warn(
+        "geometry/edge-through-node",
+        'edge a -> app crosses the title of node "srv"',
+        "try another direction",
+      ),
+    ]);
+  });
+
+  it("accepts a line into a child that passes right of the title", () => {
+    expect(run(270)).toEqual([]);
+  });
+});
+
+describe("geometry/edge-through-node (package tab)", () => {
+  const folder = (): SceneGroup => ({
+    ...group("pkg", 100, 100, 200, 200, "package"),
+    header: 40,
+    label: text(["Pkg"], 106, 120),
+    tab: { x: 100, y: 100, w: 90, h: 28 },
+  });
+  const run = (x: number) =>
+    checkGeometry(
+      scene({
+        groups: [folder()],
+        nodes: [node("a", 0, 0), node("app", 120, 160, 160, 100)],
+        edges: [
+          edge("e0", "a", "app", [
+            [x, 40],
+            [x, 160],
+          ]),
+        ],
+      }),
+    );
+
+  it("reports a line into a child that crosses the tab", () => {
+    expect(run(160)).toEqual([
+      warn(
+        "geometry/edge-through-node",
+        'edge a -> app crosses the title of package "pkg"',
+        "try another direction",
+      ),
+    ]);
+  });
+
+  it("accepts a line into a child that passes right of the tab", () => {
+    expect(run(250)).toEqual([]);
   });
 });

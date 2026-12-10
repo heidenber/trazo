@@ -1,0 +1,44 @@
+<title>Shop modules</title>
+@page { size: 241px 901px; margin: 24px; }
+    <h1>Shop modules</h1>
+    <p class="desc" title="How the shop code is organized and which package depends on which.">How the shop code is organized and which package depends on which.</p>
+<svg xmlns="http://www.w3.org/2000/svg" class="diagram" viewBox="0 0 193 825" role="img" aria-labelledby="t-title t-desc">
+<title id="t-title">Shop modules</title>
+<desc id="t-desc">How the shop code is organized and which package depends on which.</desc>
+<defs><marker id="t-rel-dependency" viewBox="-12 -7 14 14" refX="0" refY="0" markerWidth="14" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto"><path class="t-relm t-relm-dependency" d="M-10 -5L0 0L-10 5"/></marker><filter id="t-shadow" x="-30%" y="-40%" width="160%" height="220%" color-interpolation-filters="sRGB"><feDropShadow dx="0" dy="1" stdDeviation="1" class="t-shadow-near"/><feDropShadow dx="0" dy="6" stdDeviation="8" class="t-shadow-far"/></filter></defs>
+.t-class-rule { fill: none; stroke: var(--t-f-stroke, #818694); stroke-opacity: 0.55; stroke-width: 1; }
+.t-class-stereo { fill: var(--t-muted, #5a6379); }
+.t-class-vis { fill: var(--t-muted, #5a6379); font-weight: 600; }
+.t-class-member { fill: var(--t-text, #151a2b); }
+.t-class-abstract .t-node-label { font-style: italic; }
+.t-class-text { fill: var(--t-text, #151a2b); paint-order: stroke; stroke: var(--t-bg, #f4f6fb); stroke-width: 3px; stroke-linejoin: round; }
+.t-rel { fill: none; stroke-width: 1.6; stroke-linecap: butt; stroke-linejoin: round; }
+.t-rel-generalization, .t-rel-realization { stroke: var(--t-edge-async, #803bce); }
+.t-rel-dependency { stroke: var(--t-edge-reply, #606e80); }
+.t-rel-realization, .t-rel-dependency { stroke-dasharray: 6 4; }
+.t-relm { fill: var(--t-bg, #f4f6fb); stroke: var(--t-edge, #1b5eda); stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; }
+.t-relm-generalization, .t-relm-realization { stroke: var(--t-edge-async, #803bce); }
+.t-relm-dependency { stroke: var(--t-edge-reply, #606e80); }
+.t-relm-composition { fill: var(--t-edge, #1b5eda); }
+.t-relm-directed, .t-relm-dependency { fill: none; }
+.t-pkg-body { fill: var(--t-group-fill, #edf0f9); stroke: var(--t-group-stroke, #d3d9ea); stroke-width: 1.4; stroke-linejoin: round; }
+.t-node .t-pkg-body { fill: var(--t-card, #ffffff); stroke: var(--t-card-stroke, #dde2ee); }
+.t-pkg-tab { fill: var(--t-group-fill, #edf0f9); stroke: var(--t-group-stroke, #d3d9ea); stroke-width: 1.4; stroke-linejoin: round; }
+.t-pkg-title { fill: var(--t-text, #151a2b); }
+.t-node:focus-visible .t-pkg-body { stroke: var(--t-accent, #4457e8); stroke-width: 2.5; }
+.t-node-note { fill: var(--t-muted, #5a6379); }
+<g class="t-group t-pkg" data-id="shop"><rect class="t-pkg-body" x="24" y="52" width="145" height="520" rx="6"/><rect class="t-pkg-tab" x="24" y="24" width="58" height="28" rx="6"/><text class="t-text t-pkg-title" x="36" y="43" font-size="14" font-weight="600"><tspan x="36" dy="0">shop</tspan></text></g>
+<path class="t-edge t-rel t-rel-dependency" data-from="web" data-to="orders" d="M135 154 L135 340" marker-end="url(#t-rel-dependency)" data-edge="l0"/>
+<path class="t-edge t-rel t-rel-dependency" data-from="orders" data-to="billing" d="M135 414 L135 504" marker-end="url(#t-rel-dependency)" data-edge="l1"/>
+<path class="t-edge t-rel t-rel-dependency" data-from="billing" data-to="util" d="M135 556 L135 763" marker-end="url(#t-rel-dependency)" data-edge="l2"/>
+<g class="t-edge-label" data-edge="l0"><rect class="t-label-bg" x="66" y="226" width="67" height="24" rx="11"/><text class="t-text t-label" x="99.5" y="242" font-size="12" font-weight="400" text-anchor="middle"><tspan x="99.5" dy="0">«import»</tspan></text></g>
+<g class="t-edge-label" data-edge="l2"><rect class="t-label-bg" x="62" y="649" width="71" height="24" rx="11"/><text class="t-text t-label" x="97.5" y="665" font-size="12" font-weight="400" text-anchor="middle"><tspan x="97.5" dy="0">«access»</tspan></text></g>
+<g class="t-node" data-id="web" data-kind="package" tabindex="0"><rect class="t-pkg-body" x="40" y="90" width="113" height="64" rx="6"/><rect class="t-pkg-tab" x="40" y="62" width="56" height="28" rx="6"/><text class="t-text t-node-note t-artifact" x="58" y="115" font-size="11" font-weight="400"><tspan x="58" dy="0">CartPage</tspan></text><text class="t-text t-node-note t-artifact" x="58" y="137" font-size="11" font-weight="400"><tspan x="58" dy="0">CheckoutPage</tspan></text><text class="t-text t-pkg-title t-node-label" x="52" y="81" font-size="14" font-weight="600"><tspan x="52" dy="0">web</tspan></text></g>
+<g class="t-node" data-id="orders" data-kind="package" tabindex="0"><rect class="t-pkg-body" x="60" y="350" width="93" height="64" rx="6"/><rect class="t-pkg-tab" x="60" y="322" width="69" height="28" rx="6"/><text class="t-text t-node-note t-artifact" x="78" y="375" font-size="11" font-weight="400"><tspan x="78" dy="0">Order</tspan></text><text class="t-text t-node-note t-artifact" x="78" y="397" font-size="11" font-weight="400"><tspan x="78" dy="0">OrderLine</tspan></text><text class="t-text t-pkg-title t-node-label" x="72" y="341" font-size="14" font-weight="600"><tspan x="72" dy="0">orders</tspan></text></g>
+<g class="t-node" data-id="billing" data-kind="package" tabindex="0"><rect class="t-pkg-body" x="64" y="514" width="89" height="42" rx="6"/><rect class="t-pkg-tab" x="64" y="486" width="65" height="28" rx="6"/><text class="t-text t-node-note t-artifact" x="82" y="539" font-size="11" font-weight="400"><tspan x="82" dy="0">Invoice</tspan></text><text class="t-text t-pkg-title t-node-label" x="76" y="505" font-size="14" font-weight="600"><tspan x="76" dy="0">billing</tspan></text></g>
+<g class="t-node" data-id="util" data-kind="package" tabindex="0"><desc>No domain types</desc><rect class="t-pkg-body" x="32" y="773" width="121" height="28" rx="6"/><rect class="t-pkg-tab" x="32" y="745" width="97" height="28" rx="6"/><text class="t-text t-pkg-title t-node-label" x="44" y="764" font-size="14" font-weight="600"><tspan x="44" dy="0">shared.util</tspan></text><text class="t-text t-node-note" x="44" y="790" font-size="12" font-weight="400"><tspan x="44" dy="0">No domain types</tspan></text></g>
+      <button type="button" role="menuitem" data-export="png1"><svg class="ui lead" viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="14" height="12" rx="2.5"/><path d="m4 14 4-4 3 3 2-2 3 3"/><circle cx="13.5" cy="7.8" r="1"/></svg><span>PNG</span><small>193 × 825 px</small></button>
+      <button type="button" role="menuitem" data-export="png2"><svg class="ui lead" viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="14" height="12" rx="2.5"/><path d="m4 14 4-4 3 3 2-2 3 3"/><circle cx="13.5" cy="7.8" r="1"/></svg><span>PNG @2x</span><small>386 × 1650 px</small></button>
+      <button type="button" role="menuitem" data-export="png-alpha"><svg class="ui lead" viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="14" height="12" rx="2.5"/><path d="m4 14 4-4 3 3 2-2 3 3"/><circle cx="13.5" cy="7.8" r="1"/></svg><span>PNG, transparent background</span><small>386 × 1650 px</small></button>
+      <button type="button" role="menuitem" data-export="png-bw"><svg class="ui lead" viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="14" height="12" rx="2.5"/><path d="m4 14 4-4 3 3 2-2 3 3"/><circle cx="13.5" cy="7.8" r="1"/></svg><span>PNG, black and white</span><small>193 × 825 px</small></button>
+<script type="application/json" id="trazo-source">{"type":"package","title":"Shop modules","theme":"light","direction":"down","packages":[{"id":"shop","label":"shop","children":["web","orders","billing"],"elements":[]},{"id":"web","label":"web","children":[],"elements":["CartPage","CheckoutPage"]},{"id":"orders","label":"orders","children":[],"elements":["Order","OrderLine"]},{"id":"billing","label":"billing","children":[],"elements":["Invoice"]},{"id":"util","label":"shared.util","children":[],"elements":[],"note":"No domain types"}],"dependencies":[{"from":"web","to":"orders","kind":"import"},{"from":"orders","to":"billing","kind":"dependency"},{"from":"billing","to":"util","kind":"access"}],"description":"How the shop code is organized and which package depends on which."}</script>

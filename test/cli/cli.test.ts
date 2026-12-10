@@ -17,6 +17,7 @@ import {
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { DIAGRAM_TYPES } from "../../src/model/index.js";
 import { REFERENCE } from "../../src/cli/reference.js";
 
 const BIN = resolve("dist/cli/main.js");
@@ -292,6 +293,38 @@ describe("check", () => {
     expect(bad.stderr).toBe("");
     expect((JSON.parse(bad.stdout) as { ok: boolean }).ok).toBe(false);
   });
+
+  it("adds data to size/large in json and leaves plain text unchanged", () => {
+    const big = {
+      ...valid,
+      nodes: Array.from({ length: 61 }, (_, i) => ({ id: `n${i}` })),
+      edges: [],
+    };
+    write("big.json", big);
+    const hint = "diagrams read best under 60 nodes; consider splitting by area";
+    expect(run(["check", "big.json", "--json"])).toEqual({
+      code: 0,
+      stdout: `${JSON.stringify({
+        ok: true,
+        issues: [
+          {
+            severity: "warning",
+            code: "size/large",
+            path: "nodes",
+            message: "61 nodes",
+            hint,
+            data: { metric: "nodes", actual: 61, limit: 60 },
+          },
+        ],
+      })}\n`,
+      stderr: "",
+    });
+    expect(run(["check", "big.json"])).toEqual({
+      code: 0,
+      stdout: "ok\n",
+      stderr: `warn   nodes: 61 nodes → ${hint}\n`,
+    });
+  });
 });
 
 describe("usage errors", () => {
@@ -493,7 +526,7 @@ describe("sequence diagrams", () => {
   });
 });
 
-const TYPES = ["architecture", "workflow", "erd", "sequence", "chen", "state", "class"] as const;
+const TYPES = DIAGRAM_TYPES;
 
 describe("schema", () => {
   it.each(TYPES)("prints the reference for %s", (type) => {
@@ -507,10 +540,7 @@ describe("schema", () => {
     [["schema", "erd", "--theme", "dark"], 'option "--theme" only applies to make'],
     [["schema", "erd", "--json"], 'option "--json" only applies to make and check'],
     [["schema", "erdd"], 'unknown type "erdd" (did you mean "erd"?)'],
-    [
-      ["schema", "foo"],
-      'unknown type "foo" (use one of: architecture, workflow, erd, sequence, chen, state, class)',
-    ],
+    [["schema", "foo"], `unknown type "foo" (use one of: ${DIAGRAM_TYPES.join(", ")})`],
   ])("rejects %j", (args, message) => {
     expect(run(args)).toEqual({ code: 2, stdout: "", stderr: usageError(message) });
   });
@@ -527,10 +557,7 @@ describe("example", () => {
     [["example", "erd", "x"], 'unexpected argument "x"'],
     [["example", "erd", "--out", "a"], 'option "--out" only applies to make'],
     [["example", "erd", "--json"], 'option "--json" only applies to make and check'],
-    [
-      ["example", "foo"],
-      'unknown type "foo" (use one of: architecture, workflow, erd, sequence, chen, state, class)',
-    ],
+    [["example", "foo"], `unknown type "foo" (use one of: ${DIAGRAM_TYPES.join(", ")})`],
   ])("rejects %j", (args, message) => {
     expect(run(args)).toEqual({ code: 2, stdout: "", stderr: usageError(message) });
   });
@@ -574,6 +601,21 @@ describe("skill install", () => {
     claude: [".claude", "skills", "trazo", "SKILL.md"],
     pi: [".pi", "agent", "skills", "trazo", "SKILL.md"],
     codex: [".agents", "skills", "trazo", "SKILL.md"],
+    cursor: [".cursor", "skills", "trazo", "SKILL.md"],
+    cline: [".cline", "skills", "trazo", "SKILL.md"],
+    copilot: [".copilot", "skills", "trazo", "SKILL.md"],
+    gemini: [".gemini", "skills", "trazo", "SKILL.md"],
+    opencode: [".config", "opencode", "skills", "trazo", "SKILL.md"],
+  } as const;
+  const PROJECT_TARGETS = {
+    claude: [".claude", "skills", "trazo", "SKILL.md"],
+    pi: [".pi", "skills", "trazo", "SKILL.md"],
+    codex: [".agents", "skills", "trazo", "SKILL.md"],
+    cursor: [".cursor", "skills", "trazo", "SKILL.md"],
+    cline: [".cline", "skills", "trazo", "SKILL.md"],
+    copilot: [".github", "skills", "trazo", "SKILL.md"],
+    gemini: [".gemini", "skills", "trazo", "SKILL.md"],
+    opencode: [".opencode", "skills", "trazo", "SKILL.md"],
   } as const;
 
   function runHome(args: string[]) {
@@ -600,6 +642,61 @@ describe("skill install", () => {
     }
   });
 
+  it("--scope project writes under the current directory for every agent", () => {
+    for (const [agent, parts] of Object.entries(PROJECT_TARGETS)) {
+      const r = runHome(["skill", "install", "--agent", agent, "--scope", "project"]);
+      const target = join(dir, ...parts);
+      expect({ code: r.code, stdout: r.stdout, stderr: r.stderr }).toEqual({
+        code: 0,
+        stdout: `installed ${target}\n`,
+        stderr: "",
+      });
+      expect(readFileSync(target, "utf8")).toBe(SKILL);
+      expect(readdirSync(r.home)).toEqual([]);
+      rmSync(join(dir, parts[0]), { recursive: true });
+    }
+  });
+
+  it("--scope user is the same as the default", () => {
+    const r = runHome(["skill", "install", "--agent", "gemini", "--scope", "user"]);
+    expect(r.stdout).toBe(`installed ${join(r.home, ...TARGETS.gemini)}\n`);
+  });
+
+  it("reports updated on a second project install", () => {
+    const args = ["skill", "install", "--agent", "cursor", "--scope", "project"];
+    runHome(args);
+    const r = runHome(args);
+    expect({ code: r.code, stdout: r.stdout, stderr: r.stderr }).toEqual({
+      code: 0,
+      stdout: `updated ${join(dir, ...PROJECT_TARGETS.cursor)}\n`,
+      stderr: "",
+    });
+  });
+
+  it("rejects a bad --scope and writes nothing", () => {
+    for (const [scope, message] of [
+      ["projct", 'unknown scope "projct" (did you mean "project"?)'],
+      ["zzzz", 'unknown scope "zzzz" (use one of: user, project)'],
+    ] as const) {
+      const r = runHome(["skill", "install", "--agent", "pi", "--scope", scope]);
+      expect({ code: r.code, stdout: r.stdout, stderr: r.stderr }).toEqual({
+        code: 2,
+        stdout: "",
+        stderr: usageError(message),
+      });
+      expect(readdirSync(r.home)).toEqual([]);
+      expect(existsSync(join(dir, ".pi"))).toBe(false);
+    }
+  });
+
+  it("rejects --scope outside skill install", () => {
+    expect(run(["make", write("in.json", valid), "--scope", "user"])).toEqual({
+      code: 2,
+      stdout: "",
+      stderr: usageError('option "--scope" only applies to skill install'),
+    });
+  });
+
   it("overwrites an existing copy and reports updated", () => {
     runHome(["skill", "install", "--agent", "claude"]);
     const target = join(dir, "home", ...TARGETS.claude);
@@ -615,11 +712,14 @@ describe("skill install", () => {
 
   it("rejects bad usage and writes nothing", () => {
     const cases: [string[], string][] = [
-      [["skill", "install"], "missing --agent (use one of: claude, pi, codex)"],
+      [
+        ["skill", "install"],
+        "missing --agent (use one of: claude, pi, codex, cursor, cline, copilot, gemini, opencode)",
+      ],
       [["skill", "install", "--agent", "claud"], 'unknown agent "claud" (did you mean "claude"?)'],
       [
         ["skill", "install", "--agent", "zzzz"],
-        'unknown agent "zzzz" (use one of: claude, pi, codex)',
+        'unknown agent "zzzz" (use one of: claude, pi, codex, cursor, cline, copilot, gemini, opencode)',
       ],
       [["skill"], "missing <action> (use install)"],
       [
@@ -706,6 +806,334 @@ describe("skill install", () => {
   });
 
   it("lists skill install in --help", () => {
-    expect(run(["--help"]).stdout).toContain("trazo skill install --agent claude|pi|codex");
+    expect(run(["--help"]).stdout).toContain(
+      "trazo skill install --agent claude|pi|codex|cursor|cline|copilot|gemini|opencode [--scope user|project]",
+    );
+  });
+});
+
+describe("component", () => {
+  const example = () => JSON.parse(run(["example", "component"]).stdout);
+
+  it("checks and makes the example", () => {
+    write("c.json", example());
+    expect(run(["check", "c.json"])).toEqual({ code: 0, stdout: "ok\n", stderr: "" });
+    expect(run(["make", "c.json"])).toEqual({
+      code: 0,
+      stdout: `${join(dir, "c.html")}
+`,
+      stderr: "",
+    });
+    expect(readFileSync(join(dir, "c.html"), "utf8")).toContain("t-port-provided");
+  });
+
+  it("rejects a broken copy with exit 1 and writes no html", () => {
+    const broken = example();
+    broken.links = ["orders -> ordersdbb: SQL"];
+    write("c.json", broken);
+    expect(run(["make", "c.json"])).toEqual({
+      code: 1,
+      stdout: "",
+      stderr: 'error  links[0].to: unknown component "ordersdbb" \u2192 did you mean "ordersdb"?\n',
+    });
+    expect(existsSync(join(dir, "c.html"))).toBe(false);
+  });
+
+  it("suggests component for a typo", () => {
+    expect(run(["example", "componnet"])).toEqual({
+      code: 2,
+      stdout: "",
+      stderr: usageError('unknown type "componnet" (did you mean "component"?)'),
+    });
+  });
+});
+
+describe("deployment", () => {
+  const example = () => JSON.parse(run(["example", "deployment"]).stdout);
+
+  it("checks and makes the example", () => {
+    write("d.json", example());
+    expect(run(["check", "d.json"])).toEqual({ code: 0, stdout: "ok\n", stderr: "" });
+    expect(run(["make", "d.json"])).toEqual({
+      code: 0,
+      stdout: `${join(dir, "d.html")}
+`,
+      stderr: "",
+    });
+    expect(readFileSync(join(dir, "d.html"), "utf8")).toContain("t-dnode");
+  });
+
+  it("rejects a broken copy with exit 1 and writes no html", () => {
+    const broken = example();
+    broken.links = ["tomcat -> pgg: JDBC"];
+    write("d.json", broken);
+    expect(run(["make", "d.json"])).toEqual({
+      code: 1,
+      stdout: "",
+      stderr: 'error  links[0].to: unknown node "pgg" \u2192 did you mean "pg"?\n',
+    });
+    expect(existsSync(join(dir, "d.html"))).toBe(false);
+  });
+
+  it("prints the reference with trazo schema deployment", () => {
+    const r = run(["schema", "deployment"]);
+    expect(r.code).toBe(0);
+    expect(r.stdout.split("\n")[0]).toMatch(/^deployment: /);
+  });
+});
+
+describe("use-case", () => {
+  const example = () => JSON.parse(run(["example", "use-case"]).stdout);
+
+  it("checks and makes the example", () => {
+    write("u.json", example());
+    expect(run(["check", "u.json"])).toEqual({ code: 0, stdout: "ok\n", stderr: "" });
+    expect(run(["make", "u.json"])).toEqual({
+      code: 0,
+      stdout: `${join(dir, "u.html")}
+`,
+      stderr: "",
+    });
+    expect(readFileSync(join(dir, "u.html"), "utf8")).toContain("t-usecase");
+  });
+
+  it("rejects a broken copy with exit 1 and writes no html", () => {
+    const broken = example();
+    broken.actors[0].uses = ["browse", "chekout"];
+    write("u.json", broken);
+    expect(run(["make", "u.json"])).toEqual({
+      code: 1,
+      stdout: "",
+      stderr: 'error  actors[0].uses[1]: unknown use case "chekout" → did you mean "checkout"?\n',
+    });
+    expect(existsSync(join(dir, "u.html"))).toBe(false);
+  });
+
+  it("prints the reference with trazo schema use-case", () => {
+    const r = run(["schema", "use-case"]);
+    expect(r.code).toBe(0);
+    expect(r.stdout.split("\n")[0]).toMatch(/^use-case: /);
+  });
+
+  it("suggests use-case for a typo", () => {
+    expect(run(["example", "usecase"])).toEqual({
+      code: 2,
+      stdout: "",
+      stderr: usageError('unknown type "usecase" (did you mean "use-case"?)'),
+    });
+  });
+});
+
+describe("package", () => {
+  const example = () => JSON.parse(run(["example", "package"]).stdout);
+
+  it("checks and makes the example", () => {
+    write("p.json", example());
+    expect(run(["check", "p.json"])).toEqual({ code: 0, stdout: "ok\n", stderr: "" });
+    expect(run(["make", "p.json"])).toEqual({
+      code: 0,
+      stdout: `${join(dir, "p.html")}
+`,
+      stderr: "",
+    });
+    expect(readFileSync(join(dir, "p.html"), "utf8")).toContain("t-pkg-tab");
+  });
+
+  it("rejects a broken copy with exit 1 and writes no html", () => {
+    const broken = example();
+    broken.packages[2].dependsOn = ["billng"];
+    write("p.json", broken);
+    expect(run(["make", "p.json"])).toEqual({
+      code: 1,
+      stdout: "",
+      stderr:
+        'error  packages[2].dependsOn[0]: unknown package "billng" → did you mean "billing"?\n',
+    });
+    expect(existsSync(join(dir, "p.html"))).toBe(false);
+  });
+
+  it("prints the reference with trazo schema package", () => {
+    const r = run(["schema", "package"]);
+    expect(r.code).toBe(0);
+    expect(r.stdout.split("\n")[0]).toMatch(/^package: /);
+  });
+
+  it("suggests package for a typo", () => {
+    expect(run(["example", "pakage"])).toEqual({
+      code: 2,
+      stdout: "",
+      stderr: usageError('unknown type "pakage" (did you mean "package"?)'),
+    });
+  });
+});
+
+describe("dfd", () => {
+  const example = () => JSON.parse(run(["example", "dfd"]).stdout);
+
+  it("prints the example with trazo example dfd", () => {
+    const r = run(["example", "dfd"]);
+    expect(r.code).toBe(0);
+    expect(JSON.parse(r.stdout).type).toBe("dfd");
+    expect(r.stderr).toBe("");
+  });
+
+  it("checks and makes the example", () => {
+    write("f.json", example());
+    expect(run(["check", "f.json"])).toEqual({ code: 0, stdout: "ok\n", stderr: "" });
+    expect(run(["make", "f.json"])).toEqual({
+      code: 0,
+      stdout: `${join(dir, "f.html")}
+`,
+      stderr: "",
+    });
+    expect(readFileSync(join(dir, "f.html"), "utf8")).toContain("t-dfd-number");
+  });
+
+  it("rejects a broken copy with exit 1 and writes no html", () => {
+    const broken = example();
+    broken.flows[0] = "customer -> tak: order details";
+    write("f.json", broken);
+    expect(run(["make", "f.json"])).toEqual({
+      code: 1,
+      stdout: "",
+      stderr: 'error  flows[0].to: unknown node "tak" \u2192 did you mean "take"?\n',
+    });
+    expect(existsSync(join(dir, "f.html"))).toBe(false);
+  });
+
+  it("prints the reference with trazo schema dfd", () => {
+    const r = run(["schema", "dfd"]);
+    expect(r.code).toBe(0);
+    expect(r.stdout.split("\n")[0]).toMatch(/^dfd: /);
+  });
+});
+
+describe("activity", () => {
+  const example = () => JSON.parse(run(["example", "activity"]).stdout);
+
+  it("prints the example with trazo example activity", () => {
+    const r = run(["example", "activity"]);
+    expect(r.code).toBe(0);
+    expect(JSON.parse(r.stdout).type).toBe("activity");
+    expect(r.stderr).toBe("");
+  });
+
+  it("checks and makes the example", () => {
+    write("a.json", example());
+    expect(run(["check", "a.json"])).toEqual({ code: 0, stdout: "ok\n", stderr: "" });
+    expect(run(["make", "a.json"])).toEqual({
+      code: 0,
+      stdout: `${join(dir, "a.html")}
+`,
+      stderr: "",
+    });
+    expect(readFileSync(join(dir, "a.html"), "utf8")).toContain("t-bar");
+  });
+
+  it("rejects a broken copy with exit 1 and writes no html", () => {
+    const broken = example();
+    broken.flows[1] = "place -> chek: submit";
+    write("a.json", broken);
+    expect(run(["make", "a.json"])).toEqual({
+      code: 1,
+      stdout: "",
+      stderr: 'error  flows[1].to: unknown node "chek" \u2192 did you mean "check"?\n',
+    });
+    expect(existsSync(join(dir, "a.html"))).toBe(false);
+  });
+
+  it("prints the reference with trazo schema activity", () => {
+    const r = run(["schema", "activity"]);
+    expect(r.code).toBe(0);
+    expect(r.stdout.split("\n")[0]).toMatch(/^activity: /);
+  });
+});
+
+describe("object", () => {
+  const example = () => JSON.parse(run(["example", "object"]).stdout);
+
+  it("prints the example with trazo example object", () => {
+    const r = run(["example", "object"]);
+    expect(r.code).toBe(0);
+    expect(JSON.parse(r.stdout).type).toBe("object");
+    expect(r.stderr).toBe("");
+  });
+
+  it("checks and makes the example", () => {
+    write("o.json", example());
+    expect(run(["check", "o.json"])).toEqual({ code: 0, stdout: "ok\n", stderr: "" });
+    expect(run(["make", "o.json"])).toEqual({
+      code: 0,
+      stdout: `${join(dir, "o.html")}
+`,
+      stderr: "",
+    });
+    expect(readFileSync(join(dir, "o.html"), "utf8")).toContain("t-class-member");
+  });
+
+  it("rejects a broken copy with exit 1 and writes no html", () => {
+    const broken = example();
+    broken.links[1] = "order1 -- lin1";
+    write("o.json", broken);
+    expect(run(["make", "o.json"])).toEqual({
+      code: 1,
+      stdout: "",
+      stderr: 'error  links[1].to: unknown object "lin1" → did you mean "line1"?\n',
+    });
+    expect(existsSync(join(dir, "o.html"))).toBe(false);
+  });
+
+  it("prints the reference with trazo schema object", () => {
+    const r = run(["schema", "object"]);
+    expect(r.code).toBe(0);
+    expect(r.stdout.split("\n")[0]).toMatch(/^object: /);
+  });
+});
+
+describe("module-graph", () => {
+  const example = () => JSON.parse(run(["example", "module-graph"]).stdout);
+
+  it("prints the example with trazo example module-graph", () => {
+    const r = run(["example", "module-graph"]);
+    expect(r.code).toBe(0);
+    expect(JSON.parse(r.stdout).type).toBe("module-graph");
+    expect(r.stderr).toBe("");
+  });
+
+  it("checks the example with the cycle as a warning, and makes it", () => {
+    write("m.json", example());
+    const c = run(["check", "m.json"]);
+    expect(c.code).toBe(0);
+    expect(c.stderr).toContain("warn   modules[1]");
+    expect(c.stderr).toContain("modules import each other: orders -> billing -> orders");
+    const r = run(["make", "m.json"]);
+    expect(r.code).toBe(0);
+    expect(r.stdout).toBe(`${join(dir, "m.html")}\n`);
+    const html = readFileSync(join(dir, "m.html"), "utf8");
+    expect(html).toContain("t-cycle");
+    expect(html).toContain("Import cycle");
+  });
+
+  it("rejects a self-import with exit 1 and writes no html", () => {
+    const broken = example();
+    broken.modules[3].imports = ["util"];
+    write("m.json", broken);
+    const r = run(["make", "m.json"]);
+    expect(r.code).toBe(1);
+    expect(r.stdout).toBe("");
+    expect(r.stderr).toContain('module "util" imports itself');
+    expect(existsSync(join(dir, "m.html"))).toBe(false);
+  });
+
+  it("prints the reference with trazo schema module-graph", () => {
+    const r = run(["schema", "module-graph"]);
+    expect(r.code).toBe(0);
+    expect(r.stdout.split("\n")[0]).toMatch(/^module-graph: /);
+  });
+
+  it("names module-graph in --help", () => {
+    expect(run(["--help"]).stdout).toContain(
+      "<type> is architecture, workflow, erd, sequence, chen, state, class, component, deployment, use-case, package, dfd, activity, object or module-graph.",
+    );
   });
 });

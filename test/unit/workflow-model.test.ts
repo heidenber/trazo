@@ -404,6 +404,7 @@ describe("workflow: rules", () => {
         path: "steps",
         message: "41 steps",
         hint: "workflows read best under 40 steps; consider splitting into subprocesses",
+        data: { metric: "steps", actual: 41, limit: 40 },
       },
     ]);
   });

@@ -45,7 +45,18 @@ export type NodeShape =
   | "initial"
   | "final"
   // Class diagrams: a box with a name header and attribute and method compartments.
-  | "class";
+  | "class"
+  // Use case diagrams: an ellipse use case, and a stick-figure actor with its name below.
+  | "usecase"
+  | "actor"
+  // Data flow diagrams (Gane-Sarson): process card with a number band, open-ended store with an id cell, external square.
+  | "process"
+  | "store"
+  | "external"
+  // Activity diagrams: flow-final ring with an X, fork/join bar, square-cornered object node.
+  | "flow-final"
+  | "bar"
+  | "object";
 
 /** Chen attribute marks drawn on the label or the outline. */
 export type ChenMark = "key" | "partial" | "derived";
@@ -75,6 +86,15 @@ export interface SceneClass {
   members: { vis?: TextBlock; text: TextBlock }[];
 }
 
+/** A provided (west) or required (east) interface on a component border; x/y are absolute. */
+export interface ScenePort {
+  side: "west" | "east";
+  role: "provided" | "required";
+  x: number;
+  y: number;
+  label: TextBlock;
+}
+
 export interface SceneNode extends Box {
   id: string;
   kind: string;
@@ -98,22 +118,33 @@ export interface SceneNode extends Box {
   class?: SceneClass;
   /** Table nodes only. */
   rows?: SceneRow[];
-  /** Table header height. */
+  /** Table header height; on a component or deployment node, the card area above its port or artifact rows. */
   header?: number;
+  /** Component nodes only. */
+  ports?: ScenePort[];
+  /** DFD process and store only: the number ("1") or id ("D1"), in the top band of a process or the left cell of a store. */
+  number?: TextBlock;
+  /** Deployment leaf nodes only: artifact names, one row each below the header. */
+  artifacts?: TextBlock[];
+  /** Module-graph only: the module is part of an import cycle (absent otherwise). */
+  cycle?: true;
 }
 
 export interface SceneGroup extends Box {
   id: string;
   label: TextBlock;
   depth: number;
-  variant: "group" | "lane" | "fragment";
-  /** Width of the label column at the left of a lane band, or height of the label row atop a lane column. */
+  variant: "group" | "lane" | "fragment" | "node" | "package";
+  /** Deployment node variant only: Lucide icon and node kind. */
+  icon?: string;
+  kind?: string;
+  /** Width of the label column at the left of a lane band, height of the label row atop a lane column, or height of the header band of a deployment node. */
   header?: number;
   /** Lane role line, muted, under the label. */
   note?: TextBlock;
   /** The lane is a column: steps flow down and its label sits in a row at the top. */
   columns?: true;
-  /** Fragment tab box; `label` holds the operator (alt, opt, loop). The renderer does not measure text. */
+  /** Fragment or package tab box; `label` holds the operator (alt, opt, loop). The renderer does not measure text. */
   tab?: Box;
   /** Guard of the first branch. */
   guard?: TextBlock;
@@ -160,6 +191,8 @@ export interface SceneEdge {
   rel?: SceneRelation;
   /** State transitions: the happy path is drawn thick, transitions into or out of an exception state dashed. */
   weight?: "main" | "exception";
+  /** Module-graph only: the import closes a cycle (absent otherwise). */
+  cycle?: true;
 }
 
 export interface SceneLifeline {
@@ -174,6 +207,8 @@ export interface SceneLegendItem {
   /** Chen, state or class notation symbol drawn inside the swatch box instead of a plain swatch. */
   glyph?: string;
   style?: SceneEdge["style"];
+  /** Module-graph only: the swatch is the import-cycle line. */
+  cycle?: true;
   swatch: Box;
   label: TextBlock;
 }

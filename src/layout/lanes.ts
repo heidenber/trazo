@@ -1,7 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Heidenber Palacio Garzón
 
-import type { Workflow } from "../model/workflow.js";
+/** The part of a flow with lanes that lane planning reads; a workflow and an activity both fit it. */
+export interface LaneFlow {
+  steps: readonly { id: string; kind: string }[];
+  edges: readonly { from: string; to: string }[];
+  lanes: readonly { id: string; label: string; note?: string; steps: readonly string[] }[];
+}
+
 import type { Box, SceneGroup, TextBlock } from "../scene.js";
 import { firstBaseline, lineHeight, textWidth } from "../text/measure.js";
 import { NOTE_GAP, NOTE_SIZE } from "./note.js";
@@ -25,7 +31,7 @@ const flatten = (text: string) => text.replace(/\s+/g, " ").trim();
 const half = (v: number) => Math.round(v * 2) / 2;
 
 /** Edge indices that close a cycle, found by DFS from the entry steps. */
-export function findBackEdges(w: Workflow): Set<number> {
+export function findBackEdges(w: Pick<LaneFlow, "steps" | "edges">): Set<number> {
   const out = new Map<string, number[]>();
   w.edges.forEach((e, i) => out.set(e.from, [...(out.get(e.from) ?? []), i]));
   const hasIncoming = new Set(w.edges.map((e) => e.to));
@@ -50,7 +56,10 @@ export function findBackEdges(w: Workflow): Set<number> {
 }
 
 /** Longest-path rank of every step, ignoring back edges. */
-export function rankSteps(w: Workflow, back: ReadonlySet<number>): Map<string, number> {
+export function rankSteps(
+  w: Pick<LaneFlow, "steps" | "edges">,
+  back: ReadonlySet<number>,
+): Map<string, number> {
   const incoming = new Map<string, string[]>();
   w.edges.forEach((e, i) => {
     if (!back.has(i)) incoming.set(e.to, [...(incoming.get(e.to) ?? []), e.from]);
@@ -73,7 +82,7 @@ export interface LanePlan {
 }
 
 export function planLanes(
-  w: Workflow,
+  w: LaneFlow,
   sizes: ReadonlyMap<string, { width: number; height: number }>,
   columnGap: number,
   rowGap: number,
@@ -106,7 +115,7 @@ export function planLanes(
   return { positions };
 }
 
-export function headerWidth(w: Workflow): number {
+export function headerWidth(w: LaneFlow): number {
   const widest = Math.max(...w.lanes.map((l) => textWidth(l.label, LANE_LABEL_SIZE, 600)));
   // A role line may widen every header, up to NOTE_MAX of text; a longer note is clipped with "…".
   const role = Math.max(
@@ -175,7 +184,7 @@ export function columnLabel(g: SceneGroup, header: number, note?: string): TextB
  * and the outer bands reach the canvas edge.
  */
 export function buildBands(
-  w: Workflow,
+  w: LaneFlow,
   boxes: ReadonlyMap<string, Box>,
   width: number,
   height: number,

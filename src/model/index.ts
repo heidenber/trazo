@@ -4,14 +4,37 @@
 import { didYouMean, type Issue } from "../validate/issues.js";
 import { architectureSchema, buildArchitecture, type Architecture } from "./architecture.js";
 import { describe, error_, fromZod } from "./common.js";
+import { buildComponent, componentSchema, type Component } from "./component.js";
 import { buildChen, chenSchema, type Chen } from "./chen.js";
+import { buildDeployment, deploymentSchema, type Deployment } from "./deployment.js";
 import { buildErd, erdSchema, type Erd } from "./erd.js";
 import { buildClass, classSchema, type ClassDiagram } from "./class.js";
+import { activitySchema, buildActivity, type ActivityDiagram } from "./activity.js";
+import { buildModuleGraph, moduleGraphSchema, type ModuleGraph } from "./module-graph.js";
+import { buildObject, objectSchema, type ObjectDiagram } from "./object.js";
+import { buildDfd, dfdSchema, type DfdDiagram } from "./dfd.js";
+import { buildPackage, packageSchema, type PackageDiagram } from "./package.js";
+import { buildUseCase, useCaseSchema, type UseCaseDiagram } from "./use-case.js";
 import { buildState, checkUnsupported, stateSchema, type State } from "./state.js";
 import { buildSequence, sequenceSchema, type Sequence } from "./sequence.js";
 import { buildWorkflow, workflowSchema, type Workflow } from "./workflow.js";
 
-export type Diagram = Architecture | Workflow | Erd | Sequence | Chen | State | ClassDiagram;
+export type Diagram =
+  | Architecture
+  | Workflow
+  | Erd
+  | Sequence
+  | Chen
+  | State
+  | ClassDiagram
+  | Component
+  | Deployment
+  | UseCaseDiagram
+  | PackageDiagram
+  | DfdDiagram
+  | ActivityDiagram
+  | ObjectDiagram
+  | ModuleGraph;
 
 export const DIAGRAM_TYPES = [
   "architecture",
@@ -21,6 +44,14 @@ export const DIAGRAM_TYPES = [
   "chen",
   "state",
   "class",
+  "component",
+  "deployment",
+  "use-case",
+  "package",
+  "dfd",
+  "activity",
+  "object",
+  "module-graph",
 ] as const;
 
 export interface ValidationResult {
@@ -75,12 +106,60 @@ export function validateDiagram(raw: unknown): ValidationResult {
     if (!parsed.success) return { issues: withStartHint(fromZod(parsed.error, erdSchema), type) };
     return buildErd(parsed.data);
   }
+  if (type === "component") {
+    const parsed = componentSchema.safeParse(raw, { reportInput: true });
+    if (!parsed.success)
+      return { issues: withStartHint(fromZod(parsed.error, componentSchema), type) };
+    return buildComponent(parsed.data);
+  }
+  if (type === "deployment") {
+    const parsed = deploymentSchema.safeParse(raw, { reportInput: true });
+    if (!parsed.success)
+      return { issues: withStartHint(fromZod(parsed.error, deploymentSchema), type) };
+    return buildDeployment(parsed.data);
+  }
+  if (type === "use-case") {
+    const parsed = useCaseSchema.safeParse(raw, { reportInput: true });
+    if (!parsed.success)
+      return { issues: withStartHint(fromZod(parsed.error, useCaseSchema), type) };
+    return buildUseCase(parsed.data);
+  }
+  if (type === "package") {
+    const parsed = packageSchema.safeParse(raw, { reportInput: true });
+    if (!parsed.success)
+      return { issues: withStartHint(fromZod(parsed.error, packageSchema), type) };
+    return buildPackage(parsed.data);
+  }
+  if (type === "dfd") {
+    const parsed = dfdSchema.safeParse(raw, { reportInput: true });
+    if (!parsed.success) return { issues: withStartHint(fromZod(parsed.error, dfdSchema), type) };
+    return buildDfd(parsed.data);
+  }
+  if (type === "activity") {
+    const parsed = activitySchema.safeParse(raw, { reportInput: true });
+    if (!parsed.success)
+      return { issues: withStartHint(fromZod(parsed.error, activitySchema), type) };
+    return buildActivity(parsed.data);
+  }
+  if (type === "object") {
+    const parsed = objectSchema.safeParse(raw, { reportInput: true });
+    if (!parsed.success)
+      return { issues: withStartHint(fromZod(parsed.error, objectSchema), type) };
+    return buildObject(parsed.data);
+  }
+  if (type === "module-graph") {
+    const parsed = moduleGraphSchema.safeParse(raw, { reportInput: true });
+    if (!parsed.success)
+      return { issues: withStartHint(fromZod(parsed.error, moduleGraphSchema), type) };
+    return buildModuleGraph(parsed.data);
+  }
   if (type === "workflow") {
     const parsed = workflowSchema.safeParse(raw, { reportInput: true });
     if (!parsed.success)
       return { issues: withStartHint(fromZod(parsed.error, workflowSchema), type) };
     return buildWorkflow(parsed.data);
   }
+  if (type !== "architecture") throw new Error(`unregistered diagram type "${type}"`);
   const parsed = architectureSchema.safeParse(raw, { reportInput: true });
   if (!parsed.success)
     return { issues: withStartHint(fromZod(parsed.error, architectureSchema), type) };

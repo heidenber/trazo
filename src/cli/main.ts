@@ -10,18 +10,21 @@ import { THEMES } from "../model/common.js";
 import { DIAGRAM_TYPES } from "../model/index.js";
 import { formatIssues, hasErrors, suggest, type Issue } from "../validate/issues.js";
 import { VERSION } from "../version.js";
+import { loadConfig } from "./config.js";
+import { doctor } from "./doctor.js";
 import { REFERENCE } from "./reference.js";
 import { readInput, writeAtomic, writeError } from "./io.js";
 import { skill } from "./skill.js";
 import { USAGE, UsageError } from "./usage.js";
 
-const COMMANDS = ["make", "check", "schema", "example", "skill"];
+const COMMANDS = ["make", "check", "schema", "example", "skill", "doctor"];
 
 interface Options {
   out?: string | undefined;
   theme?: string | undefined;
   json?: boolean | undefined;
   agent?: string | undefined;
+  scope?: string | undefined;
   help?: boolean | undefined;
   version?: boolean | undefined;
 }
@@ -31,6 +34,7 @@ const OPTIONS = {
   theme: { type: "string" },
   json: { type: "boolean" },
   agent: { type: "string" },
+  scope: { type: "string" },
   help: { type: "boolean", short: "h" },
   version: { type: "boolean", short: "v" },
 } as const satisfies NonNullable<ParseArgsConfig["options"]>;
@@ -129,10 +133,18 @@ async function execute(argv: string[]): Promise<{ code: number; out: string; err
     if (options.out !== undefined) throw new UsageError('option "--out" only applies to make');
     if (options.theme !== undefined) throw new UsageError('option "--theme" only applies to make');
     if (options.json) throw new UsageError('option "--json" only applies to make and check');
-    return { code: 0, out: skill(positionals.slice(1), options.agent), err: "" };
+    return { code: 0, out: skill(positionals.slice(1), options.agent, options.scope), err: "" };
   }
   if (options.agent !== undefined)
     throw new UsageError('option "--agent" only applies to skill install');
+  if (options.scope !== undefined)
+    throw new UsageError('option "--scope" only applies to skill install');
+  if (command === "doctor") {
+    if (input !== undefined) throw new UsageError(`unexpected argument "${input}"`);
+    if (options.out !== undefined) throw new UsageError('option "--out" only applies to make');
+    if (options.theme !== undefined) throw new UsageError('option "--theme" only applies to make');
+    return { ...doctor(options.json === true), err: "" };
+  }
   if (command === "schema" || command === "example")
     return describeType(command, options, positionals.slice(1));
   if (input === undefined) throw new UsageError("missing <input>");
@@ -148,6 +160,7 @@ async function execute(argv: string[]): Promise<{ code: number; out: string; err
   if (command === "check") {
     if (options.out !== undefined) throw new UsageError('option "--out" only applies to make');
     if (options.theme !== undefined) throw new UsageError('option "--theme" only applies to make');
+    loadConfig();
     const result = check(readInput(input));
     const { out, err } = report(result.issues, json);
     return { code: result.ok ? 0 : 1, out, err };
@@ -168,7 +181,12 @@ async function execute(argv: string[]): Promise<{ code: number; out: string; err
       throw new UsageError("output would overwrite the input");
   }
 
-  const result = await make(readInput(input), theme === undefined ? {} : { theme });
+  const config = loadConfig();
+  const result = await make(readInput(input), {
+    ...(theme === undefined ? {} : { theme }),
+    ...(config.theme === undefined ? {} : { defaultTheme: config.theme }),
+    ...(config.roles === undefined ? {} : { roles: config.roles }),
+  });
   if (!result.ok || result.html === undefined) {
     const { out, err } = report(result.issues, json);
     return { code: 1, out, err };

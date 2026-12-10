@@ -289,6 +289,327 @@ rules
   texts must not be empty
 `;
 
+const component = `component: software parts, the interfaces each provides and requires, and who depends on whom.
+
+Top level
+  type          "component"
+  title         text
+  description?  text
+  theme?        light | dark | lagoon | dusk
+  components    component[], at least 1
+  groups?       group[]
+  links?        link[]
+
+component
+  id            unique; letters, digits, _ . -; starts with a letter or _
+  label?        shown text; defaults to id
+  kind?         component | client | external | database
+  provides?     interface names it offers (ids); drawn as a ball on the left border
+  requires?     interface names it needs (ids); drawn as a socket on the right border
+  note?         shown under the label, up to 3 lines; whole on hover
+  source?       "path/file.ts:line", shown on hover
+
+group (a box around components or other groups)
+  id            unique among components and groups
+  label?        shown text; defaults to id
+  children      ids of components or groups, at least 1
+
+link (a dependency that is not an interface)
+  "a -> b: label"              sync call
+  "a ~> b: label"              async: events, queues, jobs
+  {from, to, label?, style?}   style: sync | async | data
+
+defaults
+  theme light, kind component, style sync
+
+rules
+  a required interface draws a line to the one component that provides it
+  an interface name has one provider; list it once per component
+  a component cannot provide and require the same interface
+  a required interface nobody provides warns and draws no line
+  ids are unique across components and groups; a component or group sits in one group only
+  links need existing component or group ids
+  layout is always left to right; no coordinates, sizes or colors
+  more than 60 components warns: split the diagram by area
+  texts must not be empty
+`;
+
+const deployment = `deployment: the machines and runtimes a system runs on, the artifacts deployed to each, and the links between them.
+
+Top level
+  type          "deployment"
+  title         text
+  description?  text
+  theme?        light | dark | lagoon | dusk
+  direction?    down | right
+  nodes         node[], at least 1
+  links?        link[]
+
+node
+  id            unique; letters, digits, _ . -; starts with a letter or _
+  label?        shown text; defaults to id
+  kind          device | executionEnvironment
+  children?     ids of nodes it contains; drawn as a box around them
+  artifacts?    deployed file names, one row each; only on a node without children
+  note?         shown under the label, up to 3 lines; whole on hover
+  source?       "path/file.ts:line", shown on hover
+
+link (a communication path; the protocol is the label)
+  "a -> b: HTTPS/443"          sync
+  "a ~> b: AMQP"               async
+  {from, to, label?, style?}   style: sync | async | data
+
+defaults
+  theme light, direction down, style sync
+
+rules
+  a node sits in one parent only; nesting cannot form a cycle
+  an executionEnvironment cannot contain a device
+  artifacts go on nodes without children
+  links need existing node ids; a link may end on a container
+  no coordinates, sizes or colors
+  more than 60 nodes warns: split the diagram by area
+  texts must not be empty
+`;
+
+const useCase = `use-case: who uses a system and for what: actors outside a system box, use cases inside it, and how they relate.
+
+Top level
+  type          "use-case"
+  title         text
+  description?  text
+  theme?        light | dark | lagoon | dusk
+  system?       title of the box around the use cases; without it, no box
+  actors        actor[], at least 1
+  useCases      useCase[], at least 1
+
+actor (drawn as a stick figure with its name below)
+  id            unique among actors and use cases; letters, digits, _ . -; starts with a letter or _
+  label?        shown text; defaults to id
+  uses?         ids of the use cases it takes part in; a plain line each
+  parent?       id of an actor it specializes; a hollow triangle points to it
+  side?         left | right of the box
+  note?         shown under the name, up to 3 lines; whole on hover
+  source?       "path/file.ts:line", shown on hover
+
+useCase (drawn as an ellipse)
+  id            unique among actors and use cases
+  label?        shown text; defaults to id
+  includes?     ids of use cases it always needs; dashed arrow labelled «include»
+  extends?      ids of use cases it optionally extends; dashed arrow labelled «extend»
+  parent?       id of a use case it specializes; a hollow triangle points to it
+  note?         shown under the label, up to 3 lines; whole on hover
+  source?       "path/file.ts:line", shown on hover
+
+defaults
+  theme light, side left
+
+rules
+  ids are unique across actors and use cases; uses, includes, extends and parent need existing ids
+  a use case cannot include, extend or have itself as parent; an actor cannot be its own parent
+  parent links cannot form a cycle
+  the same pair of use cases cannot be both included and extended
+  a use case that no actor uses and that has no relations warns
+  layout is automatic: actors stand in columns beside the box; no coordinates, sizes or colors
+  more than 60 use cases warns: split the diagram by subsystem
+  texts must not be empty
+`;
+
+const packageDiagram = `package: how code is organized: packages drawn as folders, nested in each other, with the dependencies between them.
+
+Top level
+  type          "package"
+  title         text
+  description?  text
+  theme?        light | dark | lagoon | dusk
+  direction?    down | right
+  packages      package[], at least 1
+
+package (drawn as a folder with a name tab)
+  id            unique; letters, digits, _ . -; starts with a letter or _
+  label?        name shown in the tab; defaults to id
+  children?     ids of the packages inside it; each sits in one package only
+  elements?     names listed as rows inside it (classes, files); not with children
+  dependsOn?    ids of packages it depends on; dashed arrow
+  imports?      same, labelled «import»
+  accesses?     same, labelled «access»
+  merges?       same, labelled «merge»
+  note?         shown under the name, up to 3 lines; whole on hover
+  source?       "path/file.ts:line", shown on hover
+
+defaults
+  theme light, direction down
+
+rules
+  dependsOn, imports, accesses, merges and children need existing package ids
+  a package cannot depend on itself, on its parent or on a package inside it
+  the same pair cannot appear under two kinds of dependency
+  packages that depend on each other in a loop warn
+  children cannot form a cycle; a package with children cannot list elements
+  layout is automatic: no coordinates, sizes or colors
+  more than 60 packages warns: split the diagram by subsystem
+  texts must not be empty
+`;
+
+const dfd = `dfd: data flow diagram (Gane-Sarson): external entities, numbered processes and data stores, the data that flows between them, and optional trust boundaries.
+
+Top level
+  type          "dfd"
+  title         text
+  description?  text
+  theme?        light | dark | lagoon | dusk
+  direction?    right | down
+  nodes         node[], at least 1
+  flows?        flow[]
+  boundaries?   boundary[]
+
+node (process: rounded card with its number; store: open-ended box with its id; external: square card)
+  id            unique; letters, digits, _ . -; starts with a letter or _
+  kind          process | store | external (required)
+  label?        text shown on the card; defaults to id
+  note?         shown under the label, up to 3 lines; whole on hover
+  source?       "path/file.ts:line", shown on hover
+
+flow (an arrow; the label is the data that moves)
+  "from -> to: data"
+  {from, to, label?, style?}   style: sync (the only one: every flow looks the same)
+  only "->" is accepted; two opposite flows are two separate lines
+
+boundary (dashed box, e.g. a trust boundary)
+  id            unique, also among node ids
+  label?        text shown on the box; defaults to id
+  children      node or boundary ids inside it, at least 1; each sits in one boundary only
+
+defaults
+  theme light, direction right; processes are numbered 1, 2, ... and stores D1, D2, ... in declaration order
+
+rules
+  from and to must be existing node ids (not boundaries)
+  data must pass through a process: store to store, external to external and external to store are errors
+  a node cannot send data to itself
+  warns: a flow without a label, a process with outputs but no input (or inputs but no output), a node with no flows
+  boundary children cannot form a cycle
+  layout is automatic: no coordinates, sizes or colors
+  more than 60 nodes warns: split the diagram by area
+  texts must not be empty
+`;
+
+const activity = `activity: UML activity diagram: actions, decisions, parallel branches (fork and join), data objects and who does each step (partitions).
+
+Top level
+  type          "activity"
+  title         text
+  description?  text
+  theme?        light | dark | lagoon | dusk
+  direction?    down | right
+  nodes         node[], at least 1
+  flows?        flow[]
+  partitions?   partition[]
+
+node
+  id            unique, also among partition ids; letters, digits, _ . -; starts with a letter or _
+  kind          initial | final | flow-final | action | decision | merge | fork | join | object (required)
+  label?        text; required for action and object, optional on the others
+  state?        object only: shown as [state] under the name
+  note?         shown under the label, up to 3 lines; whole on hover
+  source?       "path/file.ts:line", shown on hover
+
+flow (an arrow)
+  "from -> to: text"
+  {from, to, label?, style?}   style: sync (the only one: every flow looks the same)
+  only "->" is accepted; on an edge leaving a decision the text is the guard, drawn as [text]
+
+partition (a lane: a column when direction is down, a row when right)
+  id            unique
+  label?        text shown on the lane; defaults to id
+  note?         shown under the label
+  nodes         node ids, at least 1; each node sits in one partition
+
+defaults
+  theme light, direction down; no partitions means no lanes
+
+rules
+  from and to must be existing node ids
+  initial: no incoming flow and exactly one outgoing; final and flow-final: no outgoing flow
+  decision and fork: one incoming, at least two outgoing; merge and join: at least two incoming, one outgoing
+  an object has at most one incoming and one outgoing flow, and no flow joins two objects
+  with partitions every node must be in exactly one
+  warns: no initial, no final, a decision flow without a guard, a node with no outgoing flow, an unreachable node, more than 6 partitions
+  layout is automatic: no coordinates, sizes or colors
+  more than 40 nodes warns: split the diagram by area
+  texts must not be empty
+  for a sequential process with roles and no parallel branches or data objects use workflow
+`;
+
+const object = `object: UML object diagram: concrete instances with the values of their slots, and the links between them.
+
+Top level
+  type         "object"
+  title        text
+  description? text
+  theme?       light | dark | lagoon | dusk
+  objects      object[], at least 1
+  links?       string[]
+
+object
+  id           unique instance name, drawn as "id : Class"; letters, digits, _ . -
+  class        text: the class name, shown after the id
+  slots?       string[]: "status = PLACED"; the value is any text, kept as written
+  note?        hover text
+  detail?      longer text for the viewer's detail card only
+  source?      "path/file.ts:line"
+
+link: "a [role] -- [role] b [: label]"
+  role         one word at an end, optional; plain line, no arrows
+  example      "ana buyer -- orders order1 : places"
+
+defaults: theme light; no legend
+
+rules
+  links name existing objects
+  a slot is "name = value"; the same slot name twice warns
+  an object in no link warns when the diagram has links
+  more than 40 objects warns: split the diagram by area
+  for inheritance, multiplicities or methods use class; for values of one instance use object
+  texts must not be empty
+`;
+
+const moduleGraph = `module-graph: which module imports which, with import cycles marked.
+
+Top level
+  type         "module-graph"
+  title        text
+  description? text
+  theme?       light | dark | lagoon | dusk
+  direction?   down | right (default down)
+  modules      module[], at least 1
+  groups?      group[]: one level of layers or folders
+
+module
+  id           unique name; letters, digits, _ . -
+  label?       text shown on the card (default: the id)
+  imports?     module ids this module imports; the arrow runs from the importer to the imported module
+  group?       group id: the module is drawn inside that group
+  note?        text under the label (up to 3 lines)
+  source?      "path/file.ts:line"
+
+group
+  id           unique name, also unique among modules
+  label?       text shown on the group box (default: the id)
+
+defaults: theme light, direction down; a legend (Import, Import cycle) appears only when there is a cycle
+
+rules
+  imports and group name existing modules and groups
+  a module that imports itself is an error
+  modules that import each other (a cycle) warn once per cycle; the diagram is still drawn, with the cycle modules
+  and imports heavier and the imports dashed
+  the same import twice warns
+  more than 60 modules warns: split the diagram by area
+  for nested folders and «import» kinds use package; for running services use architecture
+  texts must not be empty
+`;
+
 export const REFERENCE: Record<(typeof DIAGRAM_TYPES)[number], string> = {
   architecture,
   workflow,
@@ -297,4 +618,12 @@ export const REFERENCE: Record<(typeof DIAGRAM_TYPES)[number], string> = {
   chen,
   state,
   class: classDiagram,
+  component,
+  deployment,
+  "use-case": useCase,
+  package: packageDiagram,
+  dfd,
+  activity,
+  object,
+  "module-graph": moduleGraph,
 };

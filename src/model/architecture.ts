@@ -2,7 +2,8 @@
 // Copyright 2026 Heidenber Palacio Garzón
 
 import { z } from "zod";
-import type { Issue } from "../validate/issues.js";
+import { sizeWarning, type Issue } from "../validate/issues.js";
+import { checkGroups } from "../validate/groups.js";
 import { IdRegistry } from "../validate/refs.js";
 import {
   edgeSchema,
@@ -110,36 +111,7 @@ export function buildArchitecture(input: Parsed): { diagram?: Architecture; issu
 
   const unknownNode = (id: string, path: string) => ids.unknown(id, path);
 
-  // A child keeps its first parent; walking up from the new parent tells us
-  // whether adopting a group would close a loop.
-  const parentOf = new Map<string, string>();
-  (input.groups ?? []).forEach((group, g) => {
-    group.children.forEach((child, c) => {
-      const path = `groups[${g}].children[${c}]`;
-      if (unknownNode(child, path)) return;
-      const existing = parentOf.get(child);
-      if (existing !== undefined) {
-        issues.push(
-          error_(
-            "group/multiple-parents",
-            path,
-            `"${child}" is already inside group "${existing}"`,
-            "a node belongs to one group; nest groups instead",
-          ),
-        );
-        return;
-      }
-      if (groupIds.has(child)) {
-        for (let up: string | undefined = group.id; up !== undefined; up = parentOf.get(up)) {
-          if (up === child) {
-            issues.push(error_("group/cycle", path, `group "${child}" would end up inside itself`));
-            return;
-          }
-        }
-      }
-      parentOf.set(child, group.id);
-    });
-  });
+  checkGroups(input.groups ?? [], ids, issues);
 
   const edges: ArchEdge[] = [];
   const seen = new Map<string, number>();
@@ -159,10 +131,11 @@ export function buildArchitecture(input: Parsed): { diagram?: Architecture; issu
 
   if (input.nodes.length > LARGE_DIAGRAM) {
     issues.push(
-      warning(
-        "size/large",
+      sizeWarning(
         "nodes",
-        `${input.nodes.length} nodes`,
+        "nodes",
+        input.nodes.length,
+        LARGE_DIAGRAM,
         `diagrams read best under ${LARGE_DIAGRAM} nodes; consider splitting by area`,
       ),
     );

@@ -117,7 +117,7 @@ describe("architecture: document level", () => {
       code: "schema/required",
       path: "type",
       message: "missing",
-      hint: "use one of: architecture, workflow, erd, sequence, chen, state, class",
+      hint: "use one of: architecture, workflow, erd, sequence, chen, state, class, component, deployment, use-case, package, dfd, activity, object, module-graph",
     });
   });
 
@@ -319,6 +319,7 @@ describe("architecture: warnings", () => {
         path: "nodes",
         message: "61 nodes",
         hint: "diagrams read best under 60 nodes; consider splitting by area",
+        data: { metric: "nodes", actual: 61, limit: 60 },
       },
     ]);
   });

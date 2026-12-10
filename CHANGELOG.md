@@ -4,6 +4,27 @@ All notable changes to trazo are listed here. The format follows [Keep a Changel
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-10
+
+### Added
+
+- `trazo doctor [--json]`: read-only checks of the Node version, the `.trazo.json` config, theme contrast and whether the installed skill copies at the agent paths are up to date. It changes nothing (no `--fix`), uses no network and exits 1 only if a check fails.
+- `size/large` warnings now carry `data: {metric, actual, limit}` (in the `--json` issues), so an agent can read the measured size and the limit and decide how to split the diagram without parsing the message.
+- Diagram type `module-graph` (dependency graph): `modules` drawn as cards with `imports` as solid arrows from the importer to the imported module, optional one-level `groups` (layers or folders) and a `group` per module. Modules that import each other are found once per cycle (`module-graph/import-cycle`, a warning: the diagram is still drawn) and drawn with a heavier outline and dashed, heavier import arrows, so the cue does not depend on colour; the viewer card says `Part of an import cycle: a -> b -> a.` A legend (Import, Import cycle) appears only when there is a cycle. A module importing itself is an error (`module-graph/self-import`); more than 60 modules warns. Layout is automatic, top-down by default or left to right with `"direction": "right"`. `trazo example module-graph` prints a starting point and `trazo schema module-graph` the reference.
+- Diagram type `object` (UML object diagram): `objects` drawn as boxes headed by an underlined `id : Class` with one row per slot written `"attr = value"`, and `links` written `"a [role] -- [role] b : label"` as plain lines with optional role names at the ends and a label. Slots and links are checked (`object/slot-syntax`, `object/link-syntax`); class-only syntax such as `--|>` or multiplicities is rejected with a hint to use `class`. No legend. Layout is automatic, left to right. `trazo example object` prints a starting point and `trazo schema object` the reference.
+- Diagram type `activity` (UML activity diagram): `nodes` of kind `action` (rounded card), `initial`, `final` and `flow-final` (ring with an X, ends one branch), `decision` and `merge` (diamonds), `fork` and `join` (solid bars for parallel branches) and `object` (square box with an optional `[state]`), `flows` written `"from -> to: text"` where the text on a flow leaving a decision is its `[guard]`, and optional `partitions` drawn as lanes (columns when top-down, rows when left to right). Fork, join, decision, merge, initial and final nodes are checked for the number of flows they need; a legend names the kinds present. Layout is top-down by default or left to right with `"direction": "right"`. `trazo example activity` prints a starting point and `trazo schema activity` the reference.
+- Diagram type `dfd` (data flow diagram, Gane-Sarson notation): `nodes` of kind `process` (rounded card numbered 1, 2, …), `store` (open-ended box with an id D1, D2, …) and `external` (square card), `flows` written `"from -> to: data"` and optional `boundaries` drawn as dashed boxes (trust boundaries for a threat-model DFD). Data must pass through a process; a legend names Process, Data store and External entity. Layout is left to right by default or top-down with `"direction": "down"`. `trazo example dfd` prints a starting point and `trazo schema dfd` the reference.
+- Diagram type `package` (UML package diagram): `packages` drawn as folders with a name tab, nested with `children`, `elements` listed as rows on packages without children, and dependencies between packages as dashed arrows: `dependsOn` plain, `imports`, `accesses` and `merges` labelled «import», «access» and «merge». Layout is top-down by default or left to right with `"direction": "right"`. `trazo example package` prints a starting point and `trazo schema package` the reference.
+- Diagram type `use-case` (UML use case diagram): `actors` drawn as stick figures outside an optional `system` box, `useCases` as ellipses inside it, `uses` as plain lines from each actor, `includes` and `extends` as dashed arrows labelled «include» and «extend», and `parent` as a generalization triangle between actors or between use cases. Layout is automatic: actors stand in columns on the `left` or `right` of the box. `trazo example use-case` prints a starting point and `trazo schema use-case` the reference.
+- Diagram type `deployment` (UML deployment diagram): `device` and `executionEnvironment` nodes nested with `children`, `artifacts` listed as rows on leaf nodes, and `links` as communication paths labeled with their protocol. Containers are drawn with their kind icon in a header band; layout is top-down by default or left to right with `"direction": "right"`. `trazo example deployment` prints a starting point and `trazo schema deployment` the reference.
+- Diagram type `component` (UML component diagram, basic notation): components with the interfaces they provide and require, drawn as balls and sockets on the box borders, with a line from each requirer to the one provider of the interface and plain `links` for other dependencies. Fixed left-to-right layout. `trazo example component` prints a starting point and `trazo schema component` the reference.
+- Project config `.trazo.json`, read from the current directory only: `theme` (default for diagrams that set none) and `themes.<theme>.<role>` color overrides (`accent`, `bg`, `surface`, `text`, `muted`, `#rrggbb`, WCAG AA checked). Precedence: `--theme`, the diagram's `theme`, the config, `light`. Applies to `make` and `check`; an invalid file (bad JSON, unknown key, bad theme, role or color, failing contrast) exits 2 with a one-line message naming `.trazo.json` and writes nothing. Without the file nothing changes.
+- `trazo skill install` gains the agents `cursor`, `cline`, `copilot`, `gemini` and `opencode` and `--scope user|project` (default `user`, unchanged). `--scope project` installs under the current directory for all eight agents (for example `.cursor/skills/trazo`, `.github/skills/trazo` for Copilot, `.pi/skills/trazo` for Pi). The README lists each agent's user and project path with a link to its official documentation. An existing copy is still replaced and reported as `updated <path>`.
+
+### Fixed
+
+- TypeScript users get the library types: `package.json` declares `types` and a `types` condition in `exports`, so `import { make } from "@heidenber/trazo"` resolves `dist/index.d.ts` (#75).
+
 ## [0.2.0] - 2026-11-25
 
 ### Added
@@ -98,7 +119,8 @@ First release. Needs Node 22 or later.
 - Library API: `check` and `make`, which accept JSON text or a parsed object.
 - An agent skill for Claude Code and Pi (`skill/SKILL.md`) and the same text for Codex (`skill/AGENTS.md`).
 
-[Unreleased]: https://github.com/heidenber/trazo/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/heidenber/trazo/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/heidenber/trazo/releases/tag/v0.3.0
 [0.2.0]: https://github.com/heidenber/trazo/releases/tag/v0.2.0
 [0.1.4]: https://github.com/heidenber/trazo/releases/tag/v0.1.4
 [0.1.3]: https://github.com/heidenber/trazo/releases/tag/v0.1.3

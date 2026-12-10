@@ -9,9 +9,17 @@ import { architectureSchema } from "../../src/model/architecture.js";
 import { chenSchema } from "../../src/model/chen.js";
 import { stateSchema } from "../../src/model/state.js";
 import { classSchema } from "../../src/model/class.js";
+import { componentSchema } from "../../src/model/component.js";
+import { deploymentSchema } from "../../src/model/deployment.js";
+import { objectSchema } from "../../src/model/object.js";
+import { moduleGraphSchema } from "../../src/model/module-graph.js";
+import { activitySchema } from "../../src/model/activity.js";
+import { dfdSchema } from "../../src/model/dfd.js";
 import { erdSchema } from "../../src/model/erd.js";
 import { DIAGRAM_TYPES, validateDiagram, type Diagram } from "../../src/model/index.js";
+import { packageSchema } from "../../src/model/package.js";
 import { sequenceSchema } from "../../src/model/sequence.js";
+import { useCaseSchema } from "../../src/model/use-case.js";
 import { workflowSchema } from "../../src/model/workflow.js";
 
 type DiagramType = (typeof DIAGRAM_TYPES)[number];
@@ -24,6 +32,14 @@ const SCHEMAS: Record<DiagramType, z.ZodType> = {
   chen: chenSchema,
   state: stateSchema,
   class: classSchema,
+  component: componentSchema,
+  deployment: deploymentSchema,
+  "use-case": useCaseSchema,
+  package: packageSchema,
+  dfd: dfdSchema,
+  activity: activitySchema,
+  object: objectSchema,
+  "module-graph": moduleGraphSchema,
 };
 
 // ---------------------------------------------------------------------------
@@ -135,6 +151,58 @@ const styleCheck =
 const edgeStyles = (d: Diagram) => (d as { edges: { style: string }[] }).edges.map((e) => e.style);
 
 const MANUAL: Manual[] = [
+  {
+    type: "activity",
+    what: "node kind",
+    set: [
+      "initial",
+      "final",
+      "flow-final",
+      "action",
+      "decision",
+      "merge",
+      "fork",
+      "join",
+      "object",
+    ],
+    check: () => {
+      const make = (kind: string) => ({
+        type: "activity",
+        title: "T",
+        nodes: [{ id: "a", kind, label: "A" }],
+      });
+      for (const kind of [
+        "initial",
+        "final",
+        "flow-final",
+        "action",
+        "decision",
+        "merge",
+        "fork",
+        "join",
+        "object",
+      ]) {
+        expect(activitySchema.safeParse(make(kind)).success).toBe(true);
+      }
+      expect(errorCodes(make("bogus"))).toContain("schema/enum");
+    },
+  },
+  {
+    type: "dfd",
+    what: "node kind",
+    set: ["process", "store", "external"],
+    check: () => {
+      const make = (kind: string) => ({
+        type: "dfd",
+        title: "T",
+        nodes: [{ id: "a", kind }],
+      });
+      for (const kind of ["process", "store", "external"]) {
+        expect((build(make(kind)) as { nodes: { kind: string }[] }).nodes[0]!.kind).toBe(kind);
+      }
+      expect(errorCodes(make("bogus"))).toContain("schema/enum");
+    },
+  },
   {
     type: "architecture",
     what: "edge style",
@@ -601,6 +669,10 @@ describe("examples still match the reference", () => {
     const raw: unknown = JSON.parse(
       readFileSync(new URL(`../../examples/${type}.json`, import.meta.url), "utf8"),
     );
-    expect(validateDiagram(raw).issues).toEqual([]);
+    // The module-graph example shows an import cycle, which is a warning by design.
+    const issues = validateDiagram(raw).issues.filter(
+      (i) => i.code !== "module-graph/import-cycle",
+    );
+    expect(issues).toEqual([]);
   });
 });

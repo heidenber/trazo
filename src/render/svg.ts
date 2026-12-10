@@ -10,15 +10,17 @@ import type {
   SceneEdge,
   SceneGroup,
   SceneNode,
+  ScenePort,
   SceneRow,
   TextBlock,
 } from "../scene.js";
 import { INDEX_ROW, MAX_RELATIONS, overviewMetrics } from "../layout/overview.js";
+import { packageTab } from "../layout/package.js";
 import { lineHeight } from "../text/measure.js";
 import { CHIP_PAD, CHIP_RADIUS, CHIP_SIZE, GLYPH_SIZE } from "./card.js";
 import { chenCard, chenEdge, glyph, underline } from "./chen.js";
 import { classBody, classEdge, classGlyph, relationMarkers, relationTexts } from "./class.js";
-import { stateGlyph } from "./state.js";
+import { activityGlyph, stateGlyph } from "./state.js";
 import { ICONS } from "./generated/icons.js";
 import { familyOf, type Family } from "./families.js";
 import {
@@ -34,6 +36,13 @@ import {
 import {
   CHEN_CSS,
   CLASS_CSS,
+  OBJECT_CSS,
+  MODULE_GRAPH_CSS,
+  USE_CASE_CSS,
+  PACKAGE_CSS,
+  DFD_CSS,
+  ACTIVITY_CSS,
+  COMPONENT_CSS,
   STATE_CSS,
   GROUPED_TABLE_CSS,
   LEGEND_CSS,
@@ -76,9 +85,25 @@ export function text(block: TextBlock, cls: string): string {
   return `<text class="t-text ${cls}" x="${num(block.x)}" y="${num(block.y)}" font-size="${block.size}" font-weight="${block.weight}"${anchor}>${spans}</text>`;
 }
 
-function group(g: SceneGroup): string {
+function group(g: SceneGroup, boundary: boolean): string {
+  if (g.variant === "node") return deploymentNode(g);
+  if (g.variant === "package") return packageGroup(g);
   if (g.variant !== "group") return "";
-  return `<g class="t-group" data-id="${escapeXml(g.id)}">${rect(g, "t-group-box", GROUP_RADIUS)}${text(g.label, "t-group-title")}</g>`;
+  return `<g class="t-group${boundary ? " t-boundary" : ""}" data-id="${escapeXml(g.id)}">${rect(g, "t-group-box", GROUP_RADIUS)}${text(g.label, "t-group-title")}</g>`;
+}
+
+const TAB_RADIUS = 6;
+
+/** The folder: the body hangs below the tab, which protrudes above it on the top-left. */
+const folder = (b: Box, tab: Box) =>
+  rect({ x: b.x, y: b.y + tab.h, w: b.w, h: b.h - tab.h }, "t-pkg-body", TAB_RADIUS) +
+  rect(tab, "t-pkg-tab", TAB_RADIUS);
+
+/** A package container: the body, the name tab on its top-left, the title and the note. */
+function packageGroup(g: SceneGroup): string {
+  const note = g.note ? text(g.note, "t-lane-note") : "";
+  const tab = g.tab ?? { x: g.x, y: g.y, w: 0, h: 0 };
+  return `<g class="t-group t-pkg" data-id="${escapeXml(g.id)}">${folder(g, tab)}${text(g.label, "t-pkg-title")}${note}</g>`;
 }
 
 const bracket = (b: TextBlock): TextBlock => {
@@ -134,7 +159,7 @@ function edge(e: SceneEdge, seq: boolean): string {
     e.weight === "exception"
       ? EXCEPTION_HEAD
       : markerId(e.style, seq && OPEN_STYLES.includes(e.style));
-  const attrs = `class="t-edge t-edge-${e.style}${weight}" data-from="${escapeXml(e.from)}" data-to="${escapeXml(e.to)}" d="${d}"`;
+  const attrs = `class="t-edge t-edge-${e.style}${weight}${e.cycle ? " t-cycle" : ""}" data-from="${escapeXml(e.from)}" data-to="${escapeXml(e.to)}" d="${d}"`;
   if (!e.ends) return `<path ${attrs} marker-end="url(#${head})" ${id}/>`;
   const halo = EDGE_HALO ? `<path class="t-edge-halo" d="${d}" ${id}/>` : "";
   return `${halo}<path ${attrs} marker-start="url(#t-end-${e.ends.from})" marker-end="url(#t-end-${e.ends.to})" ${id}/>`;
@@ -179,10 +204,22 @@ function chip(node: SceneNode): string {
   const markup = node.icon === undefined ? undefined : ICONS[node.icon];
   if (markup === undefined) return "";
   const x = node.x + CHIP_PAD;
-  const y = node.y + (node.h - CHIP_SIZE) / 2;
+  const y = node.y + ((node.header ?? node.h) - CHIP_SIZE) / 2;
   const inset = (CHIP_SIZE - GLYPH_SIZE) / 2;
   const box: Box = { x, y, w: CHIP_SIZE, h: CHIP_SIZE };
   return `${rect(box, "t-chip", CHIP_RADIUS)}<svg class="t-icon t-icon-${escapeXml(node.kind)}" x="${num(x + inset)}" y="${num(y + inset)}" width="${GLYPH_SIZE}" height="${GLYPH_SIZE}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round">${markup}</svg>`;
+}
+
+/** A deployment container: the group box with its kind chip, title and note in the header band. */
+function deploymentNode(g: SceneGroup): string {
+  const { id, x, y, w, h, label, icon, header } = g;
+  const head: SceneNode = {
+    ...{ id, x, y, w, h, label, kind: g.kind ?? "", shape: "box" as const },
+    ...(icon !== undefined && { icon }),
+    ...(header !== undefined && { header }),
+  };
+  const note = g.note ? text(g.note, "t-lane-note") : "";
+  return `<g class="t-group t-dnode" data-id="${escapeXml(g.id)}" data-kind="${escapeXml(g.kind ?? "")}">${rect(g, "t-group-box", GROUP_RADIUS)}${chip(head)}${text(g.label, "t-group-title")}${note}</g>`;
 }
 
 function legend(items: SceneLegendItem[]): string {
@@ -190,17 +227,21 @@ function legend(items: SceneLegendItem[]): string {
     const s = item.swatch;
     const mid = s.y + s.h / 2;
     const mark = item.glyph
-      ? item.glyph.startsWith("state-")
-        ? stateGlyph(item.glyph, s)
-        : item.glyph.startsWith("class-")
-          ? classGlyph(item.glyph, s)
-          : glyph(item.glyph, s)
+      ? item.glyph.startsWith("activity-")
+        ? activityGlyph(item.glyph, s)
+        : item.glyph.startsWith("state-")
+          ? stateGlyph(item.glyph, s)
+          : item.glyph.startsWith("class-")
+            ? classGlyph(item.glyph, s)
+            : glyph(item.glyph, s)
       : item.family
         ? rect(s, "t-legend-swatch", LEGEND_SWATCH_RADIUS)
         : `<line class="t-legend-line t-legend-${item.style}" x1="${num(s.x)}" y1="${num(mid)}" x2="${num(s.x + s.w)}" y2="${num(mid)}"/>`;
     const cls = item.family
       ? `t-legend-item t-fam-${item.family}${item.glyph ? " t-tint" : ""}`
-      : "t-legend-item";
+      : item.cycle
+        ? "t-legend-item t-cycle"
+        : "t-legend-item";
     return `<g class="${cls}">${mark}${text(item.label, "t-legend-label")}</g>`;
   });
   return `<g class="t-legend">${entries.join("")}</g>`;
@@ -234,7 +275,16 @@ function tableBody(n: SceneNode): string {
   return band + rows.join("");
 }
 
-function node(n: SceneNode, family: Family | undefined): string {
+/** Provided interface: a ball on the west border. Required: an open half ring on the east border. */
+function port(p: ScenePort): string {
+  const shape =
+    p.role === "provided"
+      ? `<circle class="t-port t-port-provided" cx="${num(p.x)}" cy="${num(p.y)}" r="5"/>`
+      : `<path class="t-port t-port-required" d="M${num(p.x)} ${num(p.y - 6)}A6 6 0 0 0 ${num(p.x)} ${num(p.y + 6)}"/>`;
+  return shape + text(p.label, "t-node-note");
+}
+
+function node(n: SceneNode, family: Family | undefined, pkg: boolean): string {
   const tip = [n.note, n.source].filter((s): s is string => s !== undefined && s !== "").join("\n");
   const desc = tip ? `<desc>${escapeXml(tip)}</desc>` : "";
   const tint = family !== undefined && (TINTED_SHAPES.includes(n.shape) || !hasChip(n));
@@ -244,9 +294,10 @@ function node(n: SceneNode, family: Family | undefined): string {
     n.shape !== "box" && `t-shape-${n.shape}`,
     tint && "t-tint",
     n.mark === "derived" && "t-derived",
+    n.cycle && "t-cycle",
     n.class?.abstract && "t-class-abstract",
   ];
-  return `<g class="${cls.filter(Boolean).join(" ")}" data-id="${escapeXml(n.id)}" data-kind="${escapeXml(n.kind)}"${n.source ? ` data-source="${escapeXml(n.source)}"` : ""} tabindex="0">${desc}${shapeMarkup(n.shape, n)}${n.shape === "table" ? tableBody(n) : chip(n)}${n.class ? classBody(n) : ""}${n.label.lines.length > 0 ? text(n.label, "t-node-label") : ""}${n.mark === "key" || n.mark === "partial" ? underline(n.mark, n.label.x, n.label.y, n.label.lines[0]!, n.label.size, n.label.weight) : ""}${n.subtitle ? text(n.subtitle, "t-node-note") : ""}</g>`;
+  return `<g class="${cls.filter(Boolean).join(" ")}" data-id="${escapeXml(n.id)}" data-kind="${escapeXml(n.kind)}"${n.source ? ` data-source="${escapeXml(n.source)}"` : ""} tabindex="0">${desc}${pkg ? folder(n, packageTab(n, n.label.lines[0] ?? "")) : shapeMarkup(n.shape, n, n.header)}${n.number ? text(n.number, "t-dfd-number") : ""}${n.shape === "table" ? tableBody(n) : chip(n)}${(n.ports ?? []).map(port).join("")}${(n.artifacts ?? []).map((a) => text(a, "t-node-note t-artifact")).join("")}${n.class ? classBody(n) : ""}${n.label.lines.length > 0 ? text(n.label, pkg ? "t-pkg-title t-node-label" : "t-node-label") : ""}${n.mark === "key" || n.mark === "partial" ? underline(n.mark, n.label.x, n.label.y, n.label.lines[0]!, n.label.size, n.label.weight) : ""}${n.subtitle ? text(n.subtitle, "t-node-note") : ""}</g>`;
 }
 
 function short(text: string, max: number): string {
@@ -468,10 +519,22 @@ export function renderSvg(scene: Scene): string {
     (scene.groups.some((g) => g.note) ? LANE_NOTE_CSS : "") +
     (scene.type === "chen" ? CHEN_CSS : "") +
     (scene.type === "state" ? STATE_CSS : "") +
-    (scene.type === "class" ? CLASS_CSS : "") +
+    (scene.type === "class" ||
+    scene.type === "use-case" ||
+    scene.type === "package" ||
+    scene.type === "object"
+      ? CLASS_CSS
+      : "") +
+    (scene.type === "object" ? OBJECT_CSS : "") +
+    (scene.type === "module-graph" ? MODULE_GRAPH_CSS : "") +
+    (scene.type === "use-case" ? USE_CASE_CSS : "") +
+    (scene.type === "package" ? PACKAGE_CSS : "") +
+    (scene.type === "dfd" ? DFD_CSS : "") +
+    (scene.type === "activity" ? ACTIVITY_CSS : "") +
     (needsTableCss(scene) ? TABLE_CSS : "") +
     (scene.nodes.some((n) => n.shape === "table" && n.family) ? GROUPED_TABLE_CSS : "") +
-    (scene.nodes.some((n) => n.subtitle) ? NOTE_CSS : "") +
+    (scene.nodes.some((n) => n.subtitle || n.ports || n.artifacts) ? NOTE_CSS : "") +
+    (scene.type === "component" ? COMPONENT_CSS : "") +
     (seq ? SEQUENCE_CSS : "");
   const parts = [
     `<svg xmlns="http://www.w3.org/2000/svg" class="${
@@ -487,13 +550,19 @@ export function renderSvg(scene: Scene): string {
     `<style>${css}</style>`,
     ...(scene.lifelines ?? []).map(lifeline),
     ...lanes(scene.groups),
-    ...scene.groups.map(group),
+    ...scene.groups.map((g) => group(g, scene.type === "dfd")),
     ...scene.groups.map(fragment),
     ...scene.edges.map((e) => (e.rel ? classEdge(e) : e.chen ? chenEdge(e) : edge(e, seq))),
     ...scene.edges.map((e) =>
-      e.rel ? relationTexts(e) : e.chen ? chenCard(e) : edgeLabel(e, scene.type === "state"),
+      e.rel
+        ? scene.type === "use-case" || scene.type === "package"
+          ? edgeLabel(e, false)
+          : relationTexts(e)
+        : e.chen
+          ? chenCard(e)
+          : edgeLabel(e, scene.type === "state"),
     ),
-    ...scene.nodes.map((n, i) => node(n, families[i])),
+    ...scene.nodes.map((n, i) => node(n, families[i], scene.type === "package")),
     ...(scene.legend ? [legend(scene.legend)] : []),
     overview(scene),
     "</svg>",

@@ -29,7 +29,23 @@ const FAMILY_LABELS: Record<string, string> = {
   task: "Task",
 };
 
-const STYLES: { style: SceneEdge["style"]; label: string }[] = [
+// A data flow diagram names its families by what they draw, and all its flows share one style.
+const DFD_LABELS: Record<string, string> = {
+  compute: "Process",
+  data: "Data store",
+  external: "External entity",
+};
+
+const ACTIVITY_LABELS: Record<string, string> = {
+  compute: "Action",
+  data: "Decision / merge",
+  messaging: "Fork / join",
+  client: "Object",
+  external: "Final",
+  end: "Flow final",
+};
+
+const STYLES: { style: SceneEdge["style"]; label: string; cycle?: true }[] = [
   { style: "sync", label: "Sync" },
   { style: "async", label: "Async" },
   { style: "data", label: "Data flow" },
@@ -43,23 +59,50 @@ const STYLES: { style: SceneEdge["style"]; label: string }[] = [
  */
 export function addLegend(scene: Scene): Scene {
   // An ERD has no node kinds; the family of a table is its group color, explained by the overview.
-  // Chen, state and class diagrams draw their own notation legend.
+  // Chen, state and class diagrams draw their own notation legend; use case labels explain their lines.
   if (
     scene.type === "erd" ||
     scene.type === "chen" ||
     scene.type === "state" ||
-    scene.type === "class"
+    scene.type === "class" ||
+    scene.type === "use-case" ||
+    scene.type === "package" ||
+    scene.type === "object"
   )
     return scene;
   const usedFamilies = new Set(scene.nodes.map((n) => familyOf(scene, n)));
   const usedStyles = new Set(scene.edges.map((e) => e.style));
   const families = FAMILIES.filter((f) => usedFamilies.has(f));
-  const styles = STYLES.filter((s) => usedStyles.has(s.style));
+  // A module graph needs a key only for the dashed cycle imports, so only when it has a cycle.
+  const styles =
+    scene.type === "module-graph"
+      ? scene.edges.some((e) => e.cycle)
+        ? [
+            { style: "sync" as const, label: "Import" },
+            { style: "sync" as const, label: "Import cycle", cycle: true as const },
+          ]
+        : []
+      : scene.type === "dfd" || scene.type === "activity"
+        ? []
+        : STYLES.filter((s) => usedStyles.has(s.style));
   if (families.length <= 1 && styles.length <= 1) return scene;
 
   const entries = [
-    ...families.map((f) => ({ family: f as string, label: FAMILY_LABELS[f]! })),
-    ...styles.map((s) => ({ style: s.style, label: s.label })),
+    ...families.map((f) => ({
+      family: f as string,
+      // Activity swatches draw the mark seen on the diagram (see activityGlyph).
+      ...(scene.type === "activity" ? { glyph: `activity-${f}` } : {}),
+      label: (scene.type === "dfd"
+        ? DFD_LABELS
+        : scene.type === "activity"
+          ? ACTIVITY_LABELS
+          : FAMILY_LABELS)[f]!,
+    })),
+    ...styles.map((s) => ({
+      style: s.style,
+      label: s.label,
+      ...(s.cycle ? { cycle: s.cycle } : {}),
+    })),
   ];
 
   const top = scene.height + TOP_GAP;
@@ -76,7 +119,9 @@ export function addLegend(scene: Scene): Scene {
     const y = top + row * (ROW_H + ROW_GAP);
     const textX = x + SWATCH_W + TEXT_GAP;
     legend.push({
-      ...("family" in entry ? { family: entry.family } : { style: entry.style }),
+      ...("family" in entry
+        ? { family: entry.family, ...(entry.glyph ? { glyph: entry.glyph } : {}) }
+        : { style: entry.style, ...(entry.cycle ? { cycle: entry.cycle } : {}) }),
       swatch: { x, y: y + (ROW_H - SWATCH_H) / 2, w: SWATCH_W, h: SWATCH_H },
       label: {
         lines: [entry.label],

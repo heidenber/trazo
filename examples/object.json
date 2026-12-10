@@ -1,0 +1,12 @@
+{
+  "type": "object",
+  "title": "Order in progress",
+  "description": "A customer with one open order of two lines.",
+  "objects": [
+    { "id": "ana", "class": "Customer", "slots": ["name = Ana Pérez", "points = 120"] },
+    { "id": "order1", "class": "Order", "slots": ["status = PLACED", "total = 59.90"] },
+    { "id": "line1", "class": "OrderLine", "slots": ["quantity = 2", "unitPrice = 19.95"] },
+    { "id": "line2", "class": "OrderLine", "slots": ["quantity = 1", "unitPrice = 19.99"] }
+  ],
+  "links": ["ana buyer -- orders order1 : places", "order1 -- line1", "order1 -- line2"]
+}

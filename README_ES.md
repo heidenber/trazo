@@ -15,13 +15,13 @@
 
 <p align="center">Pídele un diagrama a un agente y ubicará cada caja a mano: texto superpuesto, flechas que cruzan nodos.<br><strong>Tú dices qué hay; trazo decide dónde va cada cosa.</strong></p>
 
-<p align="center"><sub>Siete tipos de diagrama · Un único HTML autocontenido · Sin servidor ni red · Exporta PNG, SVG y PDF</sub></p>
+<p align="center"><sub>Mismo JSON, mismo diagrama · Un único HTML autocontenido · Sin servidor ni red · Exporta PNG, SVG y PDF</sub></p>
 
-![Diagrama entidad-relación generado por trazo, con tablas, columnas y claves foráneas](https://raw.githubusercontent.com/heidenber/trazo/main/docs/erd-light.png)
+![Diagrama de arquitectura generado por trazo: una tienda de impresión de fotos con storefront, API gateway, servicios de backend, almacenes de datos y proveedores externos](https://raw.githubusercontent.com/heidenber/trazo/main/docs/architecture-light.png)
 
 ## Inicio rápido
 
-Necesitas un agente que pueda ejecutar comandos, como Claude Code, Codex o Pi.
+Necesitas un agente que pueda ejecutar comandos, como Claude Code, Codex, Pi, Cursor, Cline, Copilot CLI, Gemini CLI u OpenCode.
 
 1. Instala trazo. Ejecuta esto en una terminal (necesita [Node.js](https://nodejs.org) 22 o superior):
 
@@ -29,7 +29,7 @@ Necesitas un agente que pueda ejecutar comandos, como Claude Code, Codex o Pi.
    npm i -g @heidenber/trazo
    ```
 
-2. Opcional: instala la skill, que le explica a tu agente cómo usar bien trazo. Ejecuta `trazo skill install --agent claude` (o `pi`, `codex`; consulta [Skill para agentes](#skill-para-agentes)) o pídeselo a tu agente:
+2. Opcional: instala la skill, que le explica a tu agente cómo usar bien trazo. Ejecuta `trazo skill install --agent claude` (o `pi`, `codex`, `cursor`, `cline`, `copilot`, `gemini`, `opencode`; consulta [Skill para agentes](#skill-para-agentes)) o pídeselo a tu agente:
 
    > Instala la skill de trazo para ti, siguiendo https://github.com/heidenber/trazo/blob/main/README_ES.md#skill-para-agentes
 
@@ -39,7 +39,7 @@ Necesitas un agente que pueda ejecutar comandos, como Claude Code, Codex o Pi.
 
    Abre el archivo HTML en el navegador. Para cambiar el diagrama, vuelve a pedírselo al agente.
 
-Los otros tipos son `workflow`, `erd`, `sequence`, `chen`, `state` y `class` (ver [Tipos de diagrama](#tipos-de-diagrama)).
+Los demás tipos de diagrama están en [Tipos de diagrama](#tipos-de-diagrama).
 
 ## Demo
 
@@ -85,7 +85,7 @@ Números y método: [bench/README.md](bench/README.md). En el mismo benchmark (C
 
 Lo que no hace:
 
-- Solo siete tipos: arquitectura, workflow, ERD, secuencia, Chen, state y class. Mermaid, PlantUML y D2 cubren muchos más.
+- Solo los [tipos de diagrama soportados](#tipos-de-diagrama), no un lienzo libre. Mermaid, PlantUML y D2 cubren más clases de diagrama.
 - No se renderiza dentro de Markdown. GitHub, GitLab y muchos editores muestran bloques de Mermaid directamente; con trazo abres el HTML o exportas SVG o PNG desde ahí.
 - No se edita en la salida: cambias el JSON y vuelves a ejecutar `make`.
 - No importa Mermaid, no trae íconos de nube ni de marcas, no genera páginas explicativas ni revisa el resultado en un navegador.
@@ -120,10 +120,14 @@ npm i -g .
 | `trazo check <input> [--json]` | Solo valida; no escribe nada. |
 | `trazo schema <type>` | Imprime la referencia compacta de campos de un tipo de diagrama. |
 | `trazo example <type>` | Imprime un diagrama de ejemplo completo, entrada válida para `make`. |
+| `trazo doctor [--json]` | Revisa Node, `.trazo.json`, el contraste de los temas y las copias instaladas de la skill en las 16 rutas de agentes; solo lectura, sin red. Sale con 1 solo si una revisión falla. |
+| `trazo skill install --agent claude\|pi\|codex\|cursor\|cline\|copilot\|gemini\|opencode [--scope user\|project]` | Instala la skill de trazo para un agente, en tu directorio personal por defecto o en el proyecto actual con `--scope project`; si ya existe una copia, se actualiza. |
 
-`<input>` es un archivo JSON, o `-` para leer de stdin. `<type>` es `architecture`, `workflow`, `erd`, `sequence`, `chen`, `state` o `class`. Sin `-o`, `make` escribe `<input>` con extensión `.html`; con `-o -`, o cuando `<input>` es `-` y no hay `-o`, escribe el HTML en stdout. `--json` imprime una línea JSON en lugar de texto plano y cubre los resultados (`make`, `check`); los errores de uso (salida 2) son siempre texto plano en stderr.
+`<input>` es un archivo JSON, o `-` para leer de stdin. `<type>` es uno de los [tipos de diagrama](#tipos-de-diagrama). Sin `-o`, `make` escribe `<input>` con extensión `.html`; con `-o -`, o cuando `<input>` es `-` y no hay `-o`, escribe el HTML en stdout. `--json` imprime una línea JSON en lugar de texto plano y cubre los resultados (`make`, `check`); los errores de uso (salida 2) son siempre texto plano en stderr.
 
 Cuatro temas: `light` y `dark`, más `lagoon` (claro, turquesa) y `dusk` (oscuro, violeta). Se eligen con el campo JSON `theme` o con `--theme`; el botón de la página alterna entre el tema claro y el oscuro de cada par.
+
+Configuración del proyecto: `make` y `check` leen `.trazo.json` solo en el directorio actual (sin buscar en carpetas superiores). Ambas claves son opcionales y no se acepta nada más: `{"theme": "dusk", "themes": {"dusk": {"accent": "#8a5cf6"}}}`. `theme` es el tema por defecto de los diagramas que no definen uno; el orden es `--theme`, el `theme` del diagrama, `.trazo.json`, `light`. `themes` cambia los roles `accent`, `bg`, `surface`, `text` y `muted` (`#rrggbb`) de un tema incluido; un color que no cumple el contraste WCAG AA es un error. Un archivo inválido hace que `make` y `check` terminen con código 2 y un mensaje de una línea que nombra `.trazo.json`; no se escribe nada.
 
 Los nodos son tarjetas suaves con un ícono sobre una pastilla del color del tipo (inicio, fin y decisión llevan relleno y borde teñidos), y las aristas son redondeadas y se colorean por estilo (sync azul, async violeta, data verde azulado, reply gris) en todos los temas; nunca escribes colores en el JSON. Una leyenda bajo el diagrama, dentro del SVG para que las exportaciones PNG y SVG la conserven, nombra los tipos y estilos que usa el diagrama; se omite cuando solo hay un tipo y un estilo.
 
@@ -135,36 +139,49 @@ trazo example erd | trazo make - -o erd.html
 
 ## Tipos de diagrama
 
-- `architecture`: servicios, almacenes, colas y personas, agrupados en cajas. `trazo example architecture`
-- `workflow`: pasos y decisiones, opcionalmente en carriles. `trazo example workflow`
-- `erd`: tablas, columnas y claves foráneas, con terminaciones de pata de gallo; los ERD de varias tablas agregan un overview con índice de tablas. `trazo example erd`
-- `sequence`: mensajes entre participantes, con notas y fragmentos `alt`, `opt` y `loop`. `trazo example sequence`
-- `chen`: diagramas entidad-relación de Chen para enseñar: entidades y entidades débiles, atributos (clave, clave parcial, multivaluado, derivado, compuesto), relaciones binarias con cardinalidad 1, N y M y participación total o parcial. Las relaciones ternarias se rechazan por ahora. Los atributos de cada entidad van en una columna a su lado, cada línea termina exactamente sobre el contorno de sus figuras y debajo del diagrama se dibuja una leyenda de la notación (en inglés). Como el ERD, no tiene animación de flujo. `trazo example chen` imprime el ejemplo Universidad.
-- `state`: diagramas de estados UML, notación básica: estados, un estado inicial y uno final, y transiciones con la etiqueta de un evento (también autotransiciones). Los estados compuestos, los pseudoestados de historia y de decisión y las regiones se rechazan por ahora. `trazo check` lo valida y `trazo example state` imprime un pedido de compra. `trazo make` lo dibuja como un riel: el camino feliz (la cadena más larga de estados ordinarios desde el inicial) es una fila gruesa de izquierda a derecha, las transiciones que vuelven a él van por arriba y las de cancelación y fallo por abajo, punteadas, con los estados de excepción teñidos del color de fallo; el nombre del evento va sobre la línea y una autotransición es un lazo sobre su estado. Debajo del diagrama se dibuja una leyenda (en inglés) de los elementos usados, y el visor no tiene el interruptor Flow.
-- `class`: diagramas de clases UML, notación básica: clases con atributos y métodos escritos como cadenas UML (`"+ id: UUID"`, `"- total(): Money"`), los estereotipos `abstract`, `interface` y `enum`, y relaciones escritas en una línea (`"Order 1 *-- 1..* OrderLine : has"`): asociación, asociación dirigida, composición, agregación, generalización, realización y dependencia, con multiplicidades y etiqueta opcionales. No admite paquetes, genéricos ni clases anidadas. `trazo check` lo valida y `trazo example class` imprime una tienda en línea. `trazo make` lo dibuja con las clases en capas de izquierda a derecha (cada jerarquía es un grupo pequeño en su borde): una caja por clase con nombre, atributos y métodos, teñida según su tipo, y líneas cuyos extremos y marcadores quedan exactamente sobre el borde de las clases (triángulo hueco para generalización y realización, rombo lleno o hueco para composición y agregación, flecha abierta para asociación dirigida y dependencia), con multiplicidades y etiquetas junto a los extremos. Debajo del diagrama se dibuja una leyenda de los tipos y relaciones usados (en inglés) y, como el ERD, no tiene animación Flow.
+| Familia | Tipo | Qué dibuja |
+|---|---|---|
+| Software y arquitectura | [`architecture`](docs/types/architecture.es.md) | Servicios, almacenes, colas y personas, agrupados en cajas. |
+|  | [`component`](docs/types/component.es.md) | Componentes con interfaces ofrecidas y requeridas. |
+|  | [`package`](docs/types/package.es.md) | Paquetes como carpetas, anidados, con dependencias entre ellos. |
+|  | [`deployment`](docs/types/deployment.es.md) | Nodos, los artefactos desplegados en ellos y caminos de comunicación. |
+|  | [`class`](docs/types/class.es.md) | Clases, atributos, métodos y las relaciones entre ellas. |
+|  | [`object`](docs/types/object.es.md) | Instancias concretas con los valores de sus atributos y los enlaces entre ellas. |
+|  | [`module-graph`](docs/types/module-graph.es.md) | Qué módulo importa a cuál, con los ciclos de importación marcados. |
+| Comportamiento UML | [`use-case`](docs/types/use-case.es.md) | Actores y casos de uso, con include, extend y generalización. |
+|  | [`state`](docs/types/state.es.md) | Estados y transiciones con etiqueta de evento, como un riel. |
+|  | [`sequence`](docs/types/sequence.es.md) | Mensajes entre participantes, con notas y fragmentos. |
+|  | [`activity`](docs/types/activity.es.md) | Acciones, decisiones, ramas en paralelo, objetos de datos y quién hace cada paso. |
+| Datos | [`erd`](docs/types/erd.es.md) | Tablas, columnas y claves foráneas, con pata de gallo. |
+|  | [`chen`](docs/types/chen.es.md) | Entidades, atributos y relaciones de Chen, para enseñar. |
+| Proceso | [`workflow`](docs/types/workflow.es.md) | Pasos y decisiones, opcionalmente en carriles. |
+|  | [`dfd`](docs/types/dfd.es.md) | Flujo de datos: entidades externas, procesos, almacenes y los datos entre ellos. |
 
-`trazo schema <type>` imprime los campos de cada tipo en unas 40 líneas.
-
-Los ejemplos incluidos (`trazo example <type>`) tal como los dibuja trazo; el ERD es la imagen del principio. Haz clic en uno para verlo en tamaño completo.
-
-<p align="center"><a href="https://github.com/heidenber/trazo/blob/main/docs/architecture-light.png"><img src="https://raw.githubusercontent.com/heidenber/trazo/main/docs/architecture-light.png" width="100%" alt="Ejemplo de arquitectura: una tienda de impresión de fotos con storefront, API gateway, servicios de backend, almacenes de datos y proveedores externos"></a></p>
-<p align="center"><a href="https://github.com/heidenber/trazo/blob/main/docs/workflow-light.png"><img src="https://raw.githubusercontent.com/heidenber/trazo/main/docs/workflow-light.png" width="100%" alt="Ejemplo de workflow: una solicitud de compra que pasa por los carriles Requester, Procurement y Finance, con decisiones y un reintento"></a></p>
-<p align="center"><a href="https://github.com/heidenber/trazo/blob/main/docs/sequence-light.png"><img src="https://raw.githubusercontent.com/heidenber/trazo/main/docs/sequence-light.png" width="600" alt="Ejemplo de secuencia: un checkout entre comprador, storefront, API de pedidos, inventario y proveedor de pago, con fragmentos alt y loop"></a></p>
-<p align="center"><a href="https://github.com/heidenber/trazo/blob/main/docs/chen-light.png"><img src="https://raw.githubusercontent.com/heidenber/trazo/main/docs/chen-light.png" width="100%" alt="Ejemplo de Chen: una universidad con estudiantes, secciones, cursos, profesores y departamentos, sus columnas de atributos, rombos de relación y líneas dobles de participación total"></a></p>
-<p align="center"><a href="https://github.com/heidenber/trazo/blob/main/docs/state-light.png"><img src="https://raw.githubusercontent.com/heidenber/trazo/main/docs/state-light.png" width="100%" alt="Ejemplo de estados: un pedido de compra cuyo camino feliz va de Draft a Delivered en una fila, con Rejected arriba, Cancelled abajo en rojo punteado y una leyenda"></a></p>
-<p align="center"><a href="https://github.com/heidenber/trazo/blob/main/docs/class-light.png"><img src="https://raw.githubusercontent.com/heidenber/trazo/main/docs/class-light.png" width="100%" alt="Ejemplo de clases: una tienda en línea con Person, Customer, Order, OrderLine, Product, la interfaz Payment con dos implementaciones y el enum OrderStatus, con triángulos huecos, rombos, una flecha abierta, multiplicidades y una leyenda"></a></p>
+`trazo schema <type>` imprime los campos de un tipo en unas 40 líneas; `trazo example <type>` imprime un ejemplo completo. Cada tipo tiene su propia página con la descripción completa.
 
 ## Skill para agentes
 
 `skill/` trae una skill corta que le indica al agente que lea el código antes de dibujar y dibuje solo lo que encontró, cite cada parte en `source`, parta de `trazo example`, valide el JSON y corrija los errores a partir de los mensajes. trazo nunca la instala por su cuenta (no hay postinstall). Después de instalar el paquete de forma global, ejecuta un comando para tu agente, en cualquier terminal:
 
 ```sh
-trazo skill install --agent claude   # ~/.claude/skills/trazo/SKILL.md
-trazo skill install --agent pi       # ~/.pi/agent/skills/trazo/SKILL.md
-trazo skill install --agent codex    # ~/.agents/skills/trazo/SKILL.md
+trazo skill install --agent claude                   # user: ~/.claude/skills/trazo/SKILL.md
+trazo skill install --agent cursor --scope project   # project: ./.cursor/skills/trazo/SKILL.md
 ```
 
-Muestra `installed <ruta>`, o `updated <ruta>` si ya había una copia anterior; vuelve a ejecutarlo después de actualizar trazo. Son las ubicaciones documentadas de nivel de usuario de cada agente; compruébalas con la versión que uses. `skill/AGENTS.md` conserva el mismo texto como bloque de `AGENTS.md` para versiones de Codex sin skills.
+Sin `--scope` instala para el usuario (`--scope user`); `--scope project` instala bajo el directorio actual. Muestra `installed <ruta>`, o `updated <ruta>` si ya había una copia anterior; vuelve a ejecutarlo después de actualizar trazo. trazo solo copia el archivo a esa ubicación; no promete que todas las versiones de un agente la carguen, así que compruébala con la versión que uses en su documentación:
+
+| agente | ruta de usuario | ruta de proyecto | documentación oficial |
+|---|---|---|---|
+| `claude` | `~/.claude/skills/trazo/` | `.claude/skills/trazo/` | https://code.claude.com/docs/en/skills |
+| `pi` | `~/.pi/agent/skills/trazo/` | `.pi/skills/trazo/` | https://github.com/badlogic/pi-mono/blob/main/packages/coding-agent/docs/skills.md |
+| `codex` | `~/.agents/skills/trazo/` | `.agents/skills/trazo/` | https://developers.openai.com/codex/skills |
+| `cursor` | `~/.cursor/skills/trazo/` | `.cursor/skills/trazo/` | https://cursor.com/docs/context/skills |
+| `cline` | `~/.cline/skills/trazo/` | `.cline/skills/trazo/` | https://docs.cline.bot/customization/skills |
+| `copilot` | `~/.copilot/skills/trazo/` | `.github/skills/trazo/` | https://docs.github.com/en/copilot/concepts/agents/about-agent-skills |
+| `gemini` | `~/.gemini/skills/trazo/` | `.gemini/skills/trazo/` | https://geminicli.com/docs/cli/skills/ |
+| `opencode` | `~/.config/opencode/skills/trazo/` | `.opencode/skills/trazo/` | https://opencode.ai/docs/skills/ |
+
+La ruta de proyecto de `pi` (`.pi/skills`) sale de la documentación de configuración de Pi (docs/configuration.md en el paquete instalado), no de la página enlazada. Varios agentes también leen `.claude/skills` o `.agents/skills` (por ejemplo Cursor, Cline, Copilot, Gemini, OpenCode, Pi y Codex): instala para un solo agente por ámbito, o la skill puede cargarse dos veces. `skill/AGENTS.md` conserva el mismo texto como bloque de `AGENTS.md` para versiones de Codex sin skills.
 
 ## Librería
 

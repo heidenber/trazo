@@ -6,6 +6,8 @@ import { describe, expect, it } from "vitest";
 import { REFERENCE } from "../../src/cli/reference.js";
 import { make } from "../../src/index.js";
 import { validateDiagram } from "../../src/model/index.js";
+import { checkPalette } from "../../src/render/contrast.js";
+import { PALETTES } from "../../src/render/palettes.js";
 import { THEME_VARS, pageCss } from "../../src/render/theme.js";
 
 const THEMES = ["light", "dark", "lagoon", "dusk"] as const;
@@ -142,5 +144,11 @@ describe("theme contrast", () => {
       against(e, e, ["--t-bg", "--t-label-bg", "--t-group-fill"]);
     against("node stroke", "--t-node-stroke", ["--t-bg", "--t-card", "--t-group-fill"]);
     against("accent", "--t-accent", ["--t-bg", "--t-surface"]);
+  });
+});
+
+describe("checkPalette", () => {
+  it.each(THEMES)("accepts the built-in %s palette", (theme) => {
+    expect(checkPalette(PALETTES[theme], theme)).toEqual([]);
   });
 });

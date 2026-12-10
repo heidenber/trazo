@@ -170,3 +170,228 @@ describe("examples/class.json", () => {
     expect(Buffer.byteLength(first.html!)).toBeLessThan(300 * 1024);
   });
 });
+
+const componentText = readFileSync(
+  new URL("../../examples/component.json", import.meta.url),
+  "utf8",
+);
+
+describe("examples/component.json", () => {
+  it("validates with no issues", () => {
+    expect(validateDiagram(JSON.parse(componentText)).issues).toEqual([]);
+  });
+
+  it("renders the expected SVG with one port marker per interface", async () => {
+    const { diagram } = validateDiagram(JSON.parse(componentText));
+    const svg = renderSvg(await layoutDiagram(diagram!));
+    await expect(svg).toMatchFileSnapshot("../__snapshots__/component.svg");
+    expect(svg.match(/t-port-provided"/g)).toHaveLength(4);
+    expect(svg.match(/t-port-required"/g)).toHaveLength(4);
+  });
+
+  it("makes byte-identical html twice and stays small", async () => {
+    const first = await make(componentText);
+    const second = await make(componentText);
+    expect(first.ok).toBe(true);
+    expect(first.html).toBe(second.html);
+    expect(Buffer.byteLength(first.html!)).toBeLessThan(300 * 1024);
+  });
+});
+
+const deploymentText = readFileSync(
+  new URL("../../examples/deployment.json", import.meta.url),
+  "utf8",
+);
+
+describe("examples/deployment.json", () => {
+  it("validates with no issues", () => {
+    expect(validateDiagram(JSON.parse(deploymentText)).issues).toEqual([]);
+  });
+
+  it("renders the expected SVG with every container, chip and artifact", async () => {
+    const { diagram } = validateDiagram(JSON.parse(deploymentText));
+    const scene = await layoutDiagram(diagram!);
+    const svg = renderSvg(scene);
+    await expect(svg).toMatchFileSnapshot("../__snapshots__/deployment.svg");
+    // Containers app and db, each with its title and a kind chip in the header band.
+    expect(svg.match(/class="t-group t-dnode"/g)).toHaveLength(2);
+    for (const id of ["app", "db"]) {
+      const g = scene.groups.find((x) => x.id === id)!;
+      const chip = new RegExp(`data-id="${id}"[^]*?class="t-chip" x="[0-9.]+" y="([0-9.]+)"`).exec(
+        svg,
+      )!;
+      expect(Number(chip[1])).toBeCloseTo(g.y + (g.header! - 30) / 2, 1);
+    }
+    expect(svg.match(/t-icon-device"/g)).toHaveLength(3);
+    expect(svg.match(/t-icon-executionEnvironment"/g)).toHaveLength(2);
+    expect(svg.match(/class="t-text t-node-note t-artifact"/g)).toHaveLength(3);
+    for (const name of ["shop.war", "orders.jar", "orders.sql"]) expect(svg).toContain(`>${name}<`);
+  });
+
+  it("makes byte-identical html twice and stays small", async () => {
+    const first = await make(deploymentText);
+    const second = await make(deploymentText);
+    expect(first.ok).toBe(true);
+    expect(first.html).toBe(second.html);
+    expect(Buffer.byteLength(first.html!)).toBeLessThan(300 * 1024);
+  });
+});
+
+const dfdText = readFileSync(new URL("../../examples/dfd.json", import.meta.url), "utf8");
+
+describe("examples/dfd.json", () => {
+  it("validates with no issues", () => {
+    expect(validateDiagram(JSON.parse(dfdText)).issues).toEqual([]);
+  });
+
+  it("renders the expected SVG with every shape, number and the boundary", async () => {
+    const { diagram } = validateDiagram(JSON.parse(dfdText));
+    const svg = renderSvg(await layoutDiagram(diagram!));
+    await expect(svg).toMatchFileSnapshot("../__snapshots__/dfd.svg");
+    expect(svg.match(/class="t-text t-dfd-number"/g)).toHaveLength(3);
+    expect(svg.match(/class="t-node-box t-dfd-store"/g)).toHaveLength(1);
+    expect(svg.match(/class="t-group t-boundary"/g)).toHaveLength(1);
+  });
+
+  it("makes byte-identical html twice and stays small", async () => {
+    const first = await make(dfdText);
+    const second = await make(dfdText);
+    expect(first.ok).toBe(true);
+    expect(first.html).toBe(second.html);
+    expect(Buffer.byteLength(first.html!)).toBeLessThan(300 * 1024);
+  });
+});
+
+const useCaseText = readFileSync(new URL("../../examples/use-case.json", import.meta.url), "utf8");
+
+describe("examples/use-case.json", () => {
+  it("validates with no issues", () => {
+    expect(validateDiagram(JSON.parse(useCaseText)).issues).toEqual([]);
+  });
+
+  it("renders the expected SVG with its actors, use cases and boundary", async () => {
+    const { diagram } = validateDiagram(JSON.parse(useCaseText));
+    const svg = renderSvg(await layoutDiagram(diagram!));
+    await expect(svg).toMatchFileSnapshot("../__snapshots__/use-case.svg");
+    expect(svg.match(/class="t-actor-head"/g)).toHaveLength(3);
+    expect(svg.match(/<ellipse class="[^"]*t-usecase/g)).toHaveLength(5);
+    expect(svg.match(/class="t-group"/g)).toHaveLength(1);
+  });
+
+  it("makes byte-identical html twice and stays small", async () => {
+    const first = await make(useCaseText);
+    const second = await make(useCaseText);
+    expect(first.ok).toBe(true);
+    expect(first.html).toBe(second.html);
+    expect(Buffer.byteLength(first.html!)).toBeLessThan(300 * 1024);
+  });
+});
+
+const packageText = readFileSync(new URL("../../examples/package.json", import.meta.url), "utf8");
+
+describe("examples/package.json", () => {
+  it("validates with no issues", () => {
+    expect(validateDiagram(JSON.parse(packageText)).issues).toEqual([]);
+  });
+
+  it("renders the expected SVG with its folders", async () => {
+    const { diagram } = validateDiagram(JSON.parse(packageText));
+    const svg = renderSvg(await layoutDiagram(diagram!));
+    await expect(svg).toMatchFileSnapshot("../__snapshots__/package.svg");
+    expect(svg.match(/<rect class="t-pkg-tab"/g)).toHaveLength(5);
+    expect(svg.match(/<rect class="t-pkg-body"/g)).toHaveLength(5);
+  });
+
+  it("makes byte-identical html twice and stays small", async () => {
+    const first = await make(packageText);
+    const second = await make(packageText);
+    expect(first.ok).toBe(true);
+    expect(first.html).toBe(second.html);
+    expect(Buffer.byteLength(first.html!)).toBeLessThan(300 * 1024);
+  });
+});
+
+const activityText = readFileSync(new URL("../../examples/activity.json", import.meta.url), "utf8");
+
+describe("examples/activity.json", () => {
+  it("validates with no issues", () => {
+    expect(validateDiagram(JSON.parse(activityText)).issues).toEqual([]);
+  });
+
+  it("renders the expected SVG with every kind, the lanes and the legend", async () => {
+    const { diagram } = validateDiagram(JSON.parse(activityText));
+    const svg = renderSvg(await layoutDiagram(diagram!));
+    await expect(svg).toMatchFileSnapshot("../__snapshots__/activity.svg");
+    // The legend repeats one mark per kind; count the nodes only.
+    const diagramOnly = svg.slice(0, svg.indexOf('<g class="t-legend">'));
+    expect(diagramOnly.match(/class="t-node-box t-bar"/g)).toHaveLength(2);
+    expect(diagramOnly.match(/class="t-node-box t-object"/g)).toHaveLength(1);
+    expect(diagramOnly.match(/class="t-flow-final-x"/g)).toHaveLength(1);
+    expect(svg.match(/<g class="t-lane/g)).toHaveLength(2);
+    expect(svg).toContain('<g class="t-legend">');
+  });
+
+  it("makes byte-identical html twice and stays small", async () => {
+    const first = await make(activityText);
+    const second = await make(activityText);
+    expect(first.ok).toBe(true);
+    expect(first.html).toBe(second.html);
+    expect(Buffer.byteLength(first.html!)).toBeLessThan(300 * 1024);
+  });
+});
+
+const objectText = readFileSync(new URL("../../examples/object.json", import.meta.url), "utf8");
+
+describe("examples/object.json", () => {
+  it("validates with no issues", () => {
+    expect(validateDiagram(JSON.parse(objectText)).issues).toEqual([]);
+  });
+
+  it("renders the expected SVG with underlined headers, slot rows and no legend", async () => {
+    const { diagram } = validateDiagram(JSON.parse(objectText));
+    const svg = renderSvg(await layoutDiagram(diagram!));
+    await expect(svg).toMatchFileSnapshot("../__snapshots__/object.svg");
+    expect(svg.match(/class="t-text t-class-member"/g)).toHaveLength(8);
+    expect(svg).not.toContain('<g class="t-legend">');
+  });
+
+  it("makes byte-identical html twice and stays small", async () => {
+    const first = await make(objectText);
+    const second = await make(objectText);
+    expect(first.ok).toBe(true);
+    expect(first.html).toBe(second.html);
+    expect(Buffer.byteLength(first.html!)).toBeLessThan(300 * 1024);
+  });
+});
+
+const moduleGraphText = readFileSync(
+  new URL("../../examples/module-graph.json", import.meta.url),
+  "utf8",
+);
+
+describe("examples/module-graph.json", () => {
+  it("validates with only the import-cycle warning", () => {
+    const { issues } = validateDiagram(JSON.parse(moduleGraphText));
+    expect(issues.map((i) => [i.code, i.severity])).toEqual([
+      ["module-graph/import-cycle", "warning"],
+    ]);
+  });
+
+  it("renders the expected SVG: 4 cards, 2 groups, 2 cycle cards, 2 cycle edges, a two-item legend", async () => {
+    const { diagram } = validateDiagram(JSON.parse(moduleGraphText));
+    const svg = renderSvg(await layoutDiagram(diagram!));
+    await expect(svg).toMatchFileSnapshot("../__snapshots__/module-graph.svg");
+    expect(svg.match(/<g class="t-node[^"]*" data-id=/g)).toHaveLength(4);
+    expect(svg.match(/<g class="t-node[^"]*t-cycle[^"]*" data-id=/g)).toHaveLength(2);
+    expect(svg.match(/<path class="t-edge[^"]*t-cycle/g)).toHaveLength(2);
+    expect(svg).toContain('<g class="t-legend">');
+  });
+
+  it("makes byte-identical html twice and stays small", async () => {
+    const first = await make(moduleGraphText);
+    const second = await make(moduleGraphText);
+    expect(first.ok).toBe(true);
+    expect(first.html).toBe(second.html);
+    expect(Buffer.byteLength(first.html!)).toBeLessThan(300 * 1024);
+  });
+});

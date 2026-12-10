@@ -369,6 +369,7 @@ describe("erd model", () => {
       path: "tables",
       message: "41 tables",
       hint: "diagrams read best under 40 tables; consider splitting into several",
+      data: { metric: "tables", actual: 41, limit: 40 },
     });
   });
 
@@ -380,6 +381,7 @@ describe("erd model", () => {
       path: "tables[0].columns",
       message: "31 columns",
       hint: "tables read best under 30 columns; consider splitting it",
+      data: { metric: "columns", actual: 31, limit: 30 },
     });
   });
 

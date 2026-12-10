@@ -48,9 +48,25 @@ const CHEN: Partial<Record<SceneNode["shape"], Family>> = {
   multivalued: "data",
 };
 
+// Data flow diagrams: one family per kind; the legend names them Process, Data store, External entity.
+const DFD: Record<string, Family> = { process: "compute", store: "data", external: "external" };
+
+// Activity diagrams: one family per drawn kind (initial has none); the legend names them Action, Decision / merge, Fork / join, Object, Final, Flow final.
+const ACTIVITY: Record<string, Family> = {
+  action: "compute",
+  decision: "data",
+  merge: "data",
+  fork: "messaging",
+  join: "messaging",
+  object: "client",
+  final: "external",
+  "flow-final": "end",
+};
+
 // Class diagrams: the whole box takes the color of its kind.
 const CLASS: Record<string, Family> = {
   class: "compute",
+  object: "compute",
   abstract: "decision",
   interface: "messaging",
   enum: "data",
@@ -64,13 +80,21 @@ export function familyOf(scene: Scene, node: SceneNode): Family | undefined {
     case "chen":
       return CHEN[node.shape];
     case "class":
+    case "object":
       return CLASS[node.kind];
     case "state":
       return node.kind === "exception" ? "end" : node.kind === "state" ? "task" : undefined;
     case "workflow":
       return WORKFLOW[node.kind] ?? "task";
     case "sequence":
+    case "use-case":
       return SEQUENCE[node.kind] ?? "compute";
+    case "dfd":
+      return DFD[node.kind];
+    case "activity":
+      return ACTIVITY[node.kind];
+    case "component":
+    case "deployment":
     case "architecture":
       return ARCHITECTURE[node.kind] ?? "compute";
     default:

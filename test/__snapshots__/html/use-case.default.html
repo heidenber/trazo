@@ -1,0 +1,56 @@
+<title>Online shop</title>
+@page { size: 1436px 399px; margin: 24px; }
+    <h1>Online shop</h1>
+    <p class="desc" title="Who uses the online shop and for what: browsing, checking out and paying.">Who uses the online shop and for what: browsing, checking out and paying.</p>
+<svg xmlns="http://www.w3.org/2000/svg" class="diagram" viewBox="0 0 1388 323" role="img" aria-labelledby="t-title t-desc">
+<title id="t-title">Online shop</title>
+<desc id="t-desc">Who uses the online shop and for what: browsing, checking out and paying.</desc>
+<defs><marker id="t-rel-generalization" viewBox="-2 -9.5 18 19" refX="0" refY="0" markerWidth="18" markerHeight="19" markerUnits="userSpaceOnUse" orient="auto"><path class="t-relm t-relm-generalization" d="M0 -7.5L14 0L0 7.5z"/></marker><marker id="t-rel-dependency" viewBox="-12 -7 14 14" refX="0" refY="0" markerWidth="14" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto"><path class="t-relm t-relm-dependency" d="M-10 -5L0 0L-10 5"/></marker></defs>
+.t-node-inner { fill: none; }
+.t-node-rule { stroke: var(--t-node-stroke, #818694); stroke-width: 1.25; }
+.t-lane-band { fill: var(--t-lane-fill, transparent); stroke: none; }
+.t-lane-odd .t-lane-band { fill: var(--t-lane-fill-odd, #edf0f9); }
+.t-lane-header { fill: var(--t-lane-header, #e9edf5); stroke: none; }
+.t-lane-rule { stroke: var(--t-group-stroke, #d3d9ea); stroke-width: 1; }
+.t-lane-title { fill: var(--t-muted, #5a6379); }
+.t-fam-client { --t-f-fill: var(--t-fam-client-fill, #e6f9ed); --t-f-stroke: var(--t-fam-client-stroke, #259c4c); }
+.t-class-rule { fill: none; stroke: var(--t-f-stroke, #818694); stroke-opacity: 0.55; stroke-width: 1; }
+.t-class-stereo { fill: var(--t-muted, #5a6379); }
+.t-class-vis { fill: var(--t-muted, #5a6379); font-weight: 600; }
+.t-class-member { fill: var(--t-text, #151a2b); }
+.t-class-abstract .t-node-label { font-style: italic; }
+.t-class-text { fill: var(--t-text, #151a2b); paint-order: stroke; stroke: var(--t-bg, #f4f6fb); stroke-width: 3px; stroke-linejoin: round; }
+.t-rel { fill: none; stroke-width: 1.6; stroke-linecap: butt; stroke-linejoin: round; }
+.t-rel-generalization, .t-rel-realization { stroke: var(--t-edge-async, #803bce); }
+.t-rel-dependency { stroke: var(--t-edge-reply, #606e80); }
+.t-rel-realization, .t-rel-dependency { stroke-dasharray: 6 4; }
+.t-relm { fill: var(--t-bg, #f4f6fb); stroke: var(--t-edge, #1b5eda); stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; }
+.t-relm-generalization, .t-relm-realization { stroke: var(--t-edge-async, #803bce); }
+.t-relm-dependency { stroke: var(--t-edge-reply, #606e80); }
+.t-relm-composition { fill: var(--t-edge, #1b5eda); }
+.t-relm-directed, .t-relm-dependency { fill: none; }
+.t-actor-head { fill: var(--t-card, #ffffff); stroke: var(--t-text, #151a2b); stroke-width: 1.8; }
+.t-actor-body { fill: none; stroke: var(--t-text, #151a2b); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+<g class="t-group" data-id="system"><rect class="t-group-box" x="161" y="24" width="1071" height="275" rx="16"/><text class="t-text t-group-title" x="173" y="44" font-size="12" font-weight="600"><tspan x="173" dy="0">Shop</tspan></text></g>
+<path class="t-edge t-rel t-rel-association" data-from="customer" data-to="browse" d="M70.5 141.5 L178.5 158.5" data-edge="e0"/>
+<path class="t-edge t-rel t-rel-association" data-from="customer" data-to="checkout" d="M70.5 139 L645.5 94" data-edge="e1"/>
+<path class="t-edge t-rel t-rel-association" data-from="member" data-to="history" d="M70.5 244 L191 249.5" data-edge="e2"/>
+<path class="t-edge t-rel t-rel-association" data-from="bank" data-to="pay" d="M1320 71.5 L1216 88" data-edge="e3"/>
+<path class="t-edge t-rel t-rel-generalization" data-from="member" data-to="customer" d="M56.5 222 L56.5 196" marker-end="url(#t-rel-generalization)" data-edge="e4"/>
+<path class="t-edge t-rel t-rel-dependency" data-from="checkout" data-to="pay" d="M774 88 L1076 88" marker-end="url(#t-rel-dependency)" data-edge="e5"/>
+<path class="t-edge t-rel t-rel-dependency" data-from="coupon" data-to="checkout" d="M335 88 L634 88" marker-end="url(#t-rel-dependency)" data-edge="e6"/>
+<g class="t-edge-label" data-edge="e5"><rect class="t-label-bg" x="894" y="76" width="72" height="24" rx="11"/><text class="t-text t-label" x="930" y="92" font-size="12" font-weight="400" text-anchor="middle"><tspan x="930" dy="0">«include»</tspan></text></g>
+<g class="t-edge-label" data-edge="e6"><rect class="t-label-bg" x="455" y="76" width="69" height="24" rx="11"/><text class="t-text t-label" x="489.5" y="92" font-size="12" font-weight="400" text-anchor="middle"><tspan x="489.5" dy="0">«extend»</tspan></text></g>
+<g class="t-node t-fam-compute t-shape-usecase t-tint" data-id="browse" data-kind="usecase" tabindex="0"><ellipse class="t-node-box t-usecase" cx="256" cy="164" rx="79" ry="28"/><text class="t-text t-node-label" x="256" y="169" font-size="14" font-weight="600" text-anchor="middle"><tspan x="256" dy="0">Browse catalog</tspan></text></g>
+<g class="t-node t-fam-compute t-shape-usecase t-tint" data-id="checkout" data-kind="usecase" tabindex="0"><ellipse class="t-node-box t-usecase" cx="709" cy="88" rx="65" ry="28"/><text class="t-text t-node-label" x="709" y="93" font-size="14" font-weight="600" text-anchor="middle"><tspan x="709" dy="0">Check out</tspan></text></g>
+<g class="t-node t-fam-compute t-shape-usecase t-tint" data-id="pay" data-kind="usecase" tabindex="0"><ellipse class="t-node-box t-usecase" cx="1151" cy="88" rx="65" ry="28"/><text class="t-text t-node-label" x="1151" y="93" font-size="14" font-weight="600" text-anchor="middle"><tspan x="1151" dy="0">Pay</tspan></text></g>
+<g class="t-node t-fam-compute t-shape-usecase t-tint" data-id="coupon" data-kind="usecase" tabindex="0"><ellipse class="t-node-box t-usecase" cx="264" cy="88" rx="71" ry="28"/><text class="t-text t-node-label" x="264" y="93" font-size="14" font-weight="600" text-anchor="middle"><tspan x="264" dy="0">Apply coupon</tspan></text></g>
+<g class="t-node t-fam-compute t-shape-usecase t-tint" data-id="history" data-kind="usecase" tabindex="0"><desc>Members only</desc><ellipse class="t-node-box t-usecase" cx="256" cy="247.5" rx="65" ry="35.5"/><text class="t-text t-node-label" x="256" y="243.5" font-size="14" font-weight="600" text-anchor="middle"><tspan x="256" dy="0">View order</tspan><tspan x="256" dy="18.2">history</tspan></text></g>
+<g class="t-node t-fam-client t-shape-actor t-tint" data-id="customer" data-kind="actor" tabindex="0"><circle class="t-actor-head" cx="56.5" cy="126" r="7"/><path class="t-actor-body" d="M56.5 133V148M44.5 139H68.5M46.5 162L56.5 148L66.5 162"/><text class="t-text t-node-label" x="56.5" y="178" font-size="12" font-weight="600" text-anchor="middle"><tspan x="56.5" dy="0">Customer</tspan></text></g>
+<g class="t-node t-fam-client t-shape-actor t-tint" data-id="member" data-kind="actor" tabindex="0"><circle class="t-actor-head" cx="56.5" cy="230" r="7"/><path class="t-actor-body" d="M56.5 237V252M44.5 243H68.5M46.5 266L56.5 252L66.5 266"/><text class="t-text t-node-label" x="56.5" y="282" font-size="12" font-weight="600" text-anchor="middle"><tspan x="56.5" dy="0">Member</tspan></text></g>
+<g class="t-node t-fam-client t-shape-actor t-tint" data-id="bank" data-kind="actor" tabindex="0"><circle class="t-actor-head" cx="1334" cy="56" r="7"/><path class="t-actor-body" d="M1334 63V78M1322 69H1346M1324 92L1334 78L1344 92"/><text class="t-text t-node-label" x="1334" y="108" font-size="12" font-weight="600" text-anchor="middle"><tspan x="1334" dy="0">Payment</tspan><tspan x="1334" dy="15.6">provider</tspan></text></g>
+      <button type="button" role="menuitem" data-export="png1"><svg class="ui lead" viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="14" height="12" rx="2.5"/><path d="m4 14 4-4 3 3 2-2 3 3"/><circle cx="13.5" cy="7.8" r="1"/></svg><span>PNG</span><small>1388 × 323 px</small></button>
+      <button type="button" role="menuitem" data-export="png2"><svg class="ui lead" viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="14" height="12" rx="2.5"/><path d="m4 14 4-4 3 3 2-2 3 3"/><circle cx="13.5" cy="7.8" r="1"/></svg><span>PNG @2x</span><small>2776 × 646 px</small></button>
+      <button type="button" role="menuitem" data-export="png-alpha"><svg class="ui lead" viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="14" height="12" rx="2.5"/><path d="m4 14 4-4 3 3 2-2 3 3"/><circle cx="13.5" cy="7.8" r="1"/></svg><span>PNG, transparent background</span><small>2776 × 646 px</small></button>
+      <button type="button" role="menuitem" data-export="png-bw"><svg class="ui lead" viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="14" height="12" rx="2.5"/><path d="m4 14 4-4 3 3 2-2 3 3"/><circle cx="13.5" cy="7.8" r="1"/></svg><span>PNG, black and white</span><small>1388 × 323 px</small></button>
+<script type="application/json" id="trazo-source">{"type":"use-case","title":"Online shop","theme":"light","actors":[{"id":"customer","label":"Customer","uses":["browse","checkout"],"side":"left"},{"id":"member","label":"Member","uses":["history"],"side":"left","parent":"customer"},{"id":"bank","label":"Payment provider","uses":["pay"],"side":"right"}],"useCases":[{"id":"browse","label":"Browse catalog","includes":[],"extends":[]},{"id":"checkout","label":"Check out","includes":["pay"],"extends":[]},{"id":"pay","label":"Pay","includes":[],"extends":[]},{"id":"coupon","label":"Apply coupon","includes":[],"extends":["checkout"]},{"id":"history","label":"View order history","includes":[],"extends":[],"note":"Members only"}],"description":"Who uses the online shop and for what: browsing, checking out and paying.","system":"Shop"}</script>

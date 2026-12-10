@@ -5,8 +5,16 @@ import type { Diagram } from "../model/index.js";
 import type { Scene } from "../scene.js";
 import { layoutArchitecture } from "./architecture.js";
 import { layoutChen } from "./chen.js";
+import { layoutComponent } from "./component.js";
 import { layoutClass } from "./class.js";
+import { layoutDeployment } from "./deployment.js";
 import { layoutErd } from "./erd.js";
+import { layoutActivity } from "./activity.js";
+import { layoutDfd } from "./dfd.js";
+import { layoutModuleGraph } from "./module-graph.js";
+import { layoutObject } from "./object.js";
+import { layoutPackage } from "./package.js";
+import { layoutUseCase } from "./use-case.js";
 import { addLegend } from "./legend.js";
 import { layoutSequence } from "./sequence.js";
 import { layoutState } from "./state.js";
@@ -18,7 +26,16 @@ async function layoutScene(diagram: Diagram): Promise<Scene> {
   if (diagram.type === "chen") return layoutChen(diagram);
   if (diagram.type === "sequence") return layoutSequence(diagram);
   if (diagram.type === "erd") return layoutErd(diagram);
-  return diagram.type === "workflow" ? layoutWorkflow(diagram) : layoutArchitecture(diagram);
+  if (diagram.type === "component") return layoutComponent(diagram);
+  if (diagram.type === "deployment") return layoutDeployment(diagram);
+  if (diagram.type === "use-case") return layoutUseCase(diagram);
+  if (diagram.type === "package") return layoutPackage(diagram);
+  if (diagram.type === "dfd") return layoutDfd(diagram);
+  if (diagram.type === "activity") return layoutActivity(diagram);
+  if (diagram.type === "object") return layoutObject(diagram);
+  if (diagram.type === "module-graph") return layoutModuleGraph(diagram);
+  if (diagram.type === "workflow") return layoutWorkflow(diagram);
+  return layoutArchitecture(diagram);
 }
 
 /** Lays the diagram out, then adds the legend, the one step every type shares. */
