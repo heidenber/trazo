@@ -1,0 +1,22 @@
+{
+  "type": "module-graph",
+  "title": "Shop imports",
+  "description": "Which module imports which; orders and billing import each other.",
+  "direction": "down",
+  "modules": [
+    { "id": "web", "label": "web/app", "imports": ["orders", "util"], "group": "ui" },
+    { "id": "orders", "label": "domain/orders", "imports": ["billing", "util"], "group": "domain" },
+    {
+      "id": "billing",
+      "label": "domain/billing",
+      "imports": ["orders", "util"],
+      "note": "Reads order totals",
+      "group": "domain"
+    },
+    { "id": "util", "label": "shared/util" }
+  ],
+  "groups": [
+    { "id": "ui", "label": "UI" },
+    { "id": "domain", "label": "Domain" }
+  ]
+}

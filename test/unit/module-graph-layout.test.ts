@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Heidenber Palacio Garzón
 
+import { textWidth } from "../../src/text/measure.js";
 import { describe, expect, it } from "vitest";
 import { checkGeometry } from "../../src/check/geometry.js";
 import { layoutModuleGraph } from "../../src/layout/module-graph.js";
@@ -69,6 +70,30 @@ function borderGap(n: Box, p: { x: number; y: number }): number {
   if (dx || dy) return Math.hypot(dx, dy);
   return Math.min(p.x - n.x, n.x + n.w - p.x, p.y - n.y, n.y + n.h - p.y);
 }
+
+describe("module-graph cards have no icon room", () => {
+  const longLabel = {
+    type: "module-graph",
+    title: "T",
+    modules: [{ id: "a", label: "src/features/checkout/payment-gateway-adapter" }],
+  };
+
+  it("starts every label and note at the normal card padding", async () => {
+    const s = await scene();
+    for (const n of s.nodes) {
+      expect(n.label.x - n.x, n.id).toBeLessThanOrEqual(14);
+      if (n.subtitle) expect(n.subtitle.x - n.x, n.id).toBeLessThanOrEqual(14);
+    }
+  });
+
+  it("trims the width: the text is padded equally on both sides", async () => {
+    const n = node(await scene(longLabel), "a");
+    const text = Math.max(...n.label.lines.map((l) => textWidth(l, n.label.size, n.label.weight)));
+    const left = n.label.x - n.x;
+    expect(n.x + n.w - (n.label.x + text) - left).toBeLessThanOrEqual(2);
+    expect(n.x + n.w - (n.label.x + text) - left).toBeGreaterThanOrEqual(-2);
+  });
+});
 
 describe("module-graph layout", () => {
   it("draws one card per module with its label and note, and one edge per import", async () => {

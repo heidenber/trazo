@@ -45,7 +45,7 @@ const ACTIVITY_LABELS: Record<string, string> = {
   end: "Flow final",
 };
 
-const STYLES: { style: SceneEdge["style"]; label: string }[] = [
+const STYLES: { style: SceneEdge["style"]; label: string; cycle?: true }[] = [
   { style: "sync", label: "Sync" },
   { style: "async", label: "Async" },
   { style: "data", label: "Data flow" },
@@ -73,10 +73,18 @@ export function addLegend(scene: Scene): Scene {
   const usedFamilies = new Set(scene.nodes.map((n) => familyOf(scene, n)));
   const usedStyles = new Set(scene.edges.map((e) => e.style));
   const families = FAMILIES.filter((f) => usedFamilies.has(f));
+  // A module graph needs a key only for the dashed cycle imports, so only when it has a cycle.
   const styles =
-    scene.type === "dfd" || scene.type === "activity"
-      ? []
-      : STYLES.filter((s) => usedStyles.has(s.style));
+    scene.type === "module-graph"
+      ? scene.edges.some((e) => e.cycle)
+        ? [
+            { style: "sync" as const, label: "Import" },
+            { style: "sync" as const, label: "Import cycle", cycle: true as const },
+          ]
+        : []
+      : scene.type === "dfd" || scene.type === "activity"
+        ? []
+        : STYLES.filter((s) => usedStyles.has(s.style));
   if (families.length <= 1 && styles.length <= 1) return scene;
 
   const entries = [
@@ -90,7 +98,11 @@ export function addLegend(scene: Scene): Scene {
           ? ACTIVITY_LABELS
           : FAMILY_LABELS)[f]!,
     })),
-    ...styles.map((s) => ({ style: s.style, label: s.label })),
+    ...styles.map((s) => ({
+      style: s.style,
+      label: s.label,
+      ...(s.cycle ? { cycle: s.cycle } : {}),
+    })),
   ];
 
   const top = scene.height + TOP_GAP;
@@ -109,7 +121,7 @@ export function addLegend(scene: Scene): Scene {
     legend.push({
       ...("family" in entry
         ? { family: entry.family, ...(entry.glyph ? { glyph: entry.glyph } : {}) }
-        : { style: entry.style }),
+        : { style: entry.style, ...(entry.cycle ? { cycle: entry.cycle } : {}) }),
       swatch: { x, y: y + (ROW_H - SWATCH_H) / 2, w: SWATCH_W, h: SWATCH_H },
       label: {
         lines: [entry.label],

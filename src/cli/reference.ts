@@ -574,6 +574,42 @@ rules
   texts must not be empty
 `;
 
+const moduleGraph = `module-graph: which module imports which, with import cycles marked.
+
+Top level
+  type         "module-graph"
+  title        text
+  description? text
+  theme?       light | dark | lagoon | dusk
+  direction?   down | right (default down)
+  modules      module[], at least 1
+  groups?      group[]: one level of layers or folders
+
+module
+  id           unique name; letters, digits, _ . -
+  label?       text shown on the card (default: the id)
+  imports?     module ids this module imports; the arrow runs from the importer to the imported module
+  group?       group id: the module is drawn inside that group
+  note?        text under the label (up to 3 lines)
+  source?      "path/file.ts:line"
+
+group
+  id           unique name, also unique among modules
+  label?       text shown on the group box (default: the id)
+
+defaults: theme light, direction down; a legend (Import, Import cycle) appears only when there is a cycle
+
+rules
+  imports and group name existing modules and groups
+  a module that imports itself is an error
+  modules that import each other (a cycle) warn once per cycle; the diagram is still drawn, with the cycle modules
+  and imports heavier and the imports dashed
+  the same import twice warns
+  more than 60 modules warns: split the diagram by area
+  for nested folders and «import» kinds use package; for running services use architecture
+  texts must not be empty
+`;
+
 export const REFERENCE: Record<(typeof DIAGRAM_TYPES)[number], string> = {
   architecture,
   workflow,
@@ -589,4 +625,5 @@ export const REFERENCE: Record<(typeof DIAGRAM_TYPES)[number], string> = {
   dfd,
   activity,
   object,
+  "module-graph": moduleGraph,
 };

@@ -182,6 +182,16 @@ export const STATE_CSS = `
 export const OBJECT_CSS = `
 ${UNDERLINE_CSS}`;
 
+/**
+ * Appended only to module graphs, after the legend rules: modules and imports in an import cycle are
+ * heavier and the imports dashed, so the cue survives grayscale (no warning color exists in the roles).
+ */
+export const MODULE_GRAPH_CSS = `
+.t-node.t-cycle .t-node-box { stroke: var(--t-text, ${B.text}); stroke-width: 2.4; }
+.t-edge.t-cycle { stroke-dasharray: 7 4; stroke-width: 2.4; }
+.t-legend-item.t-cycle .t-legend-line { stroke-dasharray: 7 4; stroke-width: 2.4; }
+`;
+
 export const CLASS_CSS = `
 .t-class-rule { fill: none; stroke: var(--t-f-stroke, ${B["node-stroke"]}); stroke-opacity: 0.55; stroke-width: 1; }
 .t-class-stereo { fill: var(--t-muted, ${B.muted}); }

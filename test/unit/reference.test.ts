@@ -12,6 +12,7 @@ import { classSchema } from "../../src/model/class.js";
 import { componentSchema } from "../../src/model/component.js";
 import { deploymentSchema } from "../../src/model/deployment.js";
 import { objectSchema } from "../../src/model/object.js";
+import { moduleGraphSchema } from "../../src/model/module-graph.js";
 import { activitySchema } from "../../src/model/activity.js";
 import { dfdSchema } from "../../src/model/dfd.js";
 import { erdSchema } from "../../src/model/erd.js";
@@ -38,6 +39,7 @@ const SCHEMAS: Record<DiagramType, z.ZodType> = {
   dfd: dfdSchema,
   activity: activitySchema,
   object: objectSchema,
+  "module-graph": moduleGraphSchema,
 };
 
 // ---------------------------------------------------------------------------
@@ -667,6 +669,10 @@ describe("examples still match the reference", () => {
     const raw: unknown = JSON.parse(
       readFileSync(new URL(`../../examples/${type}.json`, import.meta.url), "utf8"),
     );
-    expect(validateDiagram(raw).issues).toEqual([]);
+    // The module-graph example shows an import cycle, which is a warning by design.
+    const issues = validateDiagram(raw).issues.filter(
+      (i) => i.code !== "module-graph/import-cycle",
+    );
+    expect(issues).toEqual([]);
   });
 });
