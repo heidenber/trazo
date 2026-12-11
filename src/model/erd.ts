@@ -64,6 +64,9 @@ export interface Erd {
 const MARKS = ["pk", "fk", "unique", "null"] as const;
 type Mark = (typeof MARKS)[number];
 
+// "nullable" is the word people write for the null mark; it is the same mark under another name.
+const MARK_ALIASES: Readonly<Record<string, Mark>> = { nullable: "null" };
+
 export interface ParsedColumn {
   name: string;
   type: string;
@@ -90,8 +93,11 @@ export function splitRef(ref: string): { table: string; column: string } | undef
   return { table: ref.slice(0, dot), column: ref.slice(dot + 1) };
 }
 
-function isMark(word: string): word is Mark {
-  return (MARKS as readonly string[]).includes(word);
+/** The mark a word names, or undefined when it names none. Aliases read as their mark. */
+function markOf(word: string): Mark | undefined {
+  const lower = word.toLowerCase();
+  if ((MARKS as readonly string[]).includes(lower)) return lower as Mark;
+  return MARK_ALIASES[lower];
 }
 
 // "uniq" is two edits from "unique", more than didYouMean allows, so a
@@ -123,7 +129,7 @@ export function parseColumn(text: string): ColumnResult {
   const name = words[0]!;
   let i = 1;
   const typeWords: string[] = [];
-  while (i < words.length && !isMark(words[i]!.toLowerCase())) typeWords.push(words[i++]!);
+  while (i < words.length && markOf(words[i]!) === undefined) typeWords.push(words[i++]!);
 
   // A typo'd mark right after the type ("text uniq") would otherwise be
   // swallowed as part of the type. The first type word is never checked.
@@ -149,8 +155,8 @@ export function parseColumn(text: string): ColumnResult {
   const seen = new Set<Mark>();
   while (i < words.length) {
     const word = words[i++]!;
-    const mark = word.toLowerCase();
-    if (!isMark(mark))
+    const mark = markOf(word);
+    if (mark === undefined)
       return fail("column/unknown-mark", `unknown mark "${word}" in ${quoted}`, markHint(word));
     if (seen.has(mark))
       return fail(
@@ -164,7 +170,7 @@ export function parseColumn(text: string): ColumnResult {
     else if (mark === "null") column.nullable = true;
     else {
       const target = words[i];
-      if (target === undefined || isMark(target.toLowerCase())) {
+      if (target === undefined || markOf(target) !== undefined) {
         return fail(
           "column/fk-target",
           `fk needs a target in ${quoted}`,
