@@ -5,6 +5,7 @@ import type { ThemeName } from "../model/common.js";
 import { LOGO_DARK, LOGO_LIGHT } from "./brand.js";
 import { PALETTES, type Palette } from "./palettes.js";
 import { escapeXml } from "./svg.js";
+import { CREDIT_STRIP } from "./viewer.js";
 
 /** Largest JSON source, in bytes, that is embedded in the page for "Copy JSON source". */
 export const SOURCE_CAP = 64 * 1024;
@@ -104,8 +105,11 @@ function themeMenu(current: ThemeName, palettes: Record<ThemeName, Palette>): st
 
 /** The header and toolbar, the stage with its viewer-only panels, and the two menus. */
 export function chromeHtml(c: ChromeInput): string {
+  // PNG exports carry the credit strip below the diagram, so the sizes count it.
+  const h = c.height + CREDIT_STRIP;
   const w1 = px(c.width);
-  const h1 = px(c.height);
+  const h1 = px(h);
+  const at2x = `${px(c.width * 2)} × ${px(h * 2)} px`;
   const json =
     c.source === undefined
       ? exportItem("copy-json", "braces", "Copy JSON source", "too large to embed", " disabled")
@@ -151,8 +155,8 @@ ${c.svg}
   <div role="menu" aria-label="Export formats">
     <div role="group" aria-label="Image"><span class="gt">Image</span>
       ${exportItem("png1", "image", "PNG", `${w1} × ${h1} px`)}
-      ${exportItem("png2", "image", "PNG @2x", `${w1 * 2} × ${h1 * 2} px`)}
-      ${exportItem("png-alpha", "image", "PNG, transparent background", `${w1 * 2} × ${h1 * 2} px`)}
+      ${exportItem("png2", "image", "PNG @2x", at2x)}
+      ${exportItem("png-alpha", "image", "PNG, transparent background", at2x)}
     </div>
     <div role="group" aria-label="Vector and print"><span class="gt">Vector and print</span>
       ${exportItem("svg", "vector", "SVG, self-contained", "vector")}

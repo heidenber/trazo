@@ -197,6 +197,19 @@ describe("export menu", () => {
     expect(html).toMatch(/data-export="png2"[\s\S]*?<small>\d+ × \d+ px<\/small>/);
   });
 
+  it("states the size the PNG export writes, credit strip included", () => {
+    const w = Math.round(scene.width);
+    const h = Math.round(scene.height + CREDIT_STRIP);
+    const label = (id: string) =>
+      new RegExp(`data-export="${id}"[\\s\\S]*?<small>([^<]*)</small>`).exec(html)?.[1];
+    expect(label("png1")).toBe(`${w} × ${h} px`);
+    expect(label("png-bw")).toBe(`${w} × ${h} px`);
+    expect(label("png2")).toBe(
+      `${Math.round(scene.width * 2)} × ${Math.round((scene.height + CREDIT_STRIP) * 2)} px`,
+    );
+    expect(label("png-alpha")).toBe(label("png2"));
+  });
+
   it("feature-detects the clipboard and reports failures without throwing", () => {
     expect(VIEWER_SCRIPT).toContain("navigator.clipboard");
     expect(VIEWER_SCRIPT).toContain("ClipboardItem");
