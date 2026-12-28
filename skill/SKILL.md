@@ -1,10 +1,10 @@
 ---
 name: trazo
-description: Use when the user asks for a software diagram (architecture, workflow, data model/entity-relationship (ERD, Chen), sequence, state, class, UML component/package/deployment/use-case/activity/object, DFD, module-graph...) or an interactive HTML diagram. trazo turns semantic JSON into HTML.
+description: Use when the user asks for a software diagram (architecture, UML, data model/entity-relationship (ERD, Chen), process, workflow, sequence, hierarchy/org chart, module graph...) or an interactive HTML diagram. trazo turns semantic JSON into HTML.
 license: Apache-2.0
 ---
 
-1. Pick the type from the request: architecture, workflow, erd, sequence, chen, state, class, component, deployment, use-case, package, dfd, activity, object, module-graph. Run `trazo schema <type>`: its first line says what the type draws.
+1. Pick the family from the request: software and architecture, UML behavior, data, process, hierarchies. Run `trazo schema` for every type with what it draws, then `trazo schema <type>` for its fields.
 2. Know the content first. When the diagram describes code, read it first and draw only what you found; never add parts that only sound likely. Keep one level of detail per diagram (services or modules, not both). If the request does not say what to cover and the code does not settle it, ask the user.
 3. Run `trazo example <type> > diagram.json` and edit that file. Work in the current directory, not in this skill's folder; in a repository, keep it under docs/diagrams/ so it can be regenerated when the code changes. Read the rest of `trazo schema <type>` when you need a field the example does not show.
 4. Never write positions, sizes or colors. Describe the content with `label`, `kind`, `note` and `source`; layout is automatic. A `note` is shown under the label (up to 3 lines), so use it for the one short fact that explains a part. Set `source` to the "path/file.ts:line" each part comes from, so the user can verify it.

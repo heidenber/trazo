@@ -611,6 +611,39 @@ rules
   texts must not be empty
 `;
 
+const orgChart = `org-chart: who reports to whom, as a tree of cards with optional dotted-line relations.
+
+Top level
+  type         "org-chart"
+  title        text
+  description? text
+  theme?       light | dark | lagoon | dusk
+  direction?   down | right (default down)
+  root         person: the top of the chart, with its reports nested in children
+  dotted?      dotted[]: relations outside the reporting lines
+
+person
+  id           unique name; letters, digits, _ . -
+  name         text shown on the card
+  title?       job title, shown muted under the name (up to 3 lines)
+  note?        text shown on hover
+  children?    person[]: the people who report to this one, in drawing order
+
+dotted
+  from         person id
+  to           person id
+  label?       text on the line
+
+defaults: theme light, direction down; no legend; dotted lines are dashed and run beside the chart
+
+rules
+  ids are unique across the whole tree
+  dotted from and to name existing people; a line from a person to themselves is an error
+  a dotted line between a person and their own manager or report warns: it repeats a reporting line
+  more than 8 levels deep warns once; more than 60 people warns: draw one chart per department
+  texts must not be empty
+`;
+
 export const REFERENCE: Record<(typeof DIAGRAM_TYPES)[number], string> = {
   architecture,
   workflow,
@@ -627,4 +660,5 @@ export const REFERENCE: Record<(typeof DIAGRAM_TYPES)[number], string> = {
   activity,
   object,
   "module-graph": moduleGraph,
+  "org-chart": orgChart,
 };

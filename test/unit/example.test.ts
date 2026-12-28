@@ -395,3 +395,46 @@ describe("examples/module-graph.json", () => {
     expect(Buffer.byteLength(first.html!)).toBeLessThan(300 * 1024);
   });
 });
+
+const orgChartText = readFileSync(
+  new URL("../../examples/org-chart.json", import.meta.url),
+  "utf8",
+);
+
+describe("examples/org-chart.json", () => {
+  it("has 6 to 10 people and one dotted line", () => {
+    const raw = JSON.parse(orgChartText);
+    let people = 0;
+    const count = (p: { children?: unknown[] }): void => {
+      people++;
+      (p.children ?? []).forEach((c) => count(c as { children?: unknown[] }));
+    };
+    count(raw.root);
+    expect(people).toBeGreaterThanOrEqual(6);
+    expect(people).toBeLessThanOrEqual(10);
+    expect(raw.dotted).toHaveLength(1);
+  });
+
+  it("validates with no issues", () => {
+    expect(validateDiagram(JSON.parse(orgChartText)).issues).toEqual([]);
+  });
+
+  it("renders the expected SVG: 9 cards, 8 reporting lines, 1 dotted line, no legend", async () => {
+    const { diagram } = validateDiagram(JSON.parse(orgChartText));
+    expect(diagram, "org-chart is not registered").toBeDefined();
+    const svg = renderSvg(await layoutDiagram(diagram!));
+    expect(svg.match(/<g class="t-node[^"]*" data-id=/g)).toHaveLength(9);
+    expect(svg.match(/<path class="t-edge[^"]*t-dotted/g)).toHaveLength(1);
+    expect(svg.match(/<path class="t-edge/g)).toHaveLength(9);
+    expect(svg).not.toContain('<g class="t-legend">');
+    await expect(svg).toMatchFileSnapshot("../__snapshots__/org-chart.svg");
+  });
+
+  it("makes byte-identical html twice and stays small", async () => {
+    const first = await make(orgChartText);
+    const second = await make(orgChartText);
+    expect(first.ok).toBe(true);
+    expect(first.html).toBe(second.html);
+    expect(Buffer.byteLength(first.html!)).toBeLessThan(300 * 1024);
+  });
+});

@@ -82,6 +82,8 @@ for a suggested fix.
 | `object/link-syntax` | Error | A link string cannot be read (`"order1 -- line1 : has"`), or uses a class operator or multiplicity. |
 | `object/slot-syntax` | Error | A slot is not `name = value` (`"status = PLACED"`). |
 | `object/unused` | Warning | An object is in no link, in a diagram that has links. |
+| `org-chart/dotted-redundant` | Warning | A dotted line joins a person and their own manager or report, which the reporting line already shows; the diagram is drawn anyway. |
+| `org-chart/dotted-self` | Error | A dotted line starts and ends at the same person. |
 | `package/conflicting-dependency` | Error | The same package pair is declared under two dependency kinds; the later declaration is reported. |
 | `package/dependency-cycle` | Warning | Packages depend on each other in a loop; the diagram is drawn anyway. |
 | `package/elements-on-container` | Error | A package has both `children` and `elements`; elements go in a package with no children. |
