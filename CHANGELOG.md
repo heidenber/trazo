@@ -14,6 +14,10 @@ All notable changes to trazo are listed here. The format follows [Keep a Changel
 
 - The skill names the families of diagrams instead of every type and points to `trazo schema` for the list, so it no longer grows with each new type.
 
+### Fixed
+
+- The export menu states the real PNG size: it now counts the 28 px credit strip below the diagram, so "PNG 782 × 464 px" reads "PNG 782 × 492 px" when that is what the file measures.
+
 ## [0.3.0] - 2026-12-10
 
 ### Added
