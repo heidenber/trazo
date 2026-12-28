@@ -7,6 +7,7 @@ All notable changes to trazo are listed here. The format follows [Keep a Changel
 ### Added
 
 - Diagram type `org-chart` (first of the hierarchy family): `root` is a person with `name`, optional `title` and `note`, and its reports nested in `children`; cards hang from elbow connectors, centred over their team, `direction` `down` (default) or `right`. Optional `dotted` relations (`from`, `to`, `label`) are drawn dashed beside the chart and never move a card. New codes: `org-chart/dotted-self` (error) and `org-chart/dotted-redundant` (warning); duplicate ids, `tree/deep` and `size/large` (over 60 people) apply too.
+- Diagram type `wbs` (work breakdown structure): `root` is the whole project and each element has an `id`, a `label`, an optional `note` and its parts nested in `children`. trazo computes the WBS code of every card (`1`, `1.1`, `1.2.3`, in input order; writing one is an error); work packages (elements without children) get a thin accent bar on the left. `direction` `down` (default) or `right`. Duplicate ids, `tree/deep` and `size/large` (over 60 elements) apply.
 - `trazo schema` without a type lists every diagram type with the first line of its reference (what it draws).
 - ERD columns accept `nullable` as another name for the `null` mark: `"email text nullable"` reads as `"email text null"`, and `"email text null nullable"` is reported as `column/repeated-mark`. `trazo schema erd` documents the alias.
 

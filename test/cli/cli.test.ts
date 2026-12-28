@@ -1132,7 +1132,7 @@ describe("module-graph", () => {
 
   it("names module-graph in --help", () => {
     expect(run(["--help"]).stdout).toContain(
-      "<type> is architecture, workflow, erd, sequence, chen, state, class, component, deployment, use-case, package, dfd, activity, object, module-graph or org-chart.",
+      "<type> is architecture, workflow, erd, sequence, chen, state, class, component, deployment, use-case, package, dfd, activity, object, module-graph, org-chart or wbs.",
     );
   });
 });
@@ -1189,5 +1189,53 @@ describe("trazo schema without a type lists the types", () => {
     expect(lines.map((l) => l.split(":")[0])).toEqual([...DIAGRAM_TYPES]);
     for (const type of DIAGRAM_TYPES)
       expect(lines.find((l) => l.startsWith(`${type}: `))).toBe(REFERENCE[type].split("\n")[0]);
+  });
+});
+
+describe("wbs", () => {
+  const example = () => JSON.parse(readFileSync(resolve("examples/wbs.json"), "utf8"));
+
+  it("prints the example with trazo example wbs", () => {
+    const r = run(["example", "wbs"]);
+    expect(r.code).toBe(0);
+    expect(JSON.parse(r.stdout).type).toBe("wbs");
+    expect(r.stderr).toBe("");
+  });
+
+  it("prints the reference with trazo schema wbs", () => {
+    const r = run(["schema", "wbs"]);
+    expect(r.code).toBe(0);
+    expect(r.stdout.split("\n")[0]).toMatch(/^wbs: /);
+  });
+
+  it("lists wbs in trazo schema without a type, right after org-chart", () => {
+    const lines = run(["schema"]).stdout.trimEnd().split("\n");
+    const names = lines.map((l) => l.split(":")[0]);
+    expect(names).toContain("wbs");
+    expect(names.indexOf("wbs")).toBe(names.indexOf("org-chart") + 1);
+  });
+
+  it("makes examples/wbs.json with exit 0 and writes the html with the computed codes", () => {
+    write("w.json", example());
+    const c = run(["check", "w.json"]);
+    expect(c.code).toBe(0);
+    expect(c.stderr).toBe("");
+    const r = run(["make", "w.json"]);
+    expect(r.code).toBe(0);
+    expect(r.stdout).toBe(`${join(dir, "w.html")}\n`);
+    const html = readFileSync(join(dir, "w.html"), "utf8");
+    expect(html).toContain("t-wbs-code");
+    expect(html).toContain("1.2.3");
+  });
+
+  it("rejects a duplicate id with exit 1 and writes no html", () => {
+    const broken = example();
+    broken.root.children[1].children[2].id = "front";
+    write("w.json", broken);
+    const r = run(["make", "w.json"]);
+    expect(r.code).toBe(1);
+    expect(r.stdout).toBe("");
+    expect(r.stderr).toContain('duplicate id "front"');
+    expect(existsSync(join(dir, "w.html"))).toBe(false);
   });
 });

@@ -438,3 +438,44 @@ describe("examples/org-chart.json", () => {
     expect(Buffer.byteLength(first.html!)).toBeLessThan(300 * 1024);
   });
 });
+
+const wbsText = readFileSync(new URL("../../examples/wbs.json", import.meta.url), "utf8");
+
+describe("examples/wbs.json", () => {
+  it("has 8 to 14 elements over 3 levels", () => {
+    const raw = JSON.parse(wbsText);
+    let count = 0;
+    const levels = (p: { children?: unknown[] }): number => {
+      count++;
+      return (
+        1 + Math.max(0, ...(p.children ?? []).map((c) => levels(c as { children?: unknown[] })))
+      );
+    };
+    expect(levels(raw.root)).toBe(3);
+    expect(count).toBeGreaterThanOrEqual(8);
+    expect(count).toBeLessThanOrEqual(14);
+  });
+
+  it("validates with no issues", () => {
+    expect(validateDiagram(JSON.parse(wbsText)).issues).toEqual([]);
+  });
+
+  it("renders 11 cards, 10 connectors, 7 work-package bars, no legend", async () => {
+    const { diagram } = validateDiagram(JSON.parse(wbsText));
+    expect(diagram, "wbs is not registered").toBeDefined();
+    const svg = renderSvg(await layoutDiagram(diagram!));
+    expect(svg.match(/<g class="t-node[^"]*" data-id=/g)).toHaveLength(11);
+    expect(svg.match(/<path class="t-edge/g)).toHaveLength(10);
+    expect(svg.match(/class="t-wbs-bar"/g)).toHaveLength(7);
+    expect(svg).not.toContain('<g class="t-legend">');
+    await expect(svg).toMatchFileSnapshot("../__snapshots__/wbs.svg");
+  });
+
+  it("makes byte-identical html twice and stays small", async () => {
+    const first = await make(wbsText);
+    const second = await make(wbsText);
+    expect(first.ok).toBe(true);
+    expect(first.html).toBe(second.html);
+    expect(Buffer.byteLength(first.html!)).toBeLessThan(300 * 1024);
+  });
+});

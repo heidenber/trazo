@@ -147,3 +147,30 @@ describe("org-chart pages exist before registration is checked", () => {
     expect(read(file)).toContain("trazo example org-chart");
   });
 });
+
+describe("README family Hierarchies lists wbs", () => {
+  for (const [file, family, link] of [
+    ["README.md", "Hierarchies", "docs/types/wbs.md"],
+    ["README_ES.md", "Jerarquías", "docs/types/wbs.es.md"],
+  ] as const) {
+    it(`${file} lists wbs under "${family}"`, () => {
+      let current = "";
+      let found: string | undefined;
+      for (const r of read(file)
+        .split("\n")
+        .filter((r) => r.startsWith("| "))) {
+        const cells = r.split("|").map((c) => c.trim());
+        if (cells[1]) current = cells[1];
+        if ((cells[2] ?? "").includes(`(${link})`)) found = current;
+      }
+      expect(found, `${file} has no row linking ${link}`).toBe(family);
+    });
+  }
+});
+
+describe("wbs pages exist", () => {
+  it.each(["docs/types/wbs.md", "docs/types/wbs.es.md"])("%s", (file) => {
+    expect(existsSync(join(root, file)), `${file} is missing`).toBe(true);
+    expect(read(file)).toContain("trazo example wbs");
+  });
+});
