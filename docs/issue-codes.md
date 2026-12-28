@@ -129,6 +129,7 @@ for a suggested fix.
 | `theme/color-format` | Error | A theme role value is not a `#rrggbb` hex color. |
 | `theme/contrast` | Error | A theme role override makes a pair fail WCAG AA (text 4.5:1 on fills; strokes, edges and accent 3:1). Nothing is rendered. |
 | `theme/role-unknown` | Error | A role override names a theme or role outside the closed set (themes `light`, `dark`, `lagoon`, `dusk`; roles `accent`, `bg`, `surface`, `text`, `muted`). |
+| `tree/deep` | Warning | A hierarchy is more than 8 levels deep; reported once, at the first node of the 9th level. |
 | `usecase/both-include-extend` | Error | The same pair of use cases is related by both `includes` and `extends`. |
 | `usecase/parent-cycle` | Error | Actor or use case `parent` links form a cycle; reported once, on the edge that closes it. |
 | `usecase/self-relation` | Error | A use case includes, extends or has itself as `parent`, or an actor is its own `parent`. |
