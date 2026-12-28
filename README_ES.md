@@ -118,7 +118,7 @@ npm i -g .
 |---|---|
 | `trazo make <input> [-o, --out <file>] [--theme light\|dark\|lagoon\|dusk] [--json]` | Valida, acomoda y escribe un HTML autocontenido. |
 | `trazo check <input> [--json]` | Solo valida; no escribe nada. |
-| `trazo schema <type>` | Imprime la referencia compacta de campos de un tipo de diagrama. |
+| `trazo schema [<type>]` | Imprime la referencia compacta de campos de un tipo de diagrama; sin tipo, lista cada tipo con lo que dibuja. |
 | `trazo example <type>` | Imprime un diagrama de ejemplo completo, entrada válida para `make`. |
 | `trazo doctor [--json]` | Revisa Node, `.trazo.json`, el contraste de los temas y las copias instaladas de la skill en las 16 rutas de agentes; solo lectura, sin red. Sale con 1 solo si una revisión falla. |
 | `trazo skill install --agent claude\|pi\|codex\|cursor\|cline\|copilot\|gemini\|opencode [--scope user\|project]` | Instala la skill de trazo para un agente, en tu directorio personal por defecto o en el proyecto actual con `--scope project`; si ya existe una copia, se actualiza. |
@@ -156,8 +156,9 @@ trazo example erd | trazo make - -o erd.html
 |  | [`chen`](docs/types/chen.es.md) | Entidades, atributos y relaciones de Chen, para enseñar. |
 | Proceso | [`workflow`](docs/types/workflow.es.md) | Pasos y decisiones, opcionalmente en carriles. |
 |  | [`dfd`](docs/types/dfd.es.md) | Flujo de datos: entidades externas, procesos, almacenes y los datos entre ellos. |
+| Jerarquías | [`org-chart`](docs/types/org-chart.es.md) | Quién reporta a quién, como árbol de tarjetas, con relaciones de línea punteada opcionales. |
 
-`trazo schema <type>` imprime los campos de un tipo en unas 40 líneas; `trazo example <type>` imprime un ejemplo completo. Cada tipo tiene su propia página con la descripción completa.
+`trazo schema` lista todos los tipos; `trazo schema <type>` imprime los campos de un tipo en unas 40 líneas; `trazo example <type>` imprime un ejemplo completo. Cada tipo tiene su propia página con la descripción completa.
 
 ## Skill para agentes
 

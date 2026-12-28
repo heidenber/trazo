@@ -11,6 +11,7 @@ import { buildErd, erdSchema, type Erd } from "./erd.js";
 import { buildClass, classSchema, type ClassDiagram } from "./class.js";
 import { activitySchema, buildActivity, type ActivityDiagram } from "./activity.js";
 import { buildModuleGraph, moduleGraphSchema, type ModuleGraph } from "./module-graph.js";
+import { buildOrgChart, orgChartSchema, type OrgChart } from "./org-chart.js";
 import { buildObject, objectSchema, type ObjectDiagram } from "./object.js";
 import { buildDfd, dfdSchema, type DfdDiagram } from "./dfd.js";
 import { buildPackage, packageSchema, type PackageDiagram } from "./package.js";
@@ -34,7 +35,8 @@ export type Diagram =
   | DfdDiagram
   | ActivityDiagram
   | ObjectDiagram
-  | ModuleGraph;
+  | ModuleGraph
+  | OrgChart;
 
 export const DIAGRAM_TYPES = [
   "architecture",
@@ -52,6 +54,7 @@ export const DIAGRAM_TYPES = [
   "activity",
   "object",
   "module-graph",
+  "org-chart",
 ] as const;
 
 export interface ValidationResult {
@@ -152,6 +155,12 @@ export function validateDiagram(raw: unknown): ValidationResult {
     if (!parsed.success)
       return { issues: withStartHint(fromZod(parsed.error, moduleGraphSchema), type) };
     return buildModuleGraph(parsed.data);
+  }
+  if (type === "org-chart") {
+    const parsed = orgChartSchema.safeParse(raw, { reportInput: true });
+    if (!parsed.success)
+      return { issues: withStartHint(fromZod(parsed.error, orgChartSchema), type) };
+    return buildOrgChart(parsed.data);
   }
   if (type === "workflow") {
     const parsed = workflowSchema.safeParse(raw, { reportInput: true });

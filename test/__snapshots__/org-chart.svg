@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="diagram" viewBox="0 0 817 416" role="img" aria-labelledby="t-title t-desc">
+<title id="t-title">Acme leadership</title>
+<desc id="t-desc">Who reports to whom; the data lead also works with finance (dotted line).</desc>
+<defs><marker id="t-arrowhead" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path class="t-arrow" d="M1.8 1.8L8.4 5L1.8 8.2z"/></marker><filter id="t-shadow" x="-30%" y="-40%" width="160%" height="220%" color-interpolation-filters="sRGB"><feDropShadow dx="0" dy="1" stdDeviation="1" class="t-shadow-near"/><feDropShadow dx="0" dy="6" stdDeviation="8" class="t-shadow-far"/></filter></defs>
+<style>
+.t-text { font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; font-kerning: none; font-variant-ligatures: none; font-feature-settings: "kern" 0, "liga" 0, "calt" 0; fill: var(--t-text, #151a2b); }
+.t-group-title { fill: var(--t-muted, #5a6379); }
+.t-group-box { fill: var(--t-group-fill, #edf0f9); stroke: var(--t-group-stroke, #d3d9ea); stroke-width: 1; }
+.t-node-box { fill: var(--t-card, #ffffff); stroke: var(--t-card-stroke, #dde2ee); stroke-width: 1; stroke-linejoin: round; }
+.t-tint .t-node-box { fill: var(--t-f-fill, #ffffff); stroke: var(--t-f-stroke, #818694); stroke-width: 1.5; }
+.t-tint .t-node-rule { stroke: var(--t-f-stroke, #818694); }
+.t-chip { fill: var(--t-f-fill, #edf0f9); stroke: var(--t-f-stroke, #818694); stroke-opacity: 0.35; stroke-width: 1; }
+.t-node:focus { outline: none; }
+.t-node:focus-visible .t-node-box { stroke: var(--t-accent, #4457e8); stroke-width: 2.5; }
+.t-icon { color: var(--t-f-stroke, var(--t-icon, #5a6379)); }
+.t-edge { fill: none; stroke: var(--t-edge, #1b5eda); stroke-width: 1.7; stroke-linejoin: round; stroke-linecap: round; }
+.t-edge-async { stroke: var(--t-edge-async, #803bce); }
+.t-edge-data { stroke: var(--t-edge-data, #1a9386); }
+.t-edge-reply { stroke: var(--t-edge-reply, #606e80); }
+.t-edge-async { stroke-dasharray: 6 5; }
+.t-edge-data { stroke-dasharray: 0.1 5.2; stroke-width: 2.4; }
+.t-arrow { fill: var(--t-edge, #1b5eda); stroke: var(--t-edge, #1b5eda); stroke-width: 1.4; stroke-linejoin: round; }
+.t-arrow-async { fill: var(--t-edge-async, #803bce); stroke: var(--t-edge-async, #803bce); }
+.t-arrow-data { fill: var(--t-edge-data, #1a9386); stroke: var(--t-edge-data, #1a9386); }
+.t-arrow-reply { fill: var(--t-edge-reply, #606e80); stroke: var(--t-edge-reply, #606e80); }
+.t-label-bg { fill: var(--t-label-bg, #ffffff); stroke: var(--t-border, #dde2ee); stroke-width: 1; }
+.t-label { fill: var(--t-muted, #5a6379); }
+
+.t-shadow-near { flood-color: var(--t-shadow, rgba(30, 41, 80, 0.16)); flood-opacity: 0.35; }
+.t-shadow-far { flood-color: var(--t-shadow, rgba(30, 41, 80, 0.16)); flood-opacity: 0.5; }
+
+.t-edge.t-dotted { stroke-dasharray: 2 5; }
+
+.t-node-note { fill: var(--t-muted, #5a6379); }
+</style>
+<path class="t-edge t-edge-sync" data-from="ceo" data-to="cto" d="M426 80 L426 94 Q426 104 416 104 L274 104 Q264 104 264 114 L264 128" data-edge="e0"/>
+<path class="t-edge t-edge-sync" data-from="ceo" data-to="cfo" d="M426 80 L426 94 Q426 104 436 104 L578 104 Q588 104 588 114 L588 128" data-edge="e1"/>
+<path class="t-edge t-edge-sync" data-from="cto" data-to="eng" d="M264 184 L264 198 Q264 208 254 208 L166 208 Q156 208 156 218 L156 232" data-edge="e2"/>
+<path class="t-edge t-edge-sync" data-from="cto" data-to="data" d="M264 184 L264 198 Q264 208 274 208 L362 208 Q372 208 372 218 L372 232" data-edge="e3"/>
+<path class="t-edge t-edge-sync" data-from="eng" data-to="dev1" d="M156 288 L156 302 Q156 312 146 312 L94 312 Q84 312 84 322 L84 336" data-edge="e4"/>
+<path class="t-edge t-edge-sync" data-from="eng" data-to="dev2" d="M156 288 L156 302 Q156 312 166 312 L218 312 Q228 312 228 322 L228 336" data-edge="e5"/>
+<path class="t-edge t-edge-sync" data-from="cfo" data-to="acct" d="M588 184 L588 198 Q588 208 578 208 L526 208 Q516 208 516 218 L516 232" data-edge="e6"/>
+<path class="t-edge t-edge-sync" data-from="cfo" data-to="fpa" d="M588 184 L588 198 Q588 208 598 208 L650 208 Q660 208 660 218 L660 232" data-edge="e7"/>
+<path class="t-edge t-edge-sync t-dotted" data-from="data" data-to="cfo" d="M402 288 L402 293 Q402 298 407 298 L754.5 298 Q764.5 298 764.5 288 L764.5 128 Q764.5 118 754.5 118 L626.75 118 Q625.75 118 625.75 119 L625.75 128" data-edge="d0"/>
+<g class="t-edge-label" data-edge="d0"><rect class="t-label-bg" x="736" y="196" width="57" height="24" rx="11"/><text class="t-text t-label" x="764.5" y="212" font-size="12" font-weight="400" text-anchor="middle"><tspan x="764.5" dy="0">budget</tspan></text></g>
+<g class="t-node" data-id="ceo" data-kind="person" tabindex="0"><rect class="t-node-box" x="348" y="24" width="156" height="56" rx="12" filter="url(#t-shadow)"/><text class="t-text t-node-label" x="426" y="48.5" font-size="14" font-weight="600" text-anchor="middle"><tspan x="426" dy="0">Ana Ruiz</tspan></text><text class="t-text t-node-note" x="426" y="66.5" font-size="12" font-weight="400" text-anchor="middle"><tspan x="426" dy="0">Chief Executive Officer</tspan></text></g>
+<g class="t-node" data-id="cto" data-kind="person" tabindex="0"><rect class="t-node-box" x="180" y="128" width="168" height="56" rx="12" filter="url(#t-shadow)"/><text class="t-text t-node-label" x="264" y="152.5" font-size="14" font-weight="600" text-anchor="middle"><tspan x="264" dy="0">Luis Gómez</tspan></text><text class="t-text t-node-note" x="264" y="170.5" font-size="12" font-weight="400" text-anchor="middle"><tspan x="264" dy="0">Chief Technology Officer</tspan></text></g>
+<g class="t-node" data-id="eng" data-kind="person" tabindex="0"><rect class="t-node-box" x="83" y="232" width="146" height="56" rx="12" filter="url(#t-shadow)"/><text class="t-text t-node-label" x="156" y="256.5" font-size="14" font-weight="600" text-anchor="middle"><tspan x="156" dy="0">Carla Díaz</tspan></text><text class="t-text t-node-note" x="156" y="274.5" font-size="12" font-weight="400" text-anchor="middle"><tspan x="156" dy="0">Engineering Manager</tspan></text></g>
+<g class="t-node" data-id="dev1" data-kind="person" tabindex="0"><rect class="t-node-box" x="24" y="336" width="120" height="56" rx="12" filter="url(#t-shadow)"/><text class="t-text t-node-label" x="84" y="360.5" font-size="14" font-weight="600" text-anchor="middle"><tspan x="84" dy="0">Pablo Núñez</tspan></text><text class="t-text t-node-note" x="84" y="378.5" font-size="12" font-weight="400" text-anchor="middle"><tspan x="84" dy="0">Senior Engineer</tspan></text></g>
+<g class="t-node" data-id="dev2" data-kind="person" tabindex="0"><rect class="t-node-box" x="168" y="336" width="120" height="56" rx="12" filter="url(#t-shadow)"/><text class="t-text t-node-label" x="228" y="360.5" font-size="14" font-weight="600" text-anchor="middle"><tspan x="228" dy="0">Sara Vega</tspan></text><text class="t-text t-node-note" x="228" y="378.5" font-size="12" font-weight="400" text-anchor="middle"><tspan x="228" dy="0">Engineer</tspan></text></g>
+<g class="t-node" data-id="data" data-kind="person" tabindex="0"><rect class="t-node-box" x="312" y="232" width="120" height="56" rx="12" filter="url(#t-shadow)"/><text class="t-text t-node-label" x="372" y="256.5" font-size="14" font-weight="600" text-anchor="middle"><tspan x="372" dy="0">Iván Mora</tspan></text><text class="t-text t-node-note" x="372" y="274.5" font-size="12" font-weight="400" text-anchor="middle"><tspan x="372" dy="0">Head of Data</tspan></text></g>
+<g class="t-node" data-id="cfo" data-kind="person" tabindex="0"><rect class="t-node-box" x="512.5" y="128" width="151" height="56" rx="12" filter="url(#t-shadow)"/><text class="t-text t-node-label" x="588" y="152.5" font-size="14" font-weight="600" text-anchor="middle"><tspan x="588" dy="0">Marta Soto</tspan></text><text class="t-text t-node-note" x="588" y="170.5" font-size="12" font-weight="400" text-anchor="middle"><tspan x="588" dy="0">Chief Financial Officer</tspan></text></g>
+<g class="t-node" data-id="acct" data-kind="person" tabindex="0"><rect class="t-node-box" x="456" y="232" width="120" height="56" rx="12" filter="url(#t-shadow)"/><text class="t-text t-node-label" x="516" y="256.5" font-size="14" font-weight="600" text-anchor="middle"><tspan x="516" dy="0">Tomás Rey</tspan></text><text class="t-text t-node-note" x="516" y="274.5" font-size="12" font-weight="400" text-anchor="middle"><tspan x="516" dy="0">Accountant</tspan></text></g>
+<g class="t-node" data-id="fpa" data-kind="person" tabindex="0"><rect class="t-node-box" x="600" y="232" width="120" height="56" rx="12" filter="url(#t-shadow)"/><text class="t-text t-node-label" x="660" y="256.5" font-size="14" font-weight="600" text-anchor="middle"><tspan x="660" dy="0">Elena Cruz</tspan></text><text class="t-text t-node-note" x="660" y="274.5" font-size="12" font-weight="400" text-anchor="middle"><tspan x="660" dy="0">Financial Analyst</tspan></text></g>
+</svg>

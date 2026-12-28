@@ -534,7 +534,6 @@ describe("schema", () => {
   });
 
   it.each([
-    [["schema"], "missing <type>"],
     [["schema", "erd", "x"], 'unexpected argument "x"'],
     [["schema", "erd", "--out", "a"], 'option "--out" only applies to make'],
     [["schema", "erd", "--theme", "dark"], 'option "--theme" only applies to make'],
@@ -571,7 +570,7 @@ describe("example", () => {
 
   it("lists the new commands in help and still suggests for typos", () => {
     const help = run(["--help"]).stdout;
-    expect(help).toContain("  trazo schema <type>\n");
+    expect(help).toContain("  trazo schema [<type>]\n");
     expect(help).toContain("  trazo example <type>\n");
     expect(run(["schem"])).toEqual({
       code: 2,
@@ -1133,7 +1132,62 @@ describe("module-graph", () => {
 
   it("names module-graph in --help", () => {
     expect(run(["--help"]).stdout).toContain(
-      "<type> is architecture, workflow, erd, sequence, chen, state, class, component, deployment, use-case, package, dfd, activity, object or module-graph.",
+      "<type> is architecture, workflow, erd, sequence, chen, state, class, component, deployment, use-case, package, dfd, activity, object, module-graph or org-chart.",
     );
+  });
+});
+
+describe("org-chart", () => {
+  const example = () => JSON.parse(readFileSync(resolve("examples/org-chart.json"), "utf8"));
+
+  it("prints the example with trazo example org-chart", () => {
+    const r = run(["example", "org-chart"]);
+    expect(r.code).toBe(0);
+    expect(JSON.parse(r.stdout).type).toBe("org-chart");
+    expect(r.stderr).toBe("");
+  });
+
+  it("prints the reference with trazo schema org-chart", () => {
+    const r = run(["schema", "org-chart"]);
+    expect(r.code).toBe(0);
+    expect(r.stdout.split("\n")[0]).toMatch(/^org-chart: /);
+  });
+
+  it("makes examples/org-chart.json with exit 0 and writes the html", () => {
+    write("o.json", example());
+    const c = run(["check", "o.json"]);
+    expect(c.code).toBe(0);
+    expect(c.stderr).toBe("");
+    const r = run(["make", "o.json"]);
+    expect(r.code).toBe(0);
+    expect(r.stdout).toBe(`${join(dir, "o.html")}\n`);
+    const html = readFileSync(join(dir, "o.html"), "utf8");
+    expect(html).toContain("t-dotted");
+    expect(html).toContain("Luis Gómez");
+  });
+
+  it("rejects a dotted line to an unknown person with exit 1 and writes no html", () => {
+    const broken = example();
+    broken.dotted[0].to = "cfoo";
+    write("o.json", broken);
+    const r = run(["make", "o.json"]);
+    expect(r.code).toBe(1);
+    expect(r.stdout).toBe("");
+    expect(r.stderr).toContain('unknown person "cfoo"');
+    expect(existsSync(join(dir, "o.html"))).toBe(false);
+  });
+});
+
+// D9: the skill names families and points here; the CLI gives every type with its one-line use.
+// OPEN QUESTION for the parent: `trazo schema` with no <type> is the proposed list (no new command).
+describe("trazo schema without a type lists the types", () => {
+  it("prints one line per type, in DIAGRAM_TYPES order: `<type>: <what it draws>`", () => {
+    const r = run(["schema"]);
+    expect(r.code).toBe(0);
+    expect(r.stderr).toBe("");
+    const lines = r.stdout.trimEnd().split("\n");
+    expect(lines.map((l) => l.split(":")[0])).toEqual([...DIAGRAM_TYPES]);
+    for (const type of DIAGRAM_TYPES)
+      expect(lines.find((l) => l.startsWith(`${type}: `))).toBe(REFERENCE[type].split("\n")[0]);
   });
 });

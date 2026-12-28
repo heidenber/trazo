@@ -193,6 +193,10 @@ export interface SceneEdge {
   weight?: "main" | "exception";
   /** Module-graph only: the import closes a cycle (absent otherwise). */
   cycle?: true;
+  /** Org-chart only: a dotted-line reporting relation, drawn dashed. */
+  dotted?: true;
+  /** Drawn without an arrowhead (org-chart lines). */
+  noArrow?: true;
 }
 
 export interface SceneLifeline {

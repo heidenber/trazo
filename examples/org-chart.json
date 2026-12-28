@@ -1,0 +1,40 @@
+{
+  "type": "org-chart",
+  "title": "Acme leadership",
+  "description": "Who reports to whom; the data lead also works with finance (dotted line).",
+  "direction": "down",
+  "root": {
+    "id": "ceo",
+    "name": "Ana Ruiz",
+    "title": "Chief Executive Officer",
+    "children": [
+      {
+        "id": "cto",
+        "name": "Luis Gómez",
+        "title": "Chief Technology Officer",
+        "children": [
+          {
+            "id": "eng",
+            "name": "Carla Díaz",
+            "title": "Engineering Manager",
+            "children": [
+              { "id": "dev1", "name": "Pablo Núñez", "title": "Senior Engineer" },
+              { "id": "dev2", "name": "Sara Vega", "title": "Engineer" }
+            ]
+          },
+          { "id": "data", "name": "Iván Mora", "title": "Head of Data" }
+        ]
+      },
+      {
+        "id": "cfo",
+        "name": "Marta Soto",
+        "title": "Chief Financial Officer",
+        "children": [
+          { "id": "acct", "name": "Tomás Rey", "title": "Accountant" },
+          { "id": "fpa", "name": "Elena Cruz", "title": "Financial Analyst" }
+        ]
+      }
+    ]
+  },
+  "dotted": [{ "from": "data", "to": "cfo", "label": "budget" }]
+}

@@ -118,7 +118,7 @@ npm i -g .
 |---|---|
 | `trazo make <input> [-o, --out <file>] [--theme light\|dark\|lagoon\|dusk] [--json]` | Validate, lay out and write a self-contained HTML file. |
 | `trazo check <input> [--json]` | Validate only; writes nothing. |
-| `trazo schema <type>` | Print the compact field reference for a diagram type. |
+| `trazo schema [<type>]` | Print the compact field reference for a diagram type; without a type, list every type with what it draws. |
 | `trazo example <type>` | Print a complete example diagram, valid input for `make`. |
 | `trazo doctor [--json]` | Check Node, `.trazo.json`, theme contrast and installed skill copies at the 16 agent paths; read-only, no network. Exit 1 only if a check fails. |
 | `trazo skill install --agent claude\|pi\|codex\|cursor\|cline\|copilot\|gemini\|opencode [--scope user\|project]` | Install the trazo skill for an agent, in your home directory by default or in the current project with `--scope project`; an existing copy is updated. |
@@ -156,8 +156,9 @@ trazo example erd | trazo make - -o erd.html
 |  | [`chen`](docs/types/chen.md) | Chen entities, attributes and relationships, for teaching. |
 | Process | [`workflow`](docs/types/workflow.md) | Steps and decisions, optionally in lanes. |
 |  | [`dfd`](docs/types/dfd.md) | Data flow: external entities, processes, stores and the data between them. |
+| Hierarchies | [`org-chart`](docs/types/org-chart.md) | Who reports to whom, as a tree of cards, with optional dotted-line relations. |
 
-`trazo schema <type>` prints the fields of a type in about 40 lines; `trazo example <type>` prints a complete example. Each type has its own page with the full description.
+`trazo schema` lists every type; `trazo schema <type>` prints the fields of a type in about 40 lines; `trazo example <type>` prints a complete example. Each type has its own page with the full description.
 
 ## Skill for agents
 

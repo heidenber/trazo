@@ -6,6 +6,7 @@ import { cpSync, mkdtempSync, readFileSync, writeFileSync, mkdirSync } from "nod
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
+import { DIAGRAM_TYPES } from "../../src/model/index.js";
 
 const root = resolve(__dirname, "../..");
 const read = (p: string) => readFileSync(join(root, p), "utf8").replace(/\r\n/g, "\n");
@@ -103,6 +104,48 @@ describe("skill/SKILL.md", () => {
       ) ?? [];
     expect(named.length).toBeGreaterThan(0);
     for (const c of named) expect(codes).toContain(c);
+  });
+});
+
+// D9: the skill names the families of the README table and leaves the type list to the CLI, so it
+// stops growing with every type. (Replaces the old "skill lists every type" test of docs-type-sync.)
+// Only the "Diagram types" table: the README has other tables.
+const section = (text: string) => {
+  const rest = text.slice(text.search(/\n## (Diagram types|Tipos de diagrama)\n/) + 1);
+  return rest.slice(0, rest.indexOf("\n## ", 1));
+};
+const families = (file: string) => [
+  ...new Set(
+    section(read(file))
+      .split("\n")
+      .filter((r) => r.startsWith("| ") && !r.startsWith("| Family") && !r.startsWith("| Familia"))
+      .map((r) => r.split("|")[1]!.trim())
+      .filter(Boolean),
+  ),
+];
+const named = (text: string) => DIAGRAM_TYPES.filter((t) => new RegExp(`\\b${t}\\b`).test(text));
+
+describe("skill/SKILL.md names families, not types (D9)", () => {
+  it("names every family of the README table, Hierarchies included", () => {
+    const list = families("README.md");
+    expect(list).toContain("Hierarchies");
+    for (const family of list)
+      expect(skill.body.toLowerCase(), `skill lacks family "${family}"`).toContain(
+        family.toLowerCase(),
+      );
+  });
+
+  it("does not list each type name: fewer than half appear in the body", () => {
+    expect(named(skill.body).length).toBeLessThan(DIAGRAM_TYPES.length / 2);
+  });
+
+  it("does not put new type names in the description", () => {
+    expect(skill.fields.description).not.toMatch(/module-graph|org-chart/);
+    expect(skill.fields.description).toMatch(/hierarch/i);
+  });
+
+  it("points to the CLI for the type list", () => {
+    expect(skill.body).toMatch(/`trazo schema`(?! <type>)/);
   });
 });
 

@@ -38,6 +38,7 @@ import {
   CLASS_CSS,
   OBJECT_CSS,
   MODULE_GRAPH_CSS,
+  ORG_CHART_CSS,
   USE_CASE_CSS,
   PACKAGE_CSS,
   DFD_CSS,
@@ -159,7 +160,8 @@ function edge(e: SceneEdge, seq: boolean): string {
     e.weight === "exception"
       ? EXCEPTION_HEAD
       : markerId(e.style, seq && OPEN_STYLES.includes(e.style));
-  const attrs = `class="t-edge t-edge-${e.style}${weight}${e.cycle ? " t-cycle" : ""}" data-from="${escapeXml(e.from)}" data-to="${escapeXml(e.to)}" d="${d}"`;
+  const attrs = `class="t-edge t-edge-${e.style}${weight}${e.cycle ? " t-cycle" : ""}${e.dotted ? " t-dotted" : ""}" data-from="${escapeXml(e.from)}" data-to="${escapeXml(e.to)}" d="${d}"`;
+  if (e.noArrow) return `<path ${attrs} ${id}/>`;
   if (!e.ends) return `<path ${attrs} marker-end="url(#${head})" ${id}/>`;
   const halo = EDGE_HALO ? `<path class="t-edge-halo" d="${d}" ${id}/>` : "";
   return `${halo}<path ${attrs} marker-start="url(#t-end-${e.ends.from})" marker-end="url(#t-end-${e.ends.to})" ${id}/>`;
@@ -527,6 +529,7 @@ export function renderSvg(scene: Scene): string {
       : "") +
     (scene.type === "object" ? OBJECT_CSS : "") +
     (scene.type === "module-graph" ? MODULE_GRAPH_CSS : "") +
+    (scene.edges.some((e) => e.dotted) ? ORG_CHART_CSS : "") +
     (scene.type === "use-case" ? USE_CASE_CSS : "") +
     (scene.type === "package" ? PACKAGE_CSS : "") +
     (scene.type === "dfd" ? DFD_CSS : "") +
