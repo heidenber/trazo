@@ -4,6 +4,10 @@ All notable changes to trazo are listed here. The format follows [Keep a Changel
 
 ## [Unreleased]
 
+### Added
+
+- ERD columns accept `nullable` as another name for the `null` mark: `"email text nullable"` reads as `"email text null"`, and `"email text null nullable"` is reported as `column/repeated-mark`. `trazo schema erd` documents the alias.
+
 ## [0.3.0] - 2026-12-10
 
 ### Added

@@ -111,6 +111,7 @@ table
 column, short form (a string)
   "name type [pk] [fk table.column] [unique] [null]"
   "id uuid pk"   "author_id uuid fk users.id"   "email text unique"   "bio text null"
+  "nullable" is the same mark as "null": "email text nullable" reads as "email text null"
   type is everything between the name and the first mark: "numeric(10, 2)"
   marks may come in any order, once each, in any letter case
 

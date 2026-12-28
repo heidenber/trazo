@@ -43,6 +43,17 @@ describe("parseColumn", () => {
     expect(column("id uuid pk").pk).toBe(true);
   });
 
+  it("reads nullable as the null mark", () => {
+    expect(column("email text nullable")).toEqual(column("email text null"));
+    expect(column("email text NULLABLE").nullable).toBe(true);
+    expect(column("amount numeric(10, 2) nullable").type).toBe("numeric(10, 2)");
+  });
+
+  it("counts null and nullable as one repeated mark", () => {
+    expect(error("email text null nullable").code).toBe("column/repeated-mark");
+    expect(error("email text nullable nullable").code).toBe("column/repeated-mark");
+  });
+
   it("accepts marks in any order and any case", () => {
     expect(column("a int NULL Unique FK t.id")).toEqual(column("a int fk t.id unique null"));
   });
