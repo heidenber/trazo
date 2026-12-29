@@ -161,6 +161,7 @@ trazo example erd | trazo make - -o erd.html
 |  | [`attack-tree`](docs/types/attack-tree.md) | An attacker's goal broken into sub-goals, with AND arcs and optional cost and likelihood. |
 |  | [`fault-tree`](docs/types/fault-tree.md) | A failure traced to its causes through AND, OR and XOR gates, with basic and undeveloped events and probabilities as written. |
 |  | [`decision-tree`](docs/types/decision-tree.md) | A choice, the chances after it and the outcomes they lead to, with branch labels and values as written. |
+|  | [`document-schema`](docs/types/document-schema.md) | A document and its nested objects as cards with field rows (name, type, required), plus dashed references between objects. |
 
 `trazo schema` lists every type; `trazo schema <type>` prints the fields of a type in about 40 lines; `trazo example <type>` prints a complete example. Each type has its own page with the full description.
 

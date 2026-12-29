@@ -67,6 +67,7 @@
     "attack-tree",
     "fault-tree",
     "decision-tree",
+    "document-schema",
     "use-case",
     "activity",
     "dfd",

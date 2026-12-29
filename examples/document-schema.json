@@ -1,0 +1,76 @@
+{
+  "type": "document-schema",
+  "title": "Order document",
+  "description": "An order as stored in a document database: its nested objects, the array of items and one reference.",
+  "root": {
+    "id": "order",
+    "name": "Order",
+    "fields": [
+      { "name": "_id", "type": "string", "required": true },
+      { "name": "status", "type": "string", "required": true },
+      { "name": "placedAt", "type": "datetime", "required": true },
+      { "name": "shippingTo", "type": "string", "ref": "address" },
+      { "name": "couponCode", "type": "string" },
+      { "name": "customer", "type": "object", "required": true },
+      { "name": "items", "type": "array", "required": true },
+      { "name": "payment", "type": "object" }
+    ],
+    "children": [
+      {
+        "id": "customer",
+        "name": "Customer",
+        "field": "customer",
+        "fields": [
+          { "name": "name", "type": "string", "required": true },
+          { "name": "email", "type": "string", "required": true },
+          { "name": "address", "type": "object", "required": true }
+        ],
+        "children": [
+          {
+            "id": "address",
+            "name": "Address",
+            "field": "address",
+            "fields": [
+              { "name": "street", "type": "string", "required": true },
+              { "name": "city", "type": "string", "required": true },
+              { "name": "country", "type": "string", "required": true },
+              { "name": "postalCode", "type": "string" }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "item",
+        "name": "Item",
+        "field": "items",
+        "note": "One entry per product in the array",
+        "fields": [
+          { "name": "sku", "type": "string", "required": true },
+          { "name": "quantity", "type": "int", "required": true },
+          { "name": "unitPrice", "type": "decimal", "required": true },
+          { "name": "gift", "type": "object" }
+        ],
+        "children": [
+          {
+            "id": "gift",
+            "name": "Gift wrap",
+            "field": "gift",
+            "fields": [
+              { "name": "message", "type": "string" },
+              { "name": "color", "type": "string" }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "payment",
+        "name": "Payment",
+        "field": "payment",
+        "fields": [
+          { "name": "method", "type": "string", "required": true },
+          { "name": "last4", "type": "string" }
+        ]
+      }
+    ]
+  }
+}
