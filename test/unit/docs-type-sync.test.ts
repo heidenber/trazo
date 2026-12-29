@@ -201,3 +201,30 @@ describe("attack-tree pages exist", () => {
     expect(read(file)).toContain("trazo example attack-tree");
   });
 });
+
+describe("README family Hierarchies lists fault-tree", () => {
+  for (const [file, family, link] of [
+    ["README.md", "Hierarchies", "docs/types/fault-tree.md"],
+    ["README_ES.md", "Jerarquías", "docs/types/fault-tree.es.md"],
+  ] as const) {
+    it(`${file} lists fault-tree under "${family}"`, () => {
+      let current = "";
+      let found: string | undefined;
+      for (const r of read(file)
+        .split("\n")
+        .filter((r) => r.startsWith("| "))) {
+        const cells = r.split("|").map((c) => c.trim());
+        if (cells[1]) current = cells[1];
+        if ((cells[2] ?? "").includes(`(${link})`)) found = current;
+      }
+      expect(found, `${file} has no row linking ${link}`).toBe(family);
+    });
+  }
+});
+
+describe("fault-tree pages exist", () => {
+  it.each(["docs/types/fault-tree.md", "docs/types/fault-tree.es.md"])("%s", (file) => {
+    expect(existsSync(join(root, file)), `${file} is missing`).toBe(true);
+    expect(read(file)).toContain("trazo example fault-tree");
+  });
+});

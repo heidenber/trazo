@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="diagram" viewBox="0 0 1132 482" role="img" aria-labelledby="t-title t-desc">
+<title id="t-title">Checkout unavailable</title>
+<desc id="t-desc">Fault tree for the top event &quot;checkout unavailable&quot;: three ways to get there, with the gate that combines each set of causes.</desc>
+<defs><marker id="t-arrowhead" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path class="t-arrow" d="M1.8 1.8L8.4 5L1.8 8.2z"/></marker><filter id="t-shadow" x="-30%" y="-40%" width="160%" height="220%" color-interpolation-filters="sRGB"><feDropShadow dx="0" dy="1" stdDeviation="1" class="t-shadow-near"/><feDropShadow dx="0" dy="6" stdDeviation="8" class="t-shadow-far"/></filter></defs>
+<style>
+.t-text { font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; font-kerning: none; font-variant-ligatures: none; font-feature-settings: "kern" 0, "liga" 0, "calt" 0; fill: var(--t-text, #151a2b); }
+.t-group-title { fill: var(--t-muted, #5a6379); }
+.t-group-box { fill: var(--t-group-fill, #edf0f9); stroke: var(--t-group-stroke, #d3d9ea); stroke-width: 1; }
+.t-node-box { fill: var(--t-card, #ffffff); stroke: var(--t-card-stroke, #dde2ee); stroke-width: 1; stroke-linejoin: round; }
+.t-tint .t-node-box { fill: var(--t-f-fill, #ffffff); stroke: var(--t-f-stroke, #818694); stroke-width: 1.5; }
+.t-tint .t-node-rule { stroke: var(--t-f-stroke, #818694); }
+.t-chip { fill: var(--t-f-fill, #edf0f9); stroke: var(--t-f-stroke, #818694); stroke-opacity: 0.35; stroke-width: 1; }
+.t-node:focus { outline: none; }
+.t-node:focus-visible .t-node-box { stroke: var(--t-accent, #4457e8); stroke-width: 2.5; }
+.t-icon { color: var(--t-f-stroke, var(--t-icon, #5a6379)); }
+.t-edge { fill: none; stroke: var(--t-edge, #1b5eda); stroke-width: 1.7; stroke-linejoin: round; stroke-linecap: round; }
+.t-edge-async { stroke: var(--t-edge-async, #803bce); }
+.t-edge-data { stroke: var(--t-edge-data, #1a9386); }
+.t-edge-reply { stroke: var(--t-edge-reply, #606e80); }
+.t-edge-async { stroke-dasharray: 6 5; }
+.t-edge-data { stroke-dasharray: 0.1 5.2; stroke-width: 2.4; }
+.t-arrow { fill: var(--t-edge, #1b5eda); stroke: var(--t-edge, #1b5eda); stroke-width: 1.4; stroke-linejoin: round; }
+.t-arrow-async { fill: var(--t-edge-async, #803bce); stroke: var(--t-edge-async, #803bce); }
+.t-arrow-data { fill: var(--t-edge-data, #1a9386); stroke: var(--t-edge-data, #1a9386); }
+.t-arrow-reply { fill: var(--t-edge-reply, #606e80); stroke: var(--t-edge-reply, #606e80); }
+.t-label-bg { fill: var(--t-label-bg, #ffffff); stroke: var(--t-border, #dde2ee); stroke-width: 1; }
+.t-label { fill: var(--t-muted, #5a6379); }
+
+.t-node-inner { fill: none; }
+.t-node-rule { stroke: var(--t-node-stroke, #818694); stroke-width: 1.25; }
+.t-lane-band { fill: var(--t-lane-fill, transparent); stroke: none; }
+.t-lane-odd .t-lane-band { fill: var(--t-lane-fill-odd, #edf0f9); }
+.t-lane-header { fill: var(--t-lane-header, #e9edf5); stroke: none; }
+.t-lane-rule { stroke: var(--t-group-stroke, #d3d9ea); stroke-width: 1; }
+.t-lane-title { fill: var(--t-muted, #5a6379); }
+
+.t-shadow-near { flood-color: var(--t-shadow, rgba(30, 41, 80, 0.16)); flood-opacity: 0.35; }
+.t-shadow-far { flood-color: var(--t-shadow, rgba(30, 41, 80, 0.16)); flood-opacity: 0.5; }
+
+.t-legend-label { fill: var(--t-muted, #5a6379); }
+.t-legend-item .t-legend-swatch { fill: var(--t-f-fill, #edf0f9); stroke: var(--t-f-stroke, #818694); stroke-width: 1.25; }
+.t-legend-line { fill: none; stroke: var(--t-edge, #1b5eda); stroke-width: 1.7; stroke-linecap: round; }
+.t-legend-async { stroke: var(--t-edge-async, #803bce); }
+.t-legend-data { stroke: var(--t-edge-data, #1a9386); }
+.t-legend-reply { stroke: var(--t-edge-reply, #606e80); }
+.t-legend-async { stroke-dasharray: 6 5; }
+.t-legend-data { stroke-dasharray: 0.1 5.2; stroke-width: 2.4; }
+.t-legend-reply { stroke-dasharray: 5 4; }
+
+.t-gate { fill: var(--t-card, #ffffff); stroke: var(--t-edge, #1b5eda); stroke-width: 1.7; stroke-linejoin: round; }
+
+.t-gate-xor-bar { fill: none; stroke: var(--t-edge, #1b5eda); stroke-width: 1.7; stroke-linecap: round; }
+
+.t-node-note { fill: var(--t-muted, #5a6379); }
+</style>
+<path class="t-edge t-edge-sync" data-from="checkout" data-to="payment" d="M510.5 98 L510.5 112 Q510.5 122 500.5 122 L172.75 122 Q162.75 122 162.75 132 L162.75 146" data-edge="e0"/>
+<path class="t-edge t-edge-sync" data-from="checkout" data-to="cart" d="M510.5 98 L510.5 112 Q510.5 122 500.5 122 L498.25 122 Q488.25 122 488.25 132 L488.25 146" data-edge="e1"/>
+<path class="t-edge t-edge-sync" data-from="checkout" data-to="site" d="M510.5 98 L510.5 112 Q510.5 122 520.5 122 L848.25 122 Q858.25 122 858.25 132 L858.25 146" data-edge="e2"/>
+<path class="t-edge t-edge-sync" data-from="payment" data-to="gateway" d="M162.75 229 L162.75 243 Q162.75 253 152.75 253 L89 253 Q79 253 79 263 L79 277" data-edge="e3"/>
+<path class="t-edge t-edge-sync" data-from="payment" data-to="fallback" d="M162.75 229 L162.75 243 Q162.75 253 172.75 253 L236.5 253 Q246.5 253 246.5 263 L246.5 277" data-edge="e4"/>
+<path class="t-edge t-edge-sync" data-from="cart" data-to="cache" d="M488.25 220 L488.25 243 Q488.25 253 478.25 253 L428.5 253 Q418.5 253 418.5 263 L418.5 277" data-edge="e5"/>
+<path class="t-edge t-edge-sync" data-from="cart" data-to="cartdb" d="M488.25 220 L488.25 243 Q488.25 253 498.25 253 L548 253 Q558 253 558 263 L558 277" data-edge="e6"/>
+<path class="t-edge t-edge-sync" data-from="site" data-to="dns" d="M858.25 220 L858.25 243 Q858.25 253 848.25 253 L712.5 253 Q702.5 253 702.5 263 L702.5 277" data-edge="e7"/>
+<path class="t-edge t-edge-sync" data-from="site" data-to="cert" d="M858.25 220 L858.25 245.63 Q858.25 253 850.88 253 L850.88 253 Q843.5 253 843.5 260.38 L843.5 277" data-edge="e8"/>
+<path class="t-edge t-edge-sync" data-from="site" data-to="cdn" d="M858.25 220 L858.25 243 Q858.25 253 868.25 253 L1004 253 Q1014 253 1014 263 L1014 277" data-edge="e9"/>
+<path class="t-gate t-gate-or" data-id="checkout" d="M494.5 98Q494.5 81.1 510.5 72Q526.5 81.1 526.5 98Q510.5 90.2 494.5 98z"/>
+<path class="t-gate t-gate-and" data-id="payment" d="M146.75 229L146.75 216C146.75 205.6 154.75 203 162.75 203C170.75 203 178.75 205.6 178.75 216L178.75 229z"/>
+<path class="t-gate t-gate-xor" data-id="cart" d="M472.25 215.32Q472.25 201.46 488.25 194Q504.25 201.46 504.25 215.32Q488.25 208.92 472.25 215.32z"/><path class="t-gate-xor-bar" data-id="cart" d="M472.25 220Q488.25 212.2 504.25 220"/>
+<path class="t-gate t-gate-or" data-id="site" d="M842.25 220Q842.25 203.1 858.25 194Q874.25 203.1 874.25 220Q858.25 212.2 842.25 220z"/>
+<g class="t-node" data-id="checkout" data-kind="event" tabindex="0"><rect class="t-node-box" x="425" y="24" width="171" height="48" rx="12" filter="url(#t-shadow)"/><text class="t-text t-node-label" x="510.5" y="53" font-size="14" font-weight="600" text-anchor="middle"><tspan x="510.5" dy="0">Checkout unavailable</tspan></text></g>
+<g class="t-node" data-id="payment" data-kind="event" tabindex="0"><rect class="t-node-box" x="95.25" y="146" width="135" height="57" rx="12" filter="url(#t-shadow)"/><text class="t-text t-node-label" x="163" y="170.5" font-size="14" font-weight="600" text-anchor="middle"><tspan x="163" dy="0">Payment cannot</tspan><tspan x="163" dy="18.2">complete</tspan></text></g>
+<g class="t-node t-shape-circle" data-id="gateway" data-kind="basic" tabindex="0"><circle class="t-node-box" cx="79" cy="332" r="55"/><text class="t-text t-node-label" x="79" y="310" font-size="14" font-weight="600" text-anchor="middle"><tspan x="79" dy="0">Payment</tspan><tspan x="79" dy="18.2">gateway</tspan><tspan x="79" dy="18.2">down</tspan></text><text class="t-text t-node-note" x="79" y="364.5" font-size="12" font-weight="400" text-anchor="middle"><tspan x="79" dy="0">p = 1e-3</tspan></text></g>
+<g class="t-node t-shape-diamond" data-id="fallback" data-kind="undeveloped" tabindex="0"><polygon class="t-node-box" points="246.5,277 335,321.5 246.5,366 158,321.5" filter="url(#t-shadow)"/><text class="t-text t-node-label" x="246.5" y="317.5" font-size="14" font-weight="600" text-anchor="middle"><tspan x="246.5" dy="0">No fallback</tspan><tspan x="246.5" dy="18.2">processor</tspan></text></g>
+<g class="t-node" data-id="cart" data-kind="event" tabindex="0"><rect class="t-node-box" x="412.25" y="146" width="152" height="48" rx="12" filter="url(#t-shadow)"/><text class="t-text t-node-label" x="488.5" y="175" font-size="14" font-weight="600" text-anchor="middle"><tspan x="488.5" dy="0">Cart data unusable</tspan></text></g>
+<g class="t-node t-shape-circle" data-id="cache" data-kind="basic" tabindex="0"><desc>Under memory pressure</desc><circle class="t-node-box" cx="418.5" cy="336.5" r="59.5"/><text class="t-text t-node-label" x="418.5" y="323.5" font-size="14" font-weight="600" text-anchor="middle"><tspan x="418.5" dy="0">Cache</tspan><tspan x="418.5" dy="18.2">evicted early</tspan></text><text class="t-text t-node-note" x="418.5" y="360" font-size="12" font-weight="400" text-anchor="middle"><tspan x="418.5" dy="0">p = 2e-2</tspan></text></g>
+<g class="t-node t-shape-circle" data-id="cartdb" data-kind="basic" tabindex="0"><circle class="t-node-box" cx="558" cy="333" r="56"/><text class="t-text t-node-label" x="558" y="311" font-size="14" font-weight="600" text-anchor="middle"><tspan x="558" dy="0">Cart</tspan><tspan x="558" dy="18.2">database</tspan><tspan x="558" dy="18.2">corrupt</tspan></text><text class="t-text t-node-note" x="558" y="365.5" font-size="12" font-weight="400" text-anchor="middle"><tspan x="558" dy="0">p = 1e-5</tspan></text></g>
+<g class="t-node" data-id="site" data-kind="event" tabindex="0"><rect class="t-node-box" x="789.25" y="146" width="138" height="48" rx="12" filter="url(#t-shadow)"/><text class="t-text t-node-label" x="858.5" y="175" font-size="14" font-weight="600" text-anchor="middle"><tspan x="858.5" dy="0">Site unreachable</tspan></text></g>
+<g class="t-node t-shape-circle" data-id="dns" data-kind="basic" tabindex="0"><circle class="t-node-box" cx="702.5" cy="341.5" r="64.5"/><text class="t-text t-node-label" x="702.5" y="328.5" font-size="14" font-weight="600" text-anchor="middle"><tspan x="702.5" dy="0">DNS</tspan><tspan x="702.5" dy="18.2">misconfigured</tspan></text><text class="t-text t-node-note" x="702.5" y="365" font-size="12" font-weight="400" text-anchor="middle"><tspan x="702.5" dy="0">p = 5e-4</tspan></text></g>
+<g class="t-node t-shape-circle" data-id="cert" data-kind="basic" tabindex="0"><circle class="t-node-box" cx="843.5" cy="329.5" r="52.5"/><text class="t-text t-node-label" x="843.5" y="316.5" font-size="14" font-weight="600" text-anchor="middle"><tspan x="843.5" dy="0">TLS</tspan><tspan x="843.5" dy="18.2">certificate</tspan><tspan x="843.5" dy="18.2">expired</tspan></text></g>
+<g class="t-node t-shape-diamond" data-id="cdn" data-kind="undeveloped" tabindex="0"><polygon class="t-node-box" points="1014,277 1108,305 1014,333 920,305" filter="url(#t-shadow)"/><text class="t-text t-node-label" x="1014" y="310" font-size="14" font-weight="600" text-anchor="middle"><tspan x="1014" dy="0">CDN outage</tspan></text></g>
+<g class="t-legend"><g class="t-legend-item"><path class="t-gate t-gate-and" d="M27 462L27 456C27 451.2 31.5 450 36 450C40.5 450 45 451.2 45 456L45 462z"/><text class="t-text t-legend-label" x="56" y="460.37" font-size="12" font-weight="400"><tspan x="56" dy="0">AND gate: all inputs</tspan></text></g><g class="t-legend-item"><path class="t-gate t-gate-or" d="M190.83 462Q190.83 454.2 199.83 450Q208.83 454.2 208.83 462Q199.83 458.4 190.83 462z"/><text class="t-text t-legend-label" x="219.83" y="460.37" font-size="12" font-weight="400"><tspan x="219.83" dy="0">OR gate: any input</tspan></text></g><g class="t-legend-item"><path class="t-gate t-gate-xor" d="M347.27 459.84Q347.27 453.44 356.27 450Q365.27 453.44 365.27 459.84Q356.27 456.89 347.27 459.84z"/><path class="t-gate-xor-bar" d="M347.27 462Q356.27 458.4 365.27 462"/><text class="t-text t-legend-label" x="376.27" y="460.37" font-size="12" font-weight="400"><tspan x="376.27" dy="0">XOR gate: exactly one input</tspan></text></g><g class="t-legend-item"><rect class="t-node-box" x="555.69" y="449" width="20" height="14" rx="3"/><text class="t-text t-legend-label" x="585.69" y="460.37" font-size="12" font-weight="400"><tspan x="585.69" dy="0">Event</tspan></text></g><g class="t-legend-item"><circle class="t-node-box" cx="649.66" cy="456" r="7"/><text class="t-text t-legend-label" x="669.66" y="460.37" font-size="12" font-weight="400"><tspan x="669.66" dy="0">Basic event</tspan></text></g><g class="t-legend-item"><polygon class="t-node-box" points="767.47,449 775.47,456 767.47,463 759.47,456"/><text class="t-text t-legend-label" x="787.47" y="460.37" font-size="12" font-weight="400"><tspan x="787.47" dy="0">Undeveloped event</tspan></text></g></g>
+</svg>

@@ -159,6 +159,7 @@ trazo example erd | trazo make - -o erd.html
 | Hierarchies | [`org-chart`](docs/types/org-chart.md) | Who reports to whom, as a tree of cards, with optional dotted-line relations. |
 |  | [`wbs`](docs/types/wbs.md) | A project broken down into parts and work packages, with computed codes (1.2.3). |
 |  | [`attack-tree`](docs/types/attack-tree.md) | An attacker's goal broken into sub-goals, with AND arcs and optional cost and likelihood. |
+|  | [`fault-tree`](docs/types/fault-tree.md) | A failure traced to its causes through AND, OR and XOR gates, with basic and undeveloped events and probabilities as written. |
 
 `trazo schema` lists every type; `trazo schema <type>` prints the fields of a type in about 40 lines; `trazo example <type>` prints a complete example. Each type has its own page with the full description.
 

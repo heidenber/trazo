@@ -1132,7 +1132,7 @@ describe("module-graph", () => {
 
   it("names module-graph in --help", () => {
     expect(run(["--help"]).stdout).toContain(
-      "<type> is architecture, workflow, erd, sequence, chen, state, class, component, deployment, use-case, package, dfd, activity, object, module-graph, org-chart, wbs or attack-tree.",
+      "<type> is architecture, workflow, erd, sequence, chen, state, class, component, deployment, use-case, package, dfd, activity, object, module-graph, org-chart, wbs, attack-tree or fault-tree.",
     );
   });
 });
@@ -1284,6 +1284,54 @@ describe("attack-tree", () => {
     expect(r.code).toBe(1);
     expect(r.stdout).toBe("");
     expect(r.stderr).toContain('duplicate id "phish"');
+    expect(existsSync(join(dir, "a.html"))).toBe(false);
+  });
+});
+
+describe("fault-tree", () => {
+  const example = () => JSON.parse(readFileSync(resolve("examples/fault-tree.json"), "utf8"));
+
+  it("prints the example with trazo example fault-tree", () => {
+    const r = run(["example", "fault-tree"]);
+    expect(r.code).toBe(0);
+    expect(JSON.parse(r.stdout).type).toBe("fault-tree");
+    expect(r.stderr).toBe("");
+  });
+
+  it("prints the reference with trazo schema fault-tree", () => {
+    const r = run(["schema", "fault-tree"]);
+    expect(r.code).toBe(0);
+    expect(r.stdout.split("\n")[0]).toMatch(/^fault-tree: /);
+  });
+
+  it("lists fault-tree in trazo schema without a type, right after attack-tree", () => {
+    const lines = run(["schema"]).stdout.trimEnd().split("\n");
+    const names = lines.map((l) => l.split(":")[0]);
+    expect(names).toContain("fault-tree");
+    expect(names.indexOf("fault-tree")).toBe(names.indexOf("attack-tree") + 1);
+  });
+
+  it("makes examples/fault-tree.json with exit 0 and writes the html with the gates", () => {
+    write("a.json", example());
+    const c = run(["check", "a.json"]);
+    expect(c.code).toBe(0);
+    expect(c.stderr).toBe("");
+    const r = run(["make", "a.json"]);
+    expect(r.code).toBe(0);
+    expect(r.stdout).toBe(`${join(dir, "a.html")}\n`);
+    const html = readFileSync(join(dir, "a.html"), "utf8");
+    expect(html).toContain("t-gate-xor");
+    expect(html).toContain("p = 1e-3");
+  });
+
+  it("rejects an event with children and no gate with exit 1 and writes no html", () => {
+    const broken = example();
+    delete broken.root.children[0].gate;
+    write("a.json", broken);
+    const r = run(["make", "a.json"]);
+    expect(r.code).toBe(1);
+    expect(r.stdout).toBe("");
+    expect(r.stderr).toContain('an event with children needs a "gate"');
     expect(existsSync(join(dir, "a.html"))).toBe(false);
   });
 });

@@ -761,6 +761,14 @@
                     ><span class="qn mono">attack-tree</span>
                   </button>
                 </li>
+                <li>
+                  <button type="button" class="q" data-i="18" aria-pressed="false">
+                    <span class="qt"
+                      ><span lang="en">Which faults lead to this failure?</span
+                      ><span lang="es">¿Qué fallos llevan a esta caída?</span></span
+                    ><span class="qn mono">fault-tree</span>
+                  </button>
+                </li>
               </ul>
               <div>
                 <div class="pv" id="pv0">
@@ -2217,6 +2225,86 @@
                     <span lang="en">Print a ready-made example:</span
                     ><span lang="es">Imprime un ejemplo listo para editar:</span>
                     <code>trazo example attack-tree</code>
+                  </p>
+                </div>
+                <div class="pv" id="pv18" hidden>
+                  <div class="card win">
+                    <div class="bar">
+                      <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span
+                      ><span class="mono">fault-tree</span
+                      ><span class="muted"
+                        ><span lang="en">schematic</span><span lang="es">esquema</span></span
+                      >
+                    </div>
+                    <div class="pvb">
+                      <svg
+                        class="thumb"
+                        viewBox="0 0 160 96"
+                        aria-hidden="true"
+                        xmlns="http://www.w3.org/2000/svg"
+                      >
+                        <rect
+                          class="b"
+                          x="58"
+                          y="4"
+                          width="44"
+                          height="20"
+                          rx="5"
+                          fill="var(--k1t)"
+                          stroke="var(--k1)"
+                        />
+                        <path
+                          class="b"
+                          d="M70 42V34Q70 26 80 26Q90 26 90 34V42Z"
+                          fill="var(--k1t)"
+                          stroke="var(--k1)"
+                        />
+                        <circle
+                          class="b"
+                          cx="36"
+                          cy="76"
+                          r="11"
+                          fill="var(--k1t)"
+                          stroke="var(--k1)"
+                        />
+                        <path
+                          class="b"
+                          d="M124 63L136 76L124 89L112 76Z"
+                          fill="var(--k1t)"
+                          stroke="var(--k1)"
+                        />
+                        <path class="l" d="M80 42V50M36 50H124M36 50V65M124 50V63" />
+                      </svg>
+                    </div>
+                  </div>
+                  <h3>
+                    <span lang="en">Trace a failure back to its causes.</span
+                    ><span lang="es">Rastrea una caída hasta sus causas.</span>
+                  </h3>
+                  <p class="muted">
+                    <span lang="en"
+                      >Events under each event, joined by an AND, OR or XOR gate; basic and
+                      undeveloped events get their own shapes, and probabilities show as
+                      written.</span
+                    ><span lang="es"
+                      >Eventos bajo cada evento, unidos por una puerta AND, OR o XOR; los eventos
+                      básicos y sin desarrollar tienen su propia forma, y las probabilidades se
+                      muestran tal como las escribes.</span
+                    >
+                  </p>
+                  <p class="ask">
+                    <b><span lang="en">You ask</span><span lang="es">Tú pides</span></b>
+                    <span lang="en"
+                      >“Show which faults make checkout unavailable, with the gate for each.”</span
+                    ><span lang="es"
+                      >«Muestra qué fallos dejan el pago no disponible, con la puerta de cada
+                      uno.»</span
+                    >
+                  </p>
+                  <p class="muted code-l">
+                    <span lang="en">Print a ready-made example:</span
+                    ><span lang="es">Imprime un ejemplo listo para editar:</span>
+                    <code>trazo example fault-tree</code>
                   </p>
                 </div>
               </div>

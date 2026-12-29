@@ -65,6 +65,10 @@ for a suggested fix.
 | `edge/arrow` | Error | An edge uses an unsupported arrow. |
 | `edge/duplicate` | Warning | An edge repeats an earlier edge. |
 | `edge/syntax` | Error | An edge cannot be parsed from its declaration. |
+| `fault-tree/gate-on-leaf` | Error | An event without children sets `gate`. |
+| `fault-tree/gate-required` | Error | An event with children has no `gate`. |
+| `fault-tree/leaf-with-children` | Error | A `basic` or `undeveloped` event has children. |
+| `fault-tree/root-not-event` | Error | The root is a `basic` or `undeveloped` event; the top of a fault tree must be an `event`. |
 | `fk/target-not-key` | Warning | A foreign key points to a column that is neither primary nor unique. |
 | `fk/type-mismatch` | Warning | The source and target columns of a foreign key have different types. |
 | `geometry/edge-through-node` | Warning | A routed edge crosses an unrelated node. |

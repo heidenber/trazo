@@ -528,3 +528,55 @@ describe("examples/attack-tree.json", () => {
     expect(Buffer.byteLength(first.html!)).toBeLessThan(300 * 1024);
   });
 });
+
+const faultText = readFileSync(new URL("../../examples/fault-tree.json", import.meta.url), "utf8");
+
+describe("examples/fault-tree.json", () => {
+  it("has 8 to 14 events over 3 levels, all three gates, both leaf kinds and some probabilities", () => {
+    const raw = JSON.parse(faultText);
+    let count = 0;
+    let basic = 0;
+    let undeveloped = 0;
+    let probs = 0;
+    const gates = new Set<string>();
+    const levels = (p: any): number => {
+      count++;
+      if (p.gate) gates.add(p.gate);
+      if (p.kind === "basic") basic++;
+      if (p.kind === "undeveloped") undeveloped++;
+      if (p.kind === "basic" && p.probability) probs++;
+      return 1 + Math.max(0, ...(p.children ?? []).map(levels));
+    };
+    expect(levels(raw.root)).toBe(3);
+    expect(count).toBeGreaterThanOrEqual(8);
+    expect(count).toBeLessThanOrEqual(14);
+    expect([...gates].sort()).toEqual(["and", "or", "xor"]);
+    expect(basic).toBeGreaterThanOrEqual(1);
+    expect(undeveloped).toBeGreaterThanOrEqual(1);
+    expect(probs).toBeGreaterThanOrEqual(2);
+  });
+
+  it("validates with no issues", () => {
+    expect(validateDiagram(JSON.parse(faultText)).issues).toEqual([]);
+  });
+
+  it("renders 11 events, 10 connectors, 4 gates, 4 probabilities and the legend", async () => {
+    const { diagram } = validateDiagram(JSON.parse(faultText));
+    expect(diagram, "fault-tree is not registered").toBeDefined();
+    const svg = renderSvg(await layoutDiagram(diagram!));
+    expect(svg.match(/<g class="t-node[^"]*" data-id=/g)).toHaveLength(11);
+    expect(svg.match(/<path class="t-edge/g)).toHaveLength(10);
+    expect(svg.match(/<path class="t-gate t-gate-(and|or|xor)" data-id=/g)).toHaveLength(4);
+    expect(svg.match(/class="[^"]*t-node-note/g)).toHaveLength(4);
+    expect(svg).toContain('<g class="t-legend">');
+    await expect(svg).toMatchFileSnapshot("../__snapshots__/fault-tree.svg");
+  });
+
+  it("makes byte-identical html twice and stays small", async () => {
+    const first = await make(faultText);
+    const second = await make(faultText);
+    expect(first.ok).toBe(true);
+    expect(first.html).toBe(second.html);
+    expect(Buffer.byteLength(first.html!)).toBeLessThan(300 * 1024);
+  });
+});

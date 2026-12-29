@@ -702,6 +702,41 @@ rules
   texts must not be empty
 `;
 
+const faultTree = `fault-tree: a fault tree: a top event traced to its causes; the gate under each event says how its children combine (and, or, xor).
+
+Top level
+  type         "fault-tree"
+  title        text
+  description? text
+  theme?       light | dark | lagoon | dusk
+  direction?   down | right (default down)
+  root         event: the top event, with its causes nested in children
+
+event
+  id           unique name; letters, digits, _ . -
+  label        text shown in the shape
+  kind?        event | basic | undeveloped (default event)
+  gate?        and | or | xor: how the children combine; required when there are children
+  probability? text shown as written, e.g. "1e-3"; never computed
+  note?        text shown on hover
+  children?    event[]: the causes, in drawing order
+
+defaults: theme light, direction down, kind event
+event is a rectangle with its gate symbol below it (right of it with direction right)
+basic is a circle and undeveloped is a diamond; both are leaves
+probability shows under the label as: p = 1e-3
+the legend lists only the gates and event kinds the diagram uses
+
+rules
+  ids are unique across the whole tree
+  an event with children needs a gate (fault-tree/gate-required)
+  basic and undeveloped events have no children (fault-tree/leaf-with-children)
+  gate on an event without children is an error (fault-tree/gate-on-leaf)
+  the root must be an event (fault-tree/root-not-event)
+  more than 8 levels deep warns once; more than 60 events warns: draw one tree per branch
+  texts must not be empty
+`;
+
 export const REFERENCE: Record<(typeof DIAGRAM_TYPES)[number], string> = {
   architecture,
   workflow,
@@ -721,4 +756,5 @@ export const REFERENCE: Record<(typeof DIAGRAM_TYPES)[number], string> = {
   "org-chart": orgChart,
   wbs,
   "attack-tree": attackTree,
+  "fault-tree": faultTree,
 };

@@ -65,6 +65,7 @@
     "org-chart",
     "wbs",
     "attack-tree",
+    "fault-tree",
     "use-case",
     "activity",
     "dfd",

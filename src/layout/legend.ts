@@ -52,6 +52,31 @@ const STYLES: { style: SceneEdge["style"]; label: string; cycle?: true }[] = [
   { style: "reply", label: "Reply" },
 ];
 
+const GATE_LABELS = {
+  and: "AND gate: all inputs",
+  or: "OR gate: any input",
+  xor: "XOR gate: exactly one input",
+} as const;
+const EVENT_LABELS = {
+  event: "Event",
+  basic: "Basic event",
+  undeveloped: "Undeveloped event",
+} as const;
+
+/** Fault tree legend: the gate kinds drawn, then the event kinds used. */
+function faultLegend(scene: Scene) {
+  const gates = new Set(scene.gates?.map((g) => g.gate));
+  const kinds = new Set(scene.nodes.map((n) => n.kind));
+  return [
+    ...(["and", "or", "xor"] as const)
+      .filter((g) => gates.has(g))
+      .map((g) => ({ glyph: `fault-${g}`, label: GATE_LABELS[g] })),
+    ...(["event", "basic", "undeveloped"] as const)
+      .filter((k) => kinds.has(k))
+      .map((k) => ({ glyph: `fault-${k}`, label: EVENT_LABELS[k] })),
+  ];
+}
+
 /**
  * Adds a legend below the diagram: one entry per node family and edge style the
  * scene uses, families first. Shown only when there is something to tell apart
@@ -61,6 +86,9 @@ export function addLegend(scene: Scene): Scene {
   // An attack tree explains its AND arc, and only when one is drawn.
   const attack = scene.type === "attack-tree";
   if (attack && !scene.andArcs?.length) return scene;
+  // A fault tree explains the gates and event kinds it draws, when it draws more than plain events.
+  const fault = scene.type === "fault-tree" ? faultLegend(scene) : undefined;
+  if (fault && !scene.gates?.length && scene.nodes.every((n) => n.kind === "event")) return scene;
   // An ERD has no node kinds; the family of a table is its group color, explained by the overview.
   // Chen, state and class diagrams draw their own notation legend; use case labels explain their lines.
   if (
@@ -88,30 +116,32 @@ export function addLegend(scene: Scene): Scene {
       : scene.type === "dfd" || scene.type === "activity"
         ? []
         : STYLES.filter((s) => usedStyles.has(s.style));
-  if (!attack && families.length <= 1 && styles.length <= 1) return scene;
+  if (!attack && !fault && families.length <= 1 && styles.length <= 1) return scene;
 
-  const entries = attack
-    ? [
-        { glyph: "attack-and", label: "AND: all children" },
-        { glyph: "attack-or", label: "OR: any child" },
-      ]
-    : [
-        ...families.map((f) => ({
-          family: f as string,
-          // Activity swatches draw the mark seen on the diagram (see activityGlyph).
-          ...(scene.type === "activity" ? { glyph: `activity-${f}` } : {}),
-          label: (scene.type === "dfd"
-            ? DFD_LABELS
-            : scene.type === "activity"
-              ? ACTIVITY_LABELS
-              : FAMILY_LABELS)[f]!,
-        })),
-        ...styles.map((s) => ({
-          style: s.style,
-          label: s.label,
-          ...(s.cycle ? { cycle: s.cycle } : {}),
-        })),
-      ];
+  const entries = fault
+    ? fault
+    : attack
+      ? [
+          { glyph: "attack-and", label: "AND: all children" },
+          { glyph: "attack-or", label: "OR: any child" },
+        ]
+      : [
+          ...families.map((f) => ({
+            family: f as string,
+            // Activity swatches draw the mark seen on the diagram (see activityGlyph).
+            ...(scene.type === "activity" ? { glyph: `activity-${f}` } : {}),
+            label: (scene.type === "dfd"
+              ? DFD_LABELS
+              : scene.type === "activity"
+                ? ACTIVITY_LABELS
+                : FAMILY_LABELS)[f]!,
+          })),
+          ...styles.map((s) => ({
+            style: s.style,
+            label: s.label,
+            ...(s.cycle ? { cycle: s.cycle } : {}),
+          })),
+        ];
 
   const top = scene.height + TOP_GAP;
   const right = scene.width - PAD;
