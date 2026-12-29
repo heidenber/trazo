@@ -35,6 +35,9 @@ export type NodeShape =
   | "note"
   // Fault trees: a basic event is a circle (w === h).
   | "circle"
+  // Decision trees: an outcome is a triangle pointing along the tree direction (w === h).
+  | "triangle-right"
+  | "triangle-down"
   // Chen notation: the box is the outer border, which connectors meet.
   | "entity"
   | "weak-entity"

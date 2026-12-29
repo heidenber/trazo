@@ -580,3 +580,56 @@ describe("examples/fault-tree.json", () => {
     expect(Buffer.byteLength(first.html!)).toBeLessThan(300 * 1024);
   });
 });
+
+const decisionText = readFileSync(
+  new URL("../../examples/decision-tree.json", import.meta.url),
+  "utf8",
+);
+
+describe("examples/decision-tree.json", () => {
+  it("has 8 to 14 nodes over 3 levels, all three kinds, branch labels and outcome values", () => {
+    const raw = JSON.parse(decisionText);
+    let count = 0;
+    let edges = 0;
+    let values = 0;
+    const kinds = new Set<string>();
+    const levels = (p: any): number => {
+      count++;
+      kinds.add(p.kind);
+      if (p.edge) edges++;
+      if (p.kind === "outcome" && p.value) values++;
+      return 1 + Math.max(0, ...(p.children ?? []).map(levels));
+    };
+    expect(raw.root.kind).toBe("decision");
+    expect(levels(raw.root)).toBe(3);
+    expect(count).toBeGreaterThanOrEqual(8);
+    expect(count).toBeLessThanOrEqual(14);
+    expect([...kinds].sort()).toEqual(["chance", "decision", "outcome"]);
+    expect(edges).toBe(count - 1);
+    expect(values).toBeGreaterThanOrEqual(3);
+  });
+
+  it("validates with no issues", () => {
+    expect(validateDiagram(JSON.parse(decisionText)).issues).toEqual([]);
+  });
+
+  it("renders 9 nodes, 8 connectors, 8 branch labels, 6 values and the legend", async () => {
+    const { diagram } = validateDiagram(JSON.parse(decisionText));
+    expect(diagram, "decision-tree is not registered").toBeDefined();
+    const svg = renderSvg(await layoutDiagram(diagram!));
+    expect(svg.match(/<g class="t-node[^"]*" data-id=/g)).toHaveLength(9);
+    expect(svg.match(/<path class="t-edge/g)).toHaveLength(8);
+    expect(svg.match(/<g class="t-edge-label"/g)).toHaveLength(8);
+    expect(svg.match(/class="[^"]*t-node-note/g)).toHaveLength(6);
+    expect(svg).toContain('<g class="t-legend">');
+    await expect(svg).toMatchFileSnapshot("../__snapshots__/decision-tree.svg");
+  });
+
+  it("makes byte-identical html twice and stays small", async () => {
+    const first = await make(decisionText);
+    const second = await make(decisionText);
+    expect(first.ok).toBe(true);
+    expect(first.html).toBe(second.html);
+    expect(Buffer.byteLength(first.html!)).toBeLessThan(300 * 1024);
+  });
+});

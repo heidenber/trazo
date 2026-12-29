@@ -1132,7 +1132,7 @@ describe("module-graph", () => {
 
   it("names module-graph in --help", () => {
     expect(run(["--help"]).stdout).toContain(
-      "<type> is architecture, workflow, erd, sequence, chen, state, class, component, deployment, use-case, package, dfd, activity, object, module-graph, org-chart, wbs, attack-tree or fault-tree.",
+      "<type> is architecture, workflow, erd, sequence, chen, state, class, component, deployment, use-case, package, dfd, activity, object, module-graph, org-chart, wbs, attack-tree, fault-tree or decision-tree.",
     );
   });
 });
@@ -1332,6 +1332,55 @@ describe("fault-tree", () => {
     expect(r.code).toBe(1);
     expect(r.stdout).toBe("");
     expect(r.stderr).toContain('an event with children needs a "gate"');
+    expect(existsSync(join(dir, "a.html"))).toBe(false);
+  });
+});
+
+describe("decision-tree", () => {
+  const example = () => JSON.parse(readFileSync(resolve("examples/decision-tree.json"), "utf8"));
+
+  it("prints the example with trazo example decision-tree", () => {
+    const r = run(["example", "decision-tree"]);
+    expect(r.code).toBe(0);
+    expect(JSON.parse(r.stdout).type).toBe("decision-tree");
+    expect(r.stderr).toBe("");
+  });
+
+  it("prints the reference with trazo schema decision-tree", () => {
+    const r = run(["schema", "decision-tree"]);
+    expect(r.code).toBe(0);
+    expect(r.stdout.split("\n")[0]).toMatch(/^decision-tree: /);
+  });
+
+  it("lists decision-tree in trazo schema without a type, right after fault-tree", () => {
+    const lines = run(["schema"]).stdout.trimEnd().split("\n");
+    const names = lines.map((l) => l.split(":")[0]);
+    expect(names).toContain("decision-tree");
+    expect(names.indexOf("decision-tree")).toBe(names.indexOf("fault-tree") + 1);
+  });
+
+  it("makes examples/decision-tree.json with exit 0 and writes the html with the branches", () => {
+    write("a.json", example());
+    const c = run(["check", "a.json"]);
+    expect(c.code).toBe(0);
+    expect(c.stderr).toBe("");
+    const r = run(["make", "a.json"]);
+    expect(r.code).toBe(0);
+    expect(r.stdout).toBe(`${join(dir, "a.html")}\n`);
+    const html = readFileSync(join(dir, "a.html"), "utf8");
+    expect(html).toContain("t-shape-triangle-right");
+    expect(html).toContain("p = 0.5");
+    expect(html).toContain("+$900k");
+  });
+
+  it("rejects a decision with no branches with exit 1 and writes no html", () => {
+    const broken = example();
+    delete broken.root.children[1].children;
+    write("a.json", broken);
+    const r = run(["make", "a.json"]);
+    expect(r.code).toBe(1);
+    expect(r.stdout).toBe("");
+    expect(r.stderr).toContain('a "decision" needs branches');
     expect(existsSync(join(dir, "a.html"))).toBe(false);
   });
 });

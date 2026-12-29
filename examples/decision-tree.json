@@ -1,0 +1,34 @@
+{
+  "type": "decision-tree",
+  "title": "Launch the product now?",
+  "description": "Launch now, wait a quarter or cancel. Probabilities and values are estimates, shown as written.",
+  "root": {
+    "id": "launch",
+    "kind": "decision",
+    "label": "Launch the product now?",
+    "children": [
+      {
+        "id": "now",
+        "kind": "chance",
+        "edge": "Launch now",
+        "label": "Market reaction",
+        "children": [
+          { "id": "strong", "kind": "outcome", "edge": "p = 0.5", "label": "Strong sales", "value": "+$900k" },
+          { "id": "modest", "kind": "outcome", "edge": "p = 0.3", "label": "Modest sales", "value": "+$250k" },
+          { "id": "weak", "kind": "outcome", "edge": "p = 0.2", "label": "Weak sales", "value": "-$300k" }
+        ]
+      },
+      {
+        "id": "wait",
+        "kind": "decision",
+        "edge": "Wait a quarter",
+        "label": "Add the missing features?",
+        "children": [
+          { "id": "features", "kind": "outcome", "edge": "Build them", "label": "Polished launch", "value": "+$450k" },
+          { "id": "asis", "kind": "outcome", "edge": "Ship as is", "label": "Late launch", "value": "+$200k" }
+        ]
+      },
+      { "id": "cancel", "kind": "outcome", "edge": "Cancel", "label": "Project cancelled", "value": "-$50k", "note": "Sunk costs only" }
+    ]
+  }
+}

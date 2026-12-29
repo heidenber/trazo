@@ -138,6 +138,24 @@ export function shapeMarkup(shape: NodeShape, b: Box, header = 0): string {
       return rect(b, cls, CLASS_RADIUS);
     case "circle":
       return circle(b, cls);
+    case "triangle-right":
+    case "triangle-down": {
+      const r = b.x + b.w;
+      const d = b.y + b.h;
+      const pts =
+        shape === "triangle-right"
+          ? [
+              [b.x, b.y],
+              [r, b.y + b.h / 2],
+              [b.x, d],
+            ]
+          : [
+              [b.x, b.y],
+              [r, b.y],
+              [b.x + b.w / 2, d],
+            ];
+      return `<polygon class="${cls}" points="${pts.map(([x, y]) => `${num(x!)},${num(y!)}`).join(" ")}"/>`;
+    }
     case "initial":
       return circle(b, "t-state-initial");
     case "final":

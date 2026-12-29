@@ -278,6 +278,14 @@ describe("geometry/text-overflow", () => {
     ]);
   });
 
+  it("skips an outcome triangle: its label is drawn outside the mark", () => {
+    const n: SceneNode = {
+      ...node("a", 0, 0, 28, 28, "A very long label indeed"),
+      shape: "triangle-right",
+    };
+    expect(checkGeometry(scene({ nodes: [n] }))).toEqual([]);
+  });
+
   it("accepts a label that fits and skips erd tables", () => {
     const table: SceneNode = {
       ...node("t", 300, 0, 20, 40, "A very long table name"),
