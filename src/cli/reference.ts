@@ -813,6 +813,31 @@ rules
   texts must not be empty
 `;
 
+const mindMap = `mind-map: a central topic with branches on both sides.
+
+Top level
+  type         "mind-map"
+  title        text
+  description? text
+  theme?       light | dark | lagoon | dusk
+  root         topic: the central topic, with the branches in children
+
+topic
+  id           unique name; letters, digits, _ . -
+  label        text
+  note?        text shown on hover
+  children?    topic[]
+
+defaults: theme light, no children
+the branches of the root are split between the right and the left side by their number of leaves, in input order
+each first-level branch and its subtopics share one colour, taken in input order; there is no direction and no legend
+
+rules
+  ids are unique across the whole tree
+  more than 8 levels deep warns once; more than 40 topics warns: draw one map per branch
+  texts must not be empty
+`;
+
 export const REFERENCE: Record<(typeof DIAGRAM_TYPES)[number], string> = {
   architecture,
   workflow,
@@ -835,4 +860,5 @@ export const REFERENCE: Record<(typeof DIAGRAM_TYPES)[number], string> = {
   "fault-tree": faultTree,
   "decision-tree": decisionTree,
   "document-schema": documentSchema,
+  "mind-map": mindMap,
 };

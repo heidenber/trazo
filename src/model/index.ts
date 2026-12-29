@@ -20,6 +20,7 @@ import {
   documentSchemaSchema,
   type DocumentSchema,
 } from "./document-schema.js";
+import { buildMindMap, mindMapSchema, type MindMap } from "./mind-map.js";
 import { buildOrgChart, orgChartSchema, type OrgChart } from "./org-chart.js";
 import { buildObject, objectSchema, type ObjectDiagram } from "./object.js";
 import { buildDfd, dfdSchema, type DfdDiagram } from "./dfd.js";
@@ -50,7 +51,8 @@ export type Diagram =
   | AttackTree
   | FaultTree
   | DecisionTree
-  | DocumentSchema;
+  | DocumentSchema
+  | MindMap;
 
 export const DIAGRAM_TYPES = [
   "architecture",
@@ -74,6 +76,7 @@ export const DIAGRAM_TYPES = [
   "fault-tree",
   "decision-tree",
   "document-schema",
+  "mind-map",
 ] as const;
 
 export interface ValidationResult {
@@ -197,6 +200,12 @@ export function validateDiagram(raw: unknown): ValidationResult {
     if (!parsed.success)
       return { issues: withStartHint(fromZod(parsed.error, documentSchemaSchema), type) };
     return buildDocumentSchema(parsed.data);
+  }
+  if (type === "mind-map") {
+    const parsed = mindMapSchema.safeParse(raw, { reportInput: true });
+    if (!parsed.success)
+      return { issues: withStartHint(fromZod(parsed.error, mindMapSchema), type) };
+    return buildMindMap(parsed.data);
   }
   if (type === "decision-tree") {
     const parsed = decisionTreeSchema.safeParse(raw, { reportInput: true });

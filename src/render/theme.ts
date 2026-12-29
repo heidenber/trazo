@@ -182,6 +182,16 @@ export const STATE_CSS = `
 export const OBJECT_CSS = `
 ${UNDERLINE_CSS}`;
 
+/** Appended only to mind maps: a branch is a smooth line in the colour of its family. */
+export const MIND_MAP_CSS = `
+.t-edge-curve { fill: none; stroke-width: 2; }
+${(["compute", "data", "messaging", "client", "external"] as const)
+  .map(
+    (f) => `.t-edge-curve.t-fam-${f} { stroke: var(--t-fam-${f}-stroke, ${FALLBACK.fam[f][0]}); }`,
+  )
+  .join("\n")}
+`;
+
 /** Appended only to work breakdown structures: the code is muted, a work package has a left bar. */
 export const WBS_CSS = `
 .t-wbs-code { fill: var(--t-muted, ${B.muted}); }

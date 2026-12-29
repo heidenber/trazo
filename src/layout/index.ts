@@ -17,6 +17,7 @@ import { layoutAttackTree } from "./attack-tree.js";
 import { layoutFaultTree } from "./fault-tree.js";
 import { layoutDecisionTree } from "./decision-tree.js";
 import { layoutDocumentSchema } from "./document-schema.js";
+import { layoutMindMap } from "./mind-map.js";
 import { layoutOrgChart } from "./org-chart.js";
 import { layoutObject } from "./object.js";
 import { layoutPackage } from "./package.js";
@@ -46,6 +47,7 @@ async function layoutScene(diagram: Diagram): Promise<Scene> {
   if (diagram.type === "fault-tree") return layoutFaultTree(diagram);
   if (diagram.type === "decision-tree") return layoutDecisionTree(diagram);
   if (diagram.type === "document-schema") return layoutDocumentSchema(diagram);
+  if (diagram.type === "mind-map") return layoutMindMap(diagram);
   if (diagram.type === "workflow") return layoutWorkflow(diagram);
   return layoutArchitecture(diagram);
 }

@@ -19,6 +19,7 @@ import { attackTreeSchema } from "../../src/model/attack-tree.js";
 import { faultTreeSchema } from "../../src/model/fault-tree.js";
 import { decisionTreeSchema } from "../../src/model/decision-tree.js";
 import { documentSchemaSchema } from "../../src/model/document-schema.js";
+import { mindMapSchema } from "../../src/model/mind-map.js";
 import { activitySchema } from "../../src/model/activity.js";
 import { dfdSchema } from "../../src/model/dfd.js";
 import { erdSchema } from "../../src/model/erd.js";
@@ -52,6 +53,7 @@ const SCHEMAS: Record<DiagramType, z.ZodType> = {
   "fault-tree": faultTreeSchema,
   "decision-tree": decisionTreeSchema,
   "document-schema": documentSchemaSchema,
+  "mind-map": mindMapSchema,
 };
 
 // ---------------------------------------------------------------------------

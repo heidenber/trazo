@@ -690,3 +690,45 @@ describe("examples/document-schema.json", () => {
     expect(Buffer.byteLength(first.html!)).toBeLessThan(300 * 1024);
   });
 });
+
+const mindMapText = readFileSync(new URL("../../examples/mind-map.json", import.meta.url), "utf8");
+
+describe("examples/mind-map.json", () => {
+  it("has 5 to 6 first-level branches, 2 to 3 levels below the root and 16 to 24 topics", () => {
+    const raw = JSON.parse(mindMapText);
+    let count = 0;
+    const levels = (p: any): number => {
+      count++;
+      return 1 + Math.max(0, ...(p.children ?? []).map(levels));
+    };
+    const below = levels(raw.root) - 1;
+    expect(raw.root.children.length).toBeGreaterThanOrEqual(5);
+    expect(raw.root.children.length).toBeLessThanOrEqual(6);
+    expect(below).toBeGreaterThanOrEqual(2);
+    expect(below).toBeLessThanOrEqual(3);
+    expect(count).toBeGreaterThanOrEqual(16);
+    expect(count).toBeLessThanOrEqual(24);
+  });
+
+  it("validates with no issues", () => {
+    expect(validateDiagram(JSON.parse(mindMapText)).issues).toEqual([]);
+  });
+
+  it("renders 23 topics and 22 curved branches, with no legend", async () => {
+    const { diagram } = validateDiagram(JSON.parse(mindMapText));
+    expect(diagram, "mind-map is not registered").toBeDefined();
+    const svg = renderSvg(await layoutDiagram(diagram!));
+    expect(svg.match(/<g class="t-node[^"]*" data-id=/g)).toHaveLength(23);
+    expect(svg.match(/<path class="t-edge[^"]*"/g)).toHaveLength(22);
+    expect(svg).not.toContain('<g class="t-legend">');
+    await expect(svg).toMatchFileSnapshot("../__snapshots__/mind-map.svg");
+  });
+
+  it("makes byte-identical html twice and stays small", async () => {
+    const first = await make(mindMapText);
+    const second = await make(mindMapText);
+    expect(first.ok).toBe(true);
+    expect(first.html).toBe(second.html);
+    expect(Buffer.byteLength(first.html!)).toBeLessThan(300 * 1024);
+  });
+});
