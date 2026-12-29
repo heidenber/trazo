@@ -1132,7 +1132,7 @@ describe("module-graph", () => {
 
   it("names module-graph in --help", () => {
     expect(run(["--help"]).stdout).toContain(
-      "<type> is architecture, workflow, erd, sequence, chen, state, class, component, deployment, use-case, package, dfd, activity, object, module-graph, org-chart, wbs, attack-tree, fault-tree, decision-tree or document-schema.",
+      "<type> is architecture, workflow, erd, sequence, chen, state, class, component, deployment, use-case, package, dfd, activity, object, module-graph, org-chart, wbs, attack-tree, fault-tree, decision-tree, document-schema or mind-map.",
     );
   });
 });
@@ -1431,6 +1431,57 @@ describe("document-schema", () => {
     expect(r.code).toBe(1);
     expect(r.stdout).toBe("");
     expect(r.stderr).toContain('"order" has no field "nope"');
+    expect(existsSync(join(dir, "a.html"))).toBe(false);
+  });
+});
+
+describe("mind-map", () => {
+  const example = () => JSON.parse(readFileSync(resolve("examples/mind-map.json"), "utf8"));
+
+  it("prints the example with trazo example mind-map", () => {
+    const r = run(["example", "mind-map"]);
+    expect(r.code).toBe(0);
+    expect(JSON.parse(r.stdout).type).toBe("mind-map");
+    expect(r.stderr).toBe("");
+  });
+
+  it("prints the reference with trazo schema mind-map", () => {
+    const r = run(["schema", "mind-map"]);
+    expect(r.code).toBe(0);
+    expect(r.stdout.split("\n")[0]).toMatch(/^mind-map: /);
+  });
+
+  it("lists mind-map in trazo schema without a type, right after document-schema", () => {
+    const names = run(["schema"])
+      .stdout.trimEnd()
+      .split("\n")
+      .map((l) => l.split(":")[0]);
+    expect(names).toContain("mind-map");
+    expect(names.indexOf("mind-map")).toBe(names.indexOf("document-schema") + 1);
+  });
+
+  it("makes examples/mind-map.json with exit 0 and writes curved branches and no legend", () => {
+    write("a.json", example());
+    const c = run(["check", "a.json"]);
+    expect(c.code).toBe(0);
+    expect(c.stderr).toBe("");
+    const r = run(["make", "a.json"]);
+    expect(r.code).toBe(0);
+    expect(r.stdout).toBe(`${join(dir, "a.html")}\n`);
+    const html = readFileSync(join(dir, "a.html"), "utf8");
+    expect(html).toContain("t-shape-pill");
+    expect(html).toContain("Launch plan");
+    expect(html).not.toContain('<g class="t-legend">');
+  });
+
+  it("rejects a duplicate topic id with exit 1 and writes no html", () => {
+    const broken = example();
+    broken.root.children[1].id = broken.root.children[0].id;
+    write("a.json", broken);
+    const r = run(["make", "a.json"]);
+    expect(r.code).toBe(1);
+    expect(r.stdout).toBe("");
+    expect(r.stderr).toContain(`duplicate id "${broken.root.children[0].id}"`);
     expect(existsSync(join(dir, "a.html"))).toBe(false);
   });
 });

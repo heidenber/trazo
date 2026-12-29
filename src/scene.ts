@@ -204,6 +204,10 @@ export interface SceneEdge {
   dotted?: true;
   /** Drawn without an arrowhead (org-chart lines). */
   noArrow?: true;
+  /** Mind-map only: `points` are one cubic Bézier (start, two control points, end). */
+  curve?: true;
+  /** Mind-map only: family tint of the branch the connector belongs to. */
+  family?: string;
 }
 
 export interface SceneLifeline {

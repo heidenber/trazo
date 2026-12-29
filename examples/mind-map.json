@@ -1,0 +1,68 @@
+{
+  "type": "mind-map",
+  "title": "Launch plan",
+  "description": "Mind map of a product launch: six branches around the central topic.",
+  "root": {
+    "id": "launch",
+    "label": "Launch plan",
+    "children": [
+      {
+        "id": "audience",
+        "label": "Audience",
+        "children": [
+          { "id": "segments", "label": "Segments" },
+          { "id": "personas", "label": "Personas", "note": "Three personas from the interviews" }
+        ]
+      },
+      {
+        "id": "message",
+        "label": "Message",
+        "children": [
+          { "id": "value", "label": "Value proposition" },
+          { "id": "tone", "label": "Tone of voice" },
+          { "id": "proof", "label": "Proof points" }
+        ]
+      },
+      {
+        "id": "channels",
+        "label": "Channels",
+        "children": [
+          { "id": "email", "label": "Email" },
+          {
+            "id": "social",
+            "label": "Social media",
+            "children": [
+              { "id": "video", "label": "Short videos" },
+              { "id": "posts", "label": "Posts" }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "content",
+        "label": "Content",
+        "children": [
+          { "id": "blog", "label": "Blog posts" },
+          { "id": "demo", "label": "Demo video" }
+        ]
+      },
+      {
+        "id": "timeline",
+        "label": "Timeline",
+        "children": [
+          { "id": "teaser", "label": "Teaser" },
+          { "id": "launchday", "label": "Launch day" },
+          { "id": "followup", "label": "Follow-up" }
+        ]
+      },
+      {
+        "id": "metrics",
+        "label": "Metrics",
+        "children": [
+          { "id": "signups", "label": "Sign-ups" },
+          { "id": "feedback", "label": "Feedback" }
+        ]
+      }
+    ]
+  }
+}

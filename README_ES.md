@@ -162,6 +162,7 @@ trazo example erd | trazo make - -o erd.html
 |  | [`fault-tree`](docs/types/fault-tree.es.md) | Una caída rastreada hasta sus causas con puertas AND, OR y XOR, con eventos básicos y sin desarrollar y probabilidades tal como las escribes. |
 |  | [`decision-tree`](docs/types/decision-tree.es.md) | Una decisión, los azares que le siguen y los resultados a los que llevan, con etiquetas de rama y valores tal como los escribes. |
 |  | [`document-schema`](docs/types/document-schema.es.md) | Un documento y sus objetos anidados como tarjetas con filas de campos (nombre, tipo, obligatorio), más referencias discontinuas entre objetos. |
+|  | [`mind-map`](docs/types/mind-map.es.md) | Un tema central con ramas a ambos lados, como curvas suaves de color, un color por rama. |
 
 `trazo schema` lista todos los tipos; `trazo schema <type>` imprime los campos de un tipo en unas 40 líneas; `trazo example <type>` imprime un ejemplo completo. Cada tipo tiene su propia página con la descripción completa.
 

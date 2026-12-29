@@ -282,3 +282,30 @@ describe("document-schema pages exist", () => {
     expect(read(file)).toContain("trazo example document-schema");
   });
 });
+
+describe("README family Hierarchies lists mind-map", () => {
+  for (const [file, family, link] of [
+    ["README.md", "Hierarchies", "docs/types/mind-map.md"],
+    ["README_ES.md", "Jerarquías", "docs/types/mind-map.es.md"],
+  ] as const) {
+    it(`${file} lists mind-map under "${family}"`, () => {
+      let current = "";
+      let found: string | undefined;
+      for (const r of read(file)
+        .split("\n")
+        .filter((r) => r.startsWith("| "))) {
+        const cells = r.split("|").map((c) => c.trim());
+        if (cells[1]) current = cells[1];
+        if ((cells[2] ?? "").includes(`(${link})`)) found = current;
+      }
+      expect(found, `${file} has no row linking ${link}`).toBe(family);
+    });
+  }
+});
+
+describe("mind-map pages exist", () => {
+  it.each(["docs/types/mind-map.md", "docs/types/mind-map.es.md"])("%s", (file) => {
+    expect(existsSync(join(root, file)), `${file} is missing`).toBe(true);
+    expect(read(file)).toContain("trazo example mind-map");
+  });
+});

@@ -5,6 +5,7 @@ import type {
   Box,
   EdgeEnd,
   Scene,
+  Point,
   SceneLegendItem,
   SceneLifeline,
   SceneEdge,
@@ -43,6 +44,7 @@ import {
   MODULE_GRAPH_CSS,
   ORG_CHART_CSS,
   WBS_CSS,
+  MIND_MAP_CSS,
   ATTACK_TREE_CSS,
   FAULT_TREE_CSS,
   FAULT_TREE_XOR_CSS,
@@ -160,15 +162,19 @@ const EXCEPTION_HEAD = "t-arrowhead-exception";
 const arrowClass = (style: SceneEdge["style"]) =>
   style === "sync" ? "t-arrow" : `t-arrow t-arrow-${style}`;
 
+/** One cubic Bézier: start, two control points, end. */
+const curveData = ([a, b, c, d]: Point[]) =>
+  `M${num(a!.x)} ${num(a!.y)} C${num(b!.x)} ${num(b!.y)} ${num(c!.x)} ${num(c!.y)} ${num(d!.x)} ${num(d!.y)}`;
+
 function edge(e: SceneEdge, seq: boolean): string {
-  const d = pathData(e.points, undefined, e.ends !== undefined);
+  const d = e.curve ? curveData(e.points) : pathData(e.points, undefined, e.ends !== undefined);
   const id = `data-edge="${escapeXml(e.id)}"`;
   const weight = e.weight === undefined ? "" : ` t-st-${e.weight === "main" ? "main" : "exc"}`;
   const head =
     e.weight === "exception"
       ? EXCEPTION_HEAD
       : markerId(e.style, seq && OPEN_STYLES.includes(e.style));
-  const attrs = `class="t-edge t-edge-${e.style}${weight}${e.cycle ? " t-cycle" : ""}${e.dotted ? " t-dotted" : ""}" data-from="${escapeXml(e.from)}" data-to="${escapeXml(e.to)}" d="${d}"`;
+  const attrs = `class="t-edge t-edge-${e.style}${weight}${e.cycle ? " t-cycle" : ""}${e.dotted ? " t-dotted" : ""}${e.curve ? " t-edge-curve" : ""}${e.family ? ` t-fam-${escapeXml(e.family)}` : ""}" data-from="${escapeXml(e.from)}" data-to="${escapeXml(e.to)}" d="${d}"`;
   if (e.noArrow) return `<path ${attrs} ${id}/>`;
   if (!e.ends) return `<path ${attrs} marker-end="url(#${head})" ${id}/>`;
   const halo = EDGE_HALO ? `<path class="t-edge-halo" d="${d}" ${id}/>` : "";
@@ -545,6 +551,7 @@ export function renderSvg(scene: Scene): string {
     (scene.type === "module-graph" ? MODULE_GRAPH_CSS : "") +
     (scene.edges.some((e) => e.dotted) ? ORG_CHART_CSS : "") +
     (scene.type === "wbs" ? WBS_CSS : "") +
+    (scene.type === "mind-map" ? MIND_MAP_CSS : "") +
     (scene.type === "attack-tree" ? ATTACK_TREE_CSS : "") +
     (scene.type === "fault-tree" ? FAULT_TREE_CSS : "") +
     (scene.type === "decision-tree" ? DECISION_TREE_CSS : "") +
