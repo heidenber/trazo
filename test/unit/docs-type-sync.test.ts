@@ -255,3 +255,30 @@ describe("decision-tree pages exist", () => {
     expect(read(file)).toContain("trazo example decision-tree");
   });
 });
+
+describe("README family Hierarchies lists document-schema", () => {
+  for (const [file, family, link] of [
+    ["README.md", "Hierarchies", "docs/types/document-schema.md"],
+    ["README_ES.md", "Jerarquías", "docs/types/document-schema.es.md"],
+  ] as const) {
+    it(`${file} lists document-schema under "${family}"`, () => {
+      let current = "";
+      let found: string | undefined;
+      for (const r of read(file)
+        .split("\n")
+        .filter((r) => r.startsWith("| "))) {
+        const cells = r.split("|").map((c) => c.trim());
+        if (cells[1]) current = cells[1];
+        if ((cells[2] ?? "").includes(`(${link})`)) found = current;
+      }
+      expect(found, `${file} has no row linking ${link}`).toBe(family);
+    });
+  }
+});
+
+describe("document-schema pages exist", () => {
+  it.each(["docs/types/document-schema.md", "docs/types/document-schema.es.md"])("%s", (file) => {
+    expect(existsSync(join(root, file)), `${file} is missing`).toBe(true);
+    expect(read(file)).toContain("trazo example document-schema");
+  });
+});

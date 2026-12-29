@@ -633,3 +633,60 @@ describe("examples/decision-tree.json", () => {
     expect(Buffer.byteLength(first.html!)).toBeLessThan(300 * 1024);
   });
 });
+
+const documentText = readFileSync(
+  new URL("../../examples/document-schema.json", import.meta.url),
+  "utf8",
+);
+
+describe("examples/document-schema.json", () => {
+  it("has 5 to 8 objects over 3 levels, required and optional fields, an array and one ref", () => {
+    const raw = JSON.parse(documentText);
+    let count = 0;
+    let required = 0;
+    let optional = 0;
+    let refs = 0;
+    let arrays = 0;
+    const levels = (p: any): number => {
+      count++;
+      for (const f of p.fields ?? []) {
+        if (f.required) required++;
+        else optional++;
+        if (f.ref) refs++;
+        if (f.type === "array") arrays++;
+      }
+      return 1 + Math.max(0, ...(p.children ?? []).map(levels));
+    };
+    expect(levels(raw.root)).toBe(3);
+    expect(count).toBeGreaterThanOrEqual(5);
+    expect(count).toBeLessThanOrEqual(8);
+    expect(required).toBeGreaterThan(0);
+    expect(optional).toBeGreaterThan(0);
+    expect(arrays).toBeGreaterThanOrEqual(1);
+    expect(refs).toBe(1);
+  });
+
+  it("validates with no issues", () => {
+    expect(validateDiagram(JSON.parse(documentText)).issues).toEqual([]);
+  });
+
+  it("renders 6 cards, 23 rows, 5 connectors and 1 dashed ref, with no legend", async () => {
+    const { diagram } = validateDiagram(JSON.parse(documentText));
+    expect(diagram, "document-schema is not registered").toBeDefined();
+    const svg = renderSvg(await layoutDiagram(diagram!));
+    expect(svg.match(/<g class="t-node[^"]*" data-id=/g)).toHaveLength(6);
+    expect(svg.match(/<line class="t-row"/g)).toHaveLength(23);
+    expect(svg.match(/<path class="t-edge[^"]*"/g)).toHaveLength(6);
+    expect(svg.match(/<path class="t-edge[^"]*t-dotted/g)).toHaveLength(1);
+    expect(svg).not.toContain('<g class="t-legend">');
+    await expect(svg).toMatchFileSnapshot("../__snapshots__/document-schema.svg");
+  });
+
+  it("makes byte-identical html twice and stays small", async () => {
+    const first = await make(documentText);
+    const second = await make(documentText);
+    expect(first.ok).toBe(true);
+    expect(first.html).toBe(second.html);
+    expect(Buffer.byteLength(first.html!)).toBeLessThan(300 * 1024);
+  });
+});

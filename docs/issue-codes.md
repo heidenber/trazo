@@ -60,6 +60,12 @@ for a suggested fix.
 | `decision-tree/root-not-decision` | Error | The root is a `chance` or an `outcome`; the root of a decision tree must be a `decision`. |
 | `decision-tree/single-branch` | Warning | A `decision` or `chance` has a single child. |
 | `decision-tree/value-on-non-outcome` | Error | A `decision` or `chance` sets `value`. |
+| `document-schema/duplicate-field` | Error | A node lists the same field name twice. |
+| `document-schema/field-on-root` | Error | The root sets `field`; it has no parent field. |
+| `document-schema/field-required` | Error | A child has no `field` naming the parent field that holds it. |
+| `document-schema/field-taken` | Error | Two children name the same field of their parent. |
+| `document-schema/field-unknown` | Error | A child's `field` is not a field of its parent. |
+| `document-schema/ref-self` | Error | A field's `ref` points at its own node. |
 | `deployment/artifact-on-container` | Error | A deployment node has both `children` and `artifacts`; artifacts go on a node with no children. |
 | `deployment/kind-nesting` | Error | A `device` is listed in the `children` of an `executionEnvironment`. |
 | `dfd/flow-without-process` | Error | A flow joins two stores, two externals, or a store and an external; data must pass through a process. |
@@ -109,7 +115,7 @@ for a suggested fix.
 | `ref/unknown-column` | Error | A foreign key refers to a column that does not exist. |
 | `ref/unknown-component` | Error | A link or group child names an undeclared component or group. |
 | `ref/unknown-entity` | Error | A participant names an entity that is not declared (relationship ids do not count). |
-| `ref/unknown-node` | Error | A reference names an undeclared architecture node or group. |
+| `ref/unknown-node` | Error | A reference names an undeclared node or group (architecture, or a `document-schema` field `ref`). |
 | `ref/unknown-object` | Error | A link names an object that is not declared. |
 | `ref/unknown-participant` | Error | A sequence element references an undeclared participant. |
 | `ref/unknown-state` | Error | A transition names a state that is not declared. |

@@ -772,6 +772,47 @@ rules
   texts must not be empty
 `;
 
+const documentSchema = `document-schema: a document and its nested objects, with their fields and references.
+
+Top level
+  type         "document-schema"
+  title        text
+  description? text
+  theme?       light | dark | lagoon | dusk
+  direction?   right | down (default right)
+  root         node: the document, with the nested objects in children
+
+node
+  id           unique name; letters, digits, _ . -
+  name         text shown in the card header
+  fields?      field[]: one row each, in order
+  note?        text shown on hover
+  children?    node[]: nested objects or array items; each needs field
+
+field
+  name         text, unique within the node
+  type         text shown as written, e.g. "string", "int", "array"
+  required?    true draws a * on the row
+  ref?         id of another node: a dashed line to it
+
+defaults: theme light, direction right, no fields, no children
+a child names in field the field of its parent that holds it; the connector leaves that row
+a ref is a dashed line with an arrowhead, routed outside the tree; there is no legend
+with direction down the nested objects are placed right to left (last field first) so connectors never cross
+
+rules
+  ids are unique across the whole tree
+  a child needs field (document-schema/field-required)
+  field must be a field of the parent (document-schema/field-unknown)
+  field on the root is an error (document-schema/field-on-root)
+  two children cannot share a parent field (document-schema/field-taken)
+  field names are unique in a node (document-schema/duplicate-field)
+  ref must name a node (ref/unknown-node)
+  ref to its own node is an error (document-schema/ref-self)
+  more than 8 levels deep warns once; more than 60 nodes warns: draw one diagram per document
+  texts must not be empty
+`;
+
 export const REFERENCE: Record<(typeof DIAGRAM_TYPES)[number], string> = {
   architecture,
   workflow,
@@ -793,4 +834,5 @@ export const REFERENCE: Record<(typeof DIAGRAM_TYPES)[number], string> = {
   "attack-tree": attackTree,
   "fault-tree": faultTree,
   "decision-tree": decisionTree,
+  "document-schema": documentSchema,
 };

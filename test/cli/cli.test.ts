@@ -1132,7 +1132,7 @@ describe("module-graph", () => {
 
   it("names module-graph in --help", () => {
     expect(run(["--help"]).stdout).toContain(
-      "<type> is architecture, workflow, erd, sequence, chen, state, class, component, deployment, use-case, package, dfd, activity, object, module-graph, org-chart, wbs, attack-tree, fault-tree or decision-tree.",
+      "<type> is architecture, workflow, erd, sequence, chen, state, class, component, deployment, use-case, package, dfd, activity, object, module-graph, org-chart, wbs, attack-tree, fault-tree, decision-tree or document-schema.",
     );
   });
 });
@@ -1381,6 +1381,56 @@ describe("decision-tree", () => {
     expect(r.code).toBe(1);
     expect(r.stdout).toBe("");
     expect(r.stderr).toContain('a "decision" needs branches');
+    expect(existsSync(join(dir, "a.html"))).toBe(false);
+  });
+});
+
+describe("document-schema", () => {
+  const example = () => JSON.parse(readFileSync(resolve("examples/document-schema.json"), "utf8"));
+
+  it("prints the example with trazo example document-schema", () => {
+    const r = run(["example", "document-schema"]);
+    expect(r.code).toBe(0);
+    expect(JSON.parse(r.stdout).type).toBe("document-schema");
+    expect(r.stderr).toBe("");
+  });
+
+  it("prints the reference with trazo schema document-schema", () => {
+    const r = run(["schema", "document-schema"]);
+    expect(r.code).toBe(0);
+    expect(r.stdout.split("\n")[0]).toMatch(/^document-schema: /);
+  });
+
+  it("lists document-schema in trazo schema without a type, right after decision-tree", () => {
+    const lines = run(["schema"]).stdout.trimEnd().split("\n");
+    const names = lines.map((l) => l.split(":")[0]);
+    expect(names).toContain("document-schema");
+    expect(names.indexOf("document-schema")).toBe(names.indexOf("decision-tree") + 1);
+  });
+
+  it("makes examples/document-schema.json with exit 0 and writes the html with the rows and the ref", () => {
+    write("a.json", example());
+    const c = run(["check", "a.json"]);
+    expect(c.code).toBe(0);
+    expect(c.stderr).toBe("");
+    const r = run(["make", "a.json"]);
+    expect(r.code).toBe(0);
+    expect(r.stdout).toBe(`${join(dir, "a.html")}\n`);
+    const html = readFileSync(join(dir, "a.html"), "utf8");
+    expect(html).toContain("t-shape-table");
+    expect(html).toContain("t-col-name");
+    expect(html).toContain("shippingTo");
+    expect(html).toContain("t-dotted");
+  });
+
+  it("rejects a child naming a field its parent lacks with exit 1 and writes no html", () => {
+    const broken = example();
+    broken.root.children[0].field = "nope";
+    write("a.json", broken);
+    const r = run(["make", "a.json"]);
+    expect(r.code).toBe(1);
+    expect(r.stdout).toBe("");
+    expect(r.stderr).toContain('"order" has no field "nope"');
     expect(existsSync(join(dir, "a.html"))).toBe(false);
   });
 });
