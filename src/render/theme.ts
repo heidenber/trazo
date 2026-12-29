@@ -188,6 +188,11 @@ export const WBS_CSS = `
 .t-wbs-bar { fill: var(--t-accent, ${B.accent}); }
 `;
 
+/** Appended only to attack trees: the AND arc is drawn in the connector colour. */
+export const ATTACK_TREE_CSS = `
+.t-and-arc { fill: none; stroke: var(--t-edge, ${EDGE_LIGHT.sync}); stroke-width: 1.7; stroke-linecap: round; }
+`;
+
 /** Appended only to org charts: a dotted-line relation is a dashed line, so it reads in grayscale. */
 export const ORG_CHART_CSS = `
 .t-edge.t-dotted { stroke-dasharray: 2 5; }

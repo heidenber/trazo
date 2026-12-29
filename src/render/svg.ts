@@ -18,6 +18,7 @@ import { INDEX_ROW, MAX_RELATIONS, overviewMetrics } from "../layout/overview.js
 import { packageTab } from "../layout/package.js";
 import { lineHeight } from "../text/measure.js";
 import { CHIP_PAD, CHIP_RADIUS, CHIP_SIZE, GLYPH_SIZE } from "./card.js";
+import { andArc, attackGlyph } from "./attack-tree.js";
 import { chenCard, chenEdge, glyph, underline } from "./chen.js";
 import { classBody, classEdge, classGlyph, relationMarkers, relationTexts } from "./class.js";
 import { activityGlyph, stateGlyph } from "./state.js";
@@ -40,6 +41,7 @@ import {
   MODULE_GRAPH_CSS,
   ORG_CHART_CSS,
   WBS_CSS,
+  ATTACK_TREE_CSS,
   USE_CASE_CSS,
   PACKAGE_CSS,
   DFD_CSS,
@@ -230,13 +232,15 @@ function legend(items: SceneLegendItem[]): string {
     const s = item.swatch;
     const mid = s.y + s.h / 2;
     const mark = item.glyph
-      ? item.glyph.startsWith("activity-")
-        ? activityGlyph(item.glyph, s)
-        : item.glyph.startsWith("state-")
-          ? stateGlyph(item.glyph, s)
-          : item.glyph.startsWith("class-")
-            ? classGlyph(item.glyph, s)
-            : glyph(item.glyph, s)
+      ? item.glyph.startsWith("attack-")
+        ? attackGlyph(item.glyph, s)
+        : item.glyph.startsWith("activity-")
+          ? activityGlyph(item.glyph, s)
+          : item.glyph.startsWith("state-")
+            ? stateGlyph(item.glyph, s)
+            : item.glyph.startsWith("class-")
+              ? classGlyph(item.glyph, s)
+              : glyph(item.glyph, s)
       : item.family
         ? rect(s, "t-legend-swatch", LEGEND_SWATCH_RADIUS)
         : `<line class="t-legend-line t-legend-${item.style}" x1="${num(s.x)}" y1="${num(mid)}" x2="${num(s.x + s.w)}" y2="${num(mid)}"/>`;
@@ -532,6 +536,7 @@ export function renderSvg(scene: Scene): string {
     (scene.type === "module-graph" ? MODULE_GRAPH_CSS : "") +
     (scene.edges.some((e) => e.dotted) ? ORG_CHART_CSS : "") +
     (scene.type === "wbs" ? WBS_CSS : "") +
+    (scene.type === "attack-tree" ? ATTACK_TREE_CSS : "") +
     (scene.type === "use-case" ? USE_CASE_CSS : "") +
     (scene.type === "package" ? PACKAGE_CSS : "") +
     (scene.type === "dfd" ? DFD_CSS : "") +
@@ -567,6 +572,7 @@ export function renderSvg(scene: Scene): string {
           ? chenCard(e)
           : edgeLabel(e, scene.type === "state"),
     ),
+    ...(scene.andArcs ?? []).map(andArc),
     ...scene.nodes.map((n, i) => node(n, families[i], scene.type === "package")),
     ...(scene.legend ? [legend(scene.legend)] : []),
     overview(scene),

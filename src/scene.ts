@@ -248,6 +248,14 @@ export interface SceneOverview {
   stats: { pk: number; fk: number; optional: number; self: number };
 }
 
+/** Attack-tree only: the arc across an AND goal's child connectors, a quadratic curve a -> b with control point c. */
+export interface SceneAndArc {
+  parent: string;
+  a: Point;
+  b: Point;
+  c: Point;
+}
+
 export interface Scene {
   type: string;
   title: string;
@@ -262,5 +270,6 @@ export interface Scene {
   /** Present only in sequence scenes. */
   lifelines?: SceneLifeline[];
   legend?: SceneLegendItem[];
+  andArcs?: SceneAndArc[];
   overview?: SceneOverview;
 }

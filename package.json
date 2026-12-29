@@ -64,6 +64,7 @@
     "module-graph",
     "org-chart",
     "wbs",
+    "attack-tree",
     "use-case",
     "activity",
     "dfd",

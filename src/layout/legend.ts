@@ -58,6 +58,9 @@ const STYLES: { style: SceneEdge["style"]; label: string; cycle?: true }[] = [
  * (more than one family or more than one style); grows the scene's height.
  */
 export function addLegend(scene: Scene): Scene {
+  // An attack tree explains its AND arc, and only when one is drawn.
+  const attack = scene.type === "attack-tree";
+  if (attack && !scene.andArcs?.length) return scene;
   // An ERD has no node kinds; the family of a table is its group color, explained by the overview.
   // Chen, state and class diagrams draw their own notation legend; use case labels explain their lines.
   if (
@@ -85,25 +88,30 @@ export function addLegend(scene: Scene): Scene {
       : scene.type === "dfd" || scene.type === "activity"
         ? []
         : STYLES.filter((s) => usedStyles.has(s.style));
-  if (families.length <= 1 && styles.length <= 1) return scene;
+  if (!attack && families.length <= 1 && styles.length <= 1) return scene;
 
-  const entries = [
-    ...families.map((f) => ({
-      family: f as string,
-      // Activity swatches draw the mark seen on the diagram (see activityGlyph).
-      ...(scene.type === "activity" ? { glyph: `activity-${f}` } : {}),
-      label: (scene.type === "dfd"
-        ? DFD_LABELS
-        : scene.type === "activity"
-          ? ACTIVITY_LABELS
-          : FAMILY_LABELS)[f]!,
-    })),
-    ...styles.map((s) => ({
-      style: s.style,
-      label: s.label,
-      ...(s.cycle ? { cycle: s.cycle } : {}),
-    })),
-  ];
+  const entries = attack
+    ? [
+        { glyph: "attack-and", label: "AND: all children" },
+        { glyph: "attack-or", label: "OR: any child" },
+      ]
+    : [
+        ...families.map((f) => ({
+          family: f as string,
+          // Activity swatches draw the mark seen on the diagram (see activityGlyph).
+          ...(scene.type === "activity" ? { glyph: `activity-${f}` } : {}),
+          label: (scene.type === "dfd"
+            ? DFD_LABELS
+            : scene.type === "activity"
+              ? ACTIVITY_LABELS
+              : FAMILY_LABELS)[f]!,
+        })),
+        ...styles.map((s) => ({
+          style: s.style,
+          label: s.label,
+          ...(s.cycle ? { cycle: s.cycle } : {}),
+        })),
+      ];
 
   const top = scene.height + TOP_GAP;
   const right = scene.width - PAD;
@@ -121,7 +129,9 @@ export function addLegend(scene: Scene): Scene {
     legend.push({
       ...("family" in entry
         ? { family: entry.family, ...(entry.glyph ? { glyph: entry.glyph } : {}) }
-        : { style: entry.style, ...(entry.cycle ? { cycle: entry.cycle } : {}) }),
+        : "glyph" in entry
+          ? { glyph: entry.glyph }
+          : { style: entry.style, ...(entry.cycle ? { cycle: entry.cycle } : {}) }),
       swatch: { x, y: y + (ROW_H - SWATCH_H) / 2, w: SWATCH_W, h: SWATCH_H },
       label: {
         lines: [entry.label],

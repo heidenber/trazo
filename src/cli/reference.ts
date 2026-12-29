@@ -670,6 +670,38 @@ rules
   texts must not be empty
 `;
 
+const attackTree = `attack-tree: an attack tree: the attacker's goal as a tree of cards; each goal is reached by any of its sub-goals (or) or only by all of them (and).
+
+Top level
+  type         "attack-tree"
+  title        text
+  description? text
+  theme?       light | dark | lagoon | dusk
+  direction?   down | right (default down)
+  root         goal: the attacker's final goal, with its sub-goals nested in children
+
+goal
+  id           unique name; letters, digits, _ . -
+  label        text shown on the card
+  refine?      or | and: how the children combine (default or)
+  cost?        text shown as written, e.g. "5k"; never computed
+  likelihood?  text shown as written, e.g. "low"; never computed
+  note?        text shown on hover
+  children?    goal[]: the sub-goals, in drawing order
+
+defaults: theme light, direction down, refine or
+an and goal with two or more children draws an arc across its child connectors
+cost and likelihood show on the card as a muted line: cost 5k · likelihood low
+the legend (AND, OR) appears only when the tree has an arc
+
+rules
+  ids are unique across the whole tree
+  refine on a goal without children warns (attack-tree/refine-on-leaf) and is ignored
+  an and goal with one child warns (attack-tree/and-single-child): no arc is drawn
+  more than 8 levels deep warns once; more than 60 goals warns: draw one tree per sub-goal
+  texts must not be empty
+`;
+
 export const REFERENCE: Record<(typeof DIAGRAM_TYPES)[number], string> = {
   architecture,
   workflow,
@@ -688,4 +720,5 @@ export const REFERENCE: Record<(typeof DIAGRAM_TYPES)[number], string> = {
   "module-graph": moduleGraph,
   "org-chart": orgChart,
   wbs,
+  "attack-tree": attackTree,
 };
