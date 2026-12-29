@@ -160,6 +160,7 @@ trazo example erd | trazo make - -o erd.html
 |  | [`wbs`](docs/types/wbs.es.md) | Un proyecto desglosado en partes y paquetes de trabajo, con códigos calculados (1.2.3). |
 |  | [`attack-tree`](docs/types/attack-tree.es.md) | El objetivo de un atacante desglosado en subobjetivos, con arcos AND y coste y probabilidad opcionales. |
 |  | [`fault-tree`](docs/types/fault-tree.es.md) | Una caída rastreada hasta sus causas con puertas AND, OR y XOR, con eventos básicos y sin desarrollar y probabilidades tal como las escribes. |
+|  | [`decision-tree`](docs/types/decision-tree.es.md) | Una decisión, los azares que le siguen y los resultados a los que llevan, con etiquetas de rama y valores tal como los escribes. |
 
 `trazo schema` lista todos los tipos; `trazo schema <type>` imprime los campos de un tipo en unas 40 líneas; `trazo example <type>` imprime un ejemplo completo. Cada tipo tiene su propia página con la descripción completa.
 

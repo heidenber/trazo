@@ -77,6 +77,16 @@ function faultLegend(scene: Scene) {
   ];
 }
 
+const DECISION_LABELS = { decision: "Decision", chance: "Chance", outcome: "Outcome" } as const;
+
+/** Decision tree legend: the node kinds drawn. */
+function decisionLegend(scene: Scene) {
+  const kinds = new Set(scene.nodes.map((n) => n.kind));
+  return (["decision", "chance", "outcome"] as const)
+    .filter((k) => kinds.has(k))
+    .map((k) => ({ glyph: `decision-${k}`, label: DECISION_LABELS[k] }));
+}
+
 /**
  * Adds a legend below the diagram: one entry per node family and edge style the
  * scene uses, families first. Shown only when there is something to tell apart
@@ -89,6 +99,8 @@ export function addLegend(scene: Scene): Scene {
   // A fault tree explains the gates and event kinds it draws, when it draws more than plain events.
   const fault = scene.type === "fault-tree" ? faultLegend(scene) : undefined;
   if (fault && !scene.gates?.length && scene.nodes.every((n) => n.kind === "event")) return scene;
+  // A decision tree explains the node kinds it draws.
+  const decision = scene.type === "decision-tree" ? decisionLegend(scene) : undefined;
   // An ERD has no node kinds; the family of a table is its group color, explained by the overview.
   // Chen, state and class diagrams draw their own notation legend; use case labels explain their lines.
   if (
@@ -116,32 +128,34 @@ export function addLegend(scene: Scene): Scene {
       : scene.type === "dfd" || scene.type === "activity"
         ? []
         : STYLES.filter((s) => usedStyles.has(s.style));
-  if (!attack && !fault && families.length <= 1 && styles.length <= 1) return scene;
+  if (!attack && !fault && !decision && families.length <= 1 && styles.length <= 1) return scene;
 
-  const entries = fault
-    ? fault
-    : attack
-      ? [
-          { glyph: "attack-and", label: "AND: all children" },
-          { glyph: "attack-or", label: "OR: any child" },
-        ]
-      : [
-          ...families.map((f) => ({
-            family: f as string,
-            // Activity swatches draw the mark seen on the diagram (see activityGlyph).
-            ...(scene.type === "activity" ? { glyph: `activity-${f}` } : {}),
-            label: (scene.type === "dfd"
-              ? DFD_LABELS
-              : scene.type === "activity"
-                ? ACTIVITY_LABELS
-                : FAMILY_LABELS)[f]!,
-          })),
-          ...styles.map((s) => ({
-            style: s.style,
-            label: s.label,
-            ...(s.cycle ? { cycle: s.cycle } : {}),
-          })),
-        ];
+  const entries = decision
+    ? decision
+    : fault
+      ? fault
+      : attack
+        ? [
+            { glyph: "attack-and", label: "AND: all children" },
+            { glyph: "attack-or", label: "OR: any child" },
+          ]
+        : [
+            ...families.map((f) => ({
+              family: f as string,
+              // Activity swatches draw the mark seen on the diagram (see activityGlyph).
+              ...(scene.type === "activity" ? { glyph: `activity-${f}` } : {}),
+              label: (scene.type === "dfd"
+                ? DFD_LABELS
+                : scene.type === "activity"
+                  ? ACTIVITY_LABELS
+                  : FAMILY_LABELS)[f]!,
+            })),
+            ...styles.map((s) => ({
+              style: s.style,
+              label: s.label,
+              ...(s.cycle ? { cycle: s.cycle } : {}),
+            })),
+          ];
 
   const top = scene.height + TOP_GAP;
   const right = scene.width - PAD;

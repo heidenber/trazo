@@ -17,6 +17,7 @@ import { orgChartSchema } from "../../src/model/org-chart.js";
 import { wbsSchema } from "../../src/model/wbs.js";
 import { attackTreeSchema } from "../../src/model/attack-tree.js";
 import { faultTreeSchema } from "../../src/model/fault-tree.js";
+import { decisionTreeSchema } from "../../src/model/decision-tree.js";
 import { activitySchema } from "../../src/model/activity.js";
 import { dfdSchema } from "../../src/model/dfd.js";
 import { erdSchema } from "../../src/model/erd.js";
@@ -48,6 +49,7 @@ const SCHEMAS: Record<DiagramType, z.ZodType> = {
   wbs: wbsSchema,
   "attack-tree": attackTreeSchema,
   "fault-tree": faultTreeSchema,
+  "decision-tree": decisionTreeSchema,
 };
 
 // ---------------------------------------------------------------------------

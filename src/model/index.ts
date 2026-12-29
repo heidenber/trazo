@@ -14,6 +14,7 @@ import { buildModuleGraph, moduleGraphSchema, type ModuleGraph } from "./module-
 import { buildWbs, wbsSchema, type Wbs } from "./wbs.js";
 import { attackTreeSchema, buildAttackTree, type AttackTree } from "./attack-tree.js";
 import { buildFaultTree, faultTreeSchema, type FaultTree } from "./fault-tree.js";
+import { buildDecisionTree, decisionTreeSchema, type DecisionTree } from "./decision-tree.js";
 import { buildOrgChart, orgChartSchema, type OrgChart } from "./org-chart.js";
 import { buildObject, objectSchema, type ObjectDiagram } from "./object.js";
 import { buildDfd, dfdSchema, type DfdDiagram } from "./dfd.js";
@@ -42,7 +43,8 @@ export type Diagram =
   | OrgChart
   | Wbs
   | AttackTree
-  | FaultTree;
+  | FaultTree
+  | DecisionTree;
 
 export const DIAGRAM_TYPES = [
   "architecture",
@@ -64,6 +66,7 @@ export const DIAGRAM_TYPES = [
   "wbs",
   "attack-tree",
   "fault-tree",
+  "decision-tree",
 ] as const;
 
 export interface ValidationResult {
@@ -181,6 +184,12 @@ export function validateDiagram(raw: unknown): ValidationResult {
     if (!parsed.success)
       return { issues: withStartHint(fromZod(parsed.error, attackTreeSchema), type) };
     return buildAttackTree(parsed.data);
+  }
+  if (type === "decision-tree") {
+    const parsed = decisionTreeSchema.safeParse(raw, { reportInput: true });
+    if (!parsed.success)
+      return { issues: withStartHint(fromZod(parsed.error, decisionTreeSchema), type) };
+    return buildDecisionTree(parsed.data);
   }
   if (type === "fault-tree") {
     const parsed = faultTreeSchema.safeParse(raw, { reportInput: true });

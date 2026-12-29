@@ -737,6 +737,41 @@ rules
   texts must not be empty
 `;
 
+const decisionTree = `decision-tree: a decision tree: a choice, the chances that follow and the outcomes they lead to.
+
+Top level
+  type         "decision-tree"
+  title        text
+  description? text
+  theme?       light | dark | lagoon | dusk
+  direction?   right | down (default right)
+  root         node: the first decision, with the rest nested in children
+
+node
+  id           unique name; letters, digits, _ . -
+  label        text shown in the shape
+  kind         decision | chance | outcome
+  edge?        text on the branch into this node, e.g. "Buy" or "p = 0.3"; not on the root
+  value?       text shown under an outcome as written, e.g. "+$900k"; never computed
+  note?        text shown on hover
+  children?    node[]: the branches, in drawing order
+
+defaults: theme light, direction right
+decision is a square, chance a circle and outcome a triangle pointing along the direction
+the legend lists only the kinds the diagram uses
+
+rules
+  ids are unique across the whole tree
+  the root must be a decision (decision-tree/root-not-decision)
+  an outcome has no children (decision-tree/outcome-with-children)
+  a decision or chance needs children (decision-tree/no-branches)
+  edge on the root is an error (decision-tree/edge-on-root)
+  value on a decision or chance is an error (decision-tree/value-on-non-outcome)
+  a decision or chance with a single branch warns (decision-tree/single-branch)
+  more than 8 levels deep warns once; more than 60 nodes warns: draw one tree per decision
+  texts must not be empty
+`;
+
 export const REFERENCE: Record<(typeof DIAGRAM_TYPES)[number], string> = {
   architecture,
   workflow,
@@ -757,4 +792,5 @@ export const REFERENCE: Record<(typeof DIAGRAM_TYPES)[number], string> = {
   wbs,
   "attack-tree": attackTree,
   "fault-tree": faultTree,
+  "decision-tree": decisionTree,
 };

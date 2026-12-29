@@ -148,7 +148,8 @@ export function checkGeometry(scene: Scene): Issue[] {
   }
 
   for (const n of nodes) {
-    if (n.shape === "table") continue;
+    // An outcome triangle is a mark; its label is drawn outside it.
+    if (n.shape === "table" || n.shape.startsWith("triangle-")) continue;
     const widest = Math.max(
       0,
       ...n.label.lines.map((line) => textWidth(line, n.label.size, n.label.weight)),

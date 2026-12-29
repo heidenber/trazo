@@ -54,6 +54,12 @@ for a suggested fix.
 | `column/self-reference` | Error | A foreign key points to its own column. |
 | `column/syntax` | Error | A column declaration has invalid syntax. |
 | `column/unknown-mark` | Error | A column mark is unrecognised. |
+| `decision-tree/edge-on-root` | Error | The root sets `edge`; it has no branch into it. |
+| `decision-tree/no-branches` | Error | A `decision` or `chance` has no children. |
+| `decision-tree/outcome-with-children` | Error | An `outcome` has children. |
+| `decision-tree/root-not-decision` | Error | The root is a `chance` or an `outcome`; the root of a decision tree must be a `decision`. |
+| `decision-tree/single-branch` | Warning | A `decision` or `chance` has a single child. |
+| `decision-tree/value-on-non-outcome` | Error | A `decision` or `chance` sets `value`. |
 | `deployment/artifact-on-container` | Error | A deployment node has both `children` and `artifacts`; artifacts go on a node with no children. |
 | `deployment/kind-nesting` | Error | A `device` is listed in the `children` of an `executionEnvironment`. |
 | `dfd/flow-without-process` | Error | A flow joins two stores, two externals, or a store and an external; data must pass through a process. |

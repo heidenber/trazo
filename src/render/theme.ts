@@ -198,6 +198,11 @@ export const FAULT_TREE_CSS = `
 .t-gate { fill: var(--t-card, ${B.card}); stroke: var(--t-edge, ${EDGE_LIGHT.sync}); stroke-width: 1.7; stroke-linejoin: round; }
 `;
 
+/** Appended only to decision trees: the outcome triangle is line art like the connectors. */
+export const DECISION_TREE_CSS = `
+.t-shape-triangle-right .t-node-box, .t-shape-triangle-down .t-node-box { stroke: var(--t-edge, ${EDGE_LIGHT.sync}); stroke-width: 1.7; stroke-linejoin: round; }
+`;
+
 /** Appended only to fault trees that draw an XOR gate: its second curve. */
 export const FAULT_TREE_XOR_CSS = `
 .t-gate-xor-bar { fill: none; stroke: var(--t-edge, ${EDGE_LIGHT.sync}); stroke-width: 1.7; stroke-linecap: round; }

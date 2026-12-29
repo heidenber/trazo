@@ -66,6 +66,7 @@
     "wbs",
     "attack-tree",
     "fault-tree",
+    "decision-tree",
     "use-case",
     "activity",
     "dfd",

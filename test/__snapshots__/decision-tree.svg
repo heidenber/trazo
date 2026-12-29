@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="diagram" viewBox="0 0 776 434.8" role="img" aria-labelledby="t-title t-desc">
+<title id="t-title">Launch the product now?</title>
+<desc id="t-desc">Launch now, wait a quarter or cancel. Probabilities and values are estimates, shown as written.</desc>
+<defs><marker id="t-arrowhead" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path class="t-arrow" d="M1.8 1.8L8.4 5L1.8 8.2z"/></marker><filter id="t-shadow" x="-30%" y="-40%" width="160%" height="220%" color-interpolation-filters="sRGB"><feDropShadow dx="0" dy="1" stdDeviation="1" class="t-shadow-near"/><feDropShadow dx="0" dy="6" stdDeviation="8" class="t-shadow-far"/></filter></defs>
+<style>
+.t-text { font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; font-kerning: none; font-variant-ligatures: none; font-feature-settings: "kern" 0, "liga" 0, "calt" 0; fill: var(--t-text, #151a2b); }
+.t-group-title { fill: var(--t-muted, #5a6379); }
+.t-group-box { fill: var(--t-group-fill, #edf0f9); stroke: var(--t-group-stroke, #d3d9ea); stroke-width: 1; }
+.t-node-box { fill: var(--t-card, #ffffff); stroke: var(--t-card-stroke, #dde2ee); stroke-width: 1; stroke-linejoin: round; }
+.t-tint .t-node-box { fill: var(--t-f-fill, #ffffff); stroke: var(--t-f-stroke, #818694); stroke-width: 1.5; }
+.t-tint .t-node-rule { stroke: var(--t-f-stroke, #818694); }
+.t-chip { fill: var(--t-f-fill, #edf0f9); stroke: var(--t-f-stroke, #818694); stroke-opacity: 0.35; stroke-width: 1; }
+.t-node:focus { outline: none; }
+.t-node:focus-visible .t-node-box { stroke: var(--t-accent, #4457e8); stroke-width: 2.5; }
+.t-icon { color: var(--t-f-stroke, var(--t-icon, #5a6379)); }
+.t-edge { fill: none; stroke: var(--t-edge, #1b5eda); stroke-width: 1.7; stroke-linejoin: round; stroke-linecap: round; }
+.t-edge-async { stroke: var(--t-edge-async, #803bce); }
+.t-edge-data { stroke: var(--t-edge-data, #1a9386); }
+.t-edge-reply { stroke: var(--t-edge-reply, #606e80); }
+.t-edge-async { stroke-dasharray: 6 5; }
+.t-edge-data { stroke-dasharray: 0.1 5.2; stroke-width: 2.4; }
+.t-arrow { fill: var(--t-edge, #1b5eda); stroke: var(--t-edge, #1b5eda); stroke-width: 1.4; stroke-linejoin: round; }
+.t-arrow-async { fill: var(--t-edge-async, #803bce); stroke: var(--t-edge-async, #803bce); }
+.t-arrow-data { fill: var(--t-edge-data, #1a9386); stroke: var(--t-edge-data, #1a9386); }
+.t-arrow-reply { fill: var(--t-edge-reply, #606e80); stroke: var(--t-edge-reply, #606e80); }
+.t-label-bg { fill: var(--t-label-bg, #ffffff); stroke: var(--t-border, #dde2ee); stroke-width: 1; }
+.t-label { fill: var(--t-muted, #5a6379); }
+
+.t-node-inner { fill: none; }
+.t-node-rule { stroke: var(--t-node-stroke, #818694); stroke-width: 1.25; }
+.t-lane-band { fill: var(--t-lane-fill, transparent); stroke: none; }
+.t-lane-odd .t-lane-band { fill: var(--t-lane-fill-odd, #edf0f9); }
+.t-lane-header { fill: var(--t-lane-header, #e9edf5); stroke: none; }
+.t-lane-rule { stroke: var(--t-group-stroke, #d3d9ea); stroke-width: 1; }
+.t-lane-title { fill: var(--t-muted, #5a6379); }
+
+.t-shadow-near { flood-color: var(--t-shadow, rgba(30, 41, 80, 0.16)); flood-opacity: 0.35; }
+.t-shadow-far { flood-color: var(--t-shadow, rgba(30, 41, 80, 0.16)); flood-opacity: 0.5; }
+
+.t-legend-label { fill: var(--t-muted, #5a6379); }
+.t-legend-item .t-legend-swatch { fill: var(--t-f-fill, #edf0f9); stroke: var(--t-f-stroke, #818694); stroke-width: 1.25; }
+.t-legend-line { fill: none; stroke: var(--t-edge, #1b5eda); stroke-width: 1.7; stroke-linecap: round; }
+.t-legend-async { stroke: var(--t-edge-async, #803bce); }
+.t-legend-data { stroke: var(--t-edge-data, #1a9386); }
+.t-legend-reply { stroke: var(--t-edge-reply, #606e80); }
+.t-legend-async { stroke-dasharray: 6 5; }
+.t-legend-data { stroke-dasharray: 0.1 5.2; stroke-width: 2.4; }
+.t-legend-reply { stroke-dasharray: 5 4; }
+
+.t-shape-triangle-right .t-node-box, .t-shape-triangle-down .t-node-box { stroke: var(--t-edge, #1b5eda); stroke-width: 1.7; stroke-linejoin: round; }
+
+.t-node-note { fill: var(--t-muted, #5a6379); }
+</style>
+<path class="t-edge t-edge-sync" data-from="launch" data-to="now" d="M180 221.3 L194 221.3 Q204 221.3 204 211.3 L204 111.7 Q204 101.7 214 101.7 L326 101.7" data-edge="e0"/>
+<path class="t-edge t-edge-sync" data-from="now" data-to="strong" d="M409 101.7 L485 101.7 Q495 101.7 495 91.7 L495 51.9 Q495 41.9 505 41.9 L588 41.9" data-edge="e1"/>
+<path class="t-edge t-edge-sync" data-from="now" data-to="modest" d="M409 101.7 L495 101.7 L495 101.7 L588 101.7" data-edge="e2"/>
+<path class="t-edge t-edge-sync" data-from="now" data-to="weak" d="M409 101.7 L485 101.7 Q495 101.7 495 111.7 L495 151.5 Q495 161.5 505 161.5 L588 161.5" data-edge="e3"/>
+<path class="t-edge t-edge-sync" data-from="launch" data-to="wait" d="M180 221.3 L194 221.3 Q204 221.3 204 231.3 L204 241.2 Q204 251.2 214 251.2 L337 251.2" data-edge="e4"/>
+<path class="t-edge t-edge-sync" data-from="wait" data-to="features" d="M471 251.2 L485 251.2 Q495 251.2 495 241.2 L495 231.3 Q495 221.3 505 221.3 L608 221.3" data-edge="e5"/>
+<path class="t-edge t-edge-sync" data-from="wait" data-to="asis" d="M471 251.2 L485 251.2 Q495 251.2 495 261.2 L495 271.1 Q495 281.1 505 281.1 L602 281.1" data-edge="e6"/>
+<path class="t-edge t-edge-sync" data-from="launch" data-to="cancel" d="M180 221.3 L194 221.3 Q204 221.3 204 231.3 L204 330.9 Q204 340.9 214 340.9 L296 340.9" data-edge="e7"/>
+<g class="t-edge-label" data-edge="e0"><rect class="t-label-bg" x="234" y="89.7" width="86" height="24" rx="11"/><text class="t-text t-label" x="277" y="106" font-size="12" font-weight="400" text-anchor="middle"><tspan x="277" dy="0">Launch now</tspan></text></g>
+<g class="t-edge-label" data-edge="e1"><rect class="t-label-bg" x="525" y="29.9" width="57" height="24" rx="11"/><text class="t-text t-label" x="553.5" y="46" font-size="12" font-weight="400" text-anchor="middle"><tspan x="553.5" dy="0">p = 0.5</tspan></text></g>
+<g class="t-edge-label" data-edge="e2"><rect class="t-label-bg" x="525" y="89.7" width="57" height="24" rx="11"/><text class="t-text t-label" x="553.5" y="106" font-size="12" font-weight="400" text-anchor="middle"><tspan x="553.5" dy="0">p = 0.3</tspan></text></g>
+<g class="t-edge-label" data-edge="e3"><rect class="t-label-bg" x="525" y="149.5" width="57" height="24" rx="11"/><text class="t-text t-label" x="553.5" y="165.5" font-size="12" font-weight="400" text-anchor="middle"><tspan x="553.5" dy="0">p = 0.2</tspan></text></g>
+<g class="t-edge-label" data-edge="e4"><rect class="t-label-bg" x="234" y="239.2" width="97" height="24" rx="11"/><text class="t-text t-label" x="282.5" y="255.5" font-size="12" font-weight="400" text-anchor="middle"><tspan x="282.5" dy="0">Wait a quarter</tspan></text></g>
+<g class="t-edge-label" data-edge="e5"><rect class="t-label-bg" x="525" y="209.3" width="77" height="24" rx="11"/><text class="t-text t-label" x="563.5" y="225.5" font-size="12" font-weight="400" text-anchor="middle"><tspan x="563.5" dy="0">Build them</tspan></text></g>
+<g class="t-edge-label" data-edge="e6"><rect class="t-label-bg" x="525" y="269.1" width="71" height="24" rx="11"/><text class="t-text t-label" x="560.5" y="285.5" font-size="12" font-weight="400" text-anchor="middle"><tspan x="560.5" dy="0">Ship as is</tspan></text></g>
+<g class="t-edge-label" data-edge="e7"><rect class="t-label-bg" x="234" y="328.9" width="56" height="24" rx="11"/><text class="t-text t-label" x="262" y="345" font-size="12" font-weight="400" text-anchor="middle"><tspan x="262" dy="0">Cancel</tspan></text></g>
+<g class="t-node" data-id="launch" data-kind="decision" tabindex="0"><rect class="t-node-box" x="24" y="192.8" width="156" height="57" rx="12" filter="url(#t-shadow)"/><text class="t-text t-node-label" x="102" y="217.5" font-size="14" font-weight="600" text-anchor="middle"><tspan x="102" dy="0">Launch the product</tspan><tspan x="102" dy="18.2">now?</tspan></text></g>
+<g class="t-node t-shape-circle" data-id="now" data-kind="chance" tabindex="0"><circle class="t-node-box" cx="367.5" cy="101.7" r="41.5"/><text class="t-text t-node-label" x="367.5" y="97.5" font-size="14" font-weight="600" text-anchor="middle"><tspan x="367.5" dy="0">Market</tspan><tspan x="367.5" dy="18.2">reaction</tspan></text></g>
+<g class="t-node t-shape-triangle-right" data-id="strong" data-kind="outcome" tabindex="0"><polygon class="t-node-box" points="588,27.9 616,41.9 588,55.9"/><text class="t-text t-node-label" x="624" y="38" font-size="14" font-weight="600"><tspan x="624" dy="0">Strong sales</tspan></text><text class="t-text t-node-note" x="624" y="56.5" font-size="12" font-weight="400"><tspan x="624" dy="0">+$900k</tspan></text></g>
+<g class="t-node t-shape-triangle-right" data-id="modest" data-kind="outcome" tabindex="0"><polygon class="t-node-box" points="588,87.7 616,101.7 588,115.7"/><text class="t-text t-node-label" x="624" y="98" font-size="14" font-weight="600"><tspan x="624" dy="0">Modest sales</tspan></text><text class="t-text t-node-note" x="624" y="116" font-size="12" font-weight="400"><tspan x="624" dy="0">+$250k</tspan></text></g>
+<g class="t-node t-shape-triangle-right" data-id="weak" data-kind="outcome" tabindex="0"><polygon class="t-node-box" points="588,147.5 616,161.5 588,175.5"/><text class="t-text t-node-label" x="624" y="158" font-size="14" font-weight="600"><tspan x="624" dy="0">Weak sales</tspan></text><text class="t-text t-node-note" x="624" y="176" font-size="12" font-weight="400"><tspan x="624" dy="0">-$300k</tspan></text></g>
+<g class="t-node" data-id="wait" data-kind="decision" tabindex="0"><rect class="t-node-box" x="337" y="222.7" width="134" height="57" rx="12" filter="url(#t-shadow)"/><text class="t-text t-node-label" x="404" y="247" font-size="14" font-weight="600" text-anchor="middle"><tspan x="404" dy="0">Add the missing</tspan><tspan x="404" dy="18.2">features?</tspan></text></g>
+<g class="t-node t-shape-triangle-right" data-id="features" data-kind="outcome" tabindex="0"><polygon class="t-node-box" points="608,207.3 636,221.3 608,235.3"/><text class="t-text t-node-label" x="644" y="217.5" font-size="14" font-weight="600"><tspan x="644" dy="0">Polished launch</tspan></text><text class="t-text t-node-note" x="644" y="236" font-size="12" font-weight="400"><tspan x="644" dy="0">+$450k</tspan></text></g>
+<g class="t-node t-shape-triangle-right" data-id="asis" data-kind="outcome" tabindex="0"><polygon class="t-node-box" points="602,267.1 630,281.1 602,295.1"/><text class="t-text t-node-label" x="638" y="277.5" font-size="14" font-weight="600"><tspan x="638" dy="0">Late launch</tspan></text><text class="t-text t-node-note" x="638" y="295.5" font-size="12" font-weight="400"><tspan x="638" dy="0">+$200k</tspan></text></g>
+<g class="t-node t-shape-triangle-right" data-id="cancel" data-kind="outcome" tabindex="0"><desc>Sunk costs only</desc><polygon class="t-node-box" points="296,326.9 324,340.9 296,354.9"/><text class="t-text t-node-label" x="332" y="337" font-size="14" font-weight="600"><tspan x="332" dy="0">Project cancelled</tspan></text><text class="t-text t-node-note" x="332" y="355.5" font-size="12" font-weight="400"><tspan x="332" dy="0">-$50k</tspan></text></g>
+<g class="t-legend"><g class="t-legend-item"><rect class="t-node-box" x="26" y="401.8" width="20" height="14" rx="3"/><text class="t-text t-legend-label" x="56" y="413.17" font-size="12" font-weight="400"><tspan x="56" dy="0">Decision</tspan></text></g><g class="t-legend-item"><circle class="t-node-box" cx="136.94" cy="408.8" r="7"/><text class="t-text t-legend-label" x="156.94" y="413.17" font-size="12" font-weight="400"><tspan x="156.94" dy="0">Chance</tspan></text></g><g class="t-legend-item"><g class="t-shape-triangle-right"><polygon class="t-node-box" points="225.48,401.8 239.48,408.8 225.48,415.8"/></g><text class="t-text t-legend-label" x="252.48" y="413.17" font-size="12" font-weight="400"><tspan x="252.48" dy="0">Outcome</tspan></text></g></g>
+</svg>

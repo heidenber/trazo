@@ -15,6 +15,7 @@ import { layoutModuleGraph } from "./module-graph.js";
 import { layoutWbs } from "./wbs.js";
 import { layoutAttackTree } from "./attack-tree.js";
 import { layoutFaultTree } from "./fault-tree.js";
+import { layoutDecisionTree } from "./decision-tree.js";
 import { layoutOrgChart } from "./org-chart.js";
 import { layoutObject } from "./object.js";
 import { layoutPackage } from "./package.js";
@@ -42,6 +43,7 @@ async function layoutScene(diagram: Diagram): Promise<Scene> {
   if (diagram.type === "wbs") return layoutWbs(diagram);
   if (diagram.type === "attack-tree") return layoutAttackTree(diagram);
   if (diagram.type === "fault-tree") return layoutFaultTree(diagram);
+  if (diagram.type === "decision-tree") return layoutDecisionTree(diagram);
   if (diagram.type === "workflow") return layoutWorkflow(diagram);
   return layoutArchitecture(diagram);
 }
