@@ -193,6 +193,16 @@ export const ATTACK_TREE_CSS = `
 .t-and-arc { fill: none; stroke: var(--t-edge, ${EDGE_LIGHT.sync}); stroke-width: 1.7; stroke-linecap: round; }
 `;
 
+/** Appended only to fault trees: a gate is drawn like a card, its XOR curve like a connector. */
+export const FAULT_TREE_CSS = `
+.t-gate { fill: var(--t-card, ${B.card}); stroke: var(--t-edge, ${EDGE_LIGHT.sync}); stroke-width: 1.7; stroke-linejoin: round; }
+`;
+
+/** Appended only to fault trees that draw an XOR gate: its second curve. */
+export const FAULT_TREE_XOR_CSS = `
+.t-gate-xor-bar { fill: none; stroke: var(--t-edge, ${EDGE_LIGHT.sync}); stroke-width: 1.7; stroke-linecap: round; }
+`;
+
 /** Appended only to org charts: a dotted-line relation is a dashed line, so it reads in grayscale. */
 export const ORG_CHART_CSS = `
 .t-edge.t-dotted { stroke-dasharray: 2 5; }

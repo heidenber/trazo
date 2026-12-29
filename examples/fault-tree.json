@@ -1,0 +1,48 @@
+{
+  "type": "fault-tree",
+  "title": "Checkout unavailable",
+  "description": "Fault tree for the top event \"checkout unavailable\": three ways to get there, with the gate that combines each set of causes.",
+  "direction": "down",
+  "root": {
+    "id": "checkout",
+    "label": "Checkout unavailable",
+    "kind": "event",
+    "gate": "or",
+    "children": [
+      {
+        "id": "payment",
+        "label": "Payment cannot complete",
+        "gate": "and",
+        "children": [
+          { "id": "gateway", "label": "Payment gateway down", "kind": "basic", "probability": "1e-3" },
+          { "id": "fallback", "label": "No fallback processor", "kind": "undeveloped" }
+        ]
+      },
+      {
+        "id": "cart",
+        "label": "Cart data unusable",
+        "gate": "xor",
+        "children": [
+          {
+            "id": "cache",
+            "label": "Cache evicted early",
+            "kind": "basic",
+            "note": "Under memory pressure",
+            "probability": "2e-2"
+          },
+          { "id": "cartdb", "label": "Cart database corrupt", "kind": "basic", "probability": "1e-5" }
+        ]
+      },
+      {
+        "id": "site",
+        "label": "Site unreachable",
+        "gate": "or",
+        "children": [
+          { "id": "dns", "label": "DNS misconfigured", "kind": "basic", "probability": "5e-4" },
+          { "id": "cert", "label": "TLS certificate expired", "kind": "basic" },
+          { "id": "cdn", "label": "CDN outage", "kind": "undeveloped" }
+        ]
+      }
+    ]
+  }
+}

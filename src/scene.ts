@@ -33,6 +33,8 @@ export type NodeShape =
   | "subprocess"
   | "table"
   | "note"
+  // Fault trees: a basic event is a circle (w === h).
+  | "circle"
   // Chen notation: the box is the outer border, which connectors meet.
   | "entity"
   | "weak-entity"
@@ -256,6 +258,15 @@ export interface SceneAndArc {
   c: Point;
 }
 
+/** Fault-tree only: the gate symbol drawn right after a gated event's card, toward its children. */
+export interface SceneGate {
+  parent: string;
+  gate: "and" | "or" | "xor";
+  /** The tree direction: the symbol points its output at the card, its inputs along the connectors. */
+  direction: "down" | "right";
+  box: Box;
+}
+
 export interface Scene {
   type: string;
   title: string;
@@ -271,5 +282,6 @@ export interface Scene {
   lifelines?: SceneLifeline[];
   legend?: SceneLegendItem[];
   andArcs?: SceneAndArc[];
+  gates?: SceneGate[];
   overview?: SceneOverview;
 }

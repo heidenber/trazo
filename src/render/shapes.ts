@@ -136,6 +136,8 @@ export function shapeMarkup(shape: NodeShape, b: Box, header = 0): string {
       return rect(b, cls, STATE_RADIUS);
     case "class":
       return rect(b, cls, CLASS_RADIUS);
+    case "circle":
+      return circle(b, cls);
     case "initial":
       return circle(b, "t-state-initial");
     case "final":
