@@ -124,6 +124,8 @@ export interface SceneNode extends Box {
   ports?: ScenePort[];
   /** DFD process and store only: the number ("1") or id ("D1"), in the top band of a process or the left cell of a store. */
   number?: TextBlock;
+  /** Wbs only: a leaf, a work package (drawn with a left accent bar; absent on parents). */
+  workPackage?: true;
   /** Deployment leaf nodes only: artifact names, one row each below the header. */
   artifacts?: TextBlock[];
   /** Module-graph only: the module is part of an import cycle (absent otherwise). */

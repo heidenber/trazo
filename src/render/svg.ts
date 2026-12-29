@@ -39,6 +39,7 @@ import {
   OBJECT_CSS,
   MODULE_GRAPH_CSS,
   ORG_CHART_CSS,
+  WBS_CSS,
   USE_CASE_CSS,
   PACKAGE_CSS,
   DFD_CSS,
@@ -299,7 +300,7 @@ function node(n: SceneNode, family: Family | undefined, pkg: boolean): string {
     n.cycle && "t-cycle",
     n.class?.abstract && "t-class-abstract",
   ];
-  return `<g class="${cls.filter(Boolean).join(" ")}" data-id="${escapeXml(n.id)}" data-kind="${escapeXml(n.kind)}"${n.source ? ` data-source="${escapeXml(n.source)}"` : ""} tabindex="0">${desc}${pkg ? folder(n, packageTab(n, n.label.lines[0] ?? "")) : shapeMarkup(n.shape, n, n.header)}${n.number ? text(n.number, "t-dfd-number") : ""}${n.shape === "table" ? tableBody(n) : chip(n)}${(n.ports ?? []).map(port).join("")}${(n.artifacts ?? []).map((a) => text(a, "t-node-note t-artifact")).join("")}${n.class ? classBody(n) : ""}${n.label.lines.length > 0 ? text(n.label, pkg ? "t-pkg-title t-node-label" : "t-node-label") : ""}${n.mark === "key" || n.mark === "partial" ? underline(n.mark, n.label.x, n.label.y, n.label.lines[0]!, n.label.size, n.label.weight) : ""}${n.subtitle ? text(n.subtitle, "t-node-note") : ""}</g>`;
+  return `<g class="${cls.filter(Boolean).join(" ")}" data-id="${escapeXml(n.id)}" data-kind="${escapeXml(n.kind)}"${n.source ? ` data-source="${escapeXml(n.source)}"` : ""} tabindex="0">${desc}${pkg ? folder(n, packageTab(n, n.label.lines[0] ?? "")) : shapeMarkup(n.shape, n, n.header)}${n.workPackage ? `<rect class="t-wbs-bar" x="${num(n.x)}" y="${num(n.y + 6)}" width="3" height="${num(n.h - 12)}" rx="1.5"/>` : ""}${n.number ? text(n.number, n.kind === "element" ? "t-wbs-code" : "t-dfd-number") : ""}${n.shape === "table" ? tableBody(n) : chip(n)}${(n.ports ?? []).map(port).join("")}${(n.artifacts ?? []).map((a) => text(a, "t-node-note t-artifact")).join("")}${n.class ? classBody(n) : ""}${n.label.lines.length > 0 ? text(n.label, pkg ? "t-pkg-title t-node-label" : "t-node-label") : ""}${n.mark === "key" || n.mark === "partial" ? underline(n.mark, n.label.x, n.label.y, n.label.lines[0]!, n.label.size, n.label.weight) : ""}${n.subtitle ? text(n.subtitle, "t-node-note") : ""}</g>`;
 }
 
 function short(text: string, max: number): string {
@@ -530,6 +531,7 @@ export function renderSvg(scene: Scene): string {
     (scene.type === "object" ? OBJECT_CSS : "") +
     (scene.type === "module-graph" ? MODULE_GRAPH_CSS : "") +
     (scene.edges.some((e) => e.dotted) ? ORG_CHART_CSS : "") +
+    (scene.type === "wbs" ? WBS_CSS : "") +
     (scene.type === "use-case" ? USE_CASE_CSS : "") +
     (scene.type === "package" ? PACKAGE_CSS : "") +
     (scene.type === "dfd" ? DFD_CSS : "") +

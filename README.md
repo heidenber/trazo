@@ -157,6 +157,7 @@ trazo example erd | trazo make - -o erd.html
 | Process | [`workflow`](docs/types/workflow.md) | Steps and decisions, optionally in lanes. |
 |  | [`dfd`](docs/types/dfd.md) | Data flow: external entities, processes, stores and the data between them. |
 | Hierarchies | [`org-chart`](docs/types/org-chart.md) | Who reports to whom, as a tree of cards, with optional dotted-line relations. |
+|  | [`wbs`](docs/types/wbs.md) | A project broken down into parts and work packages, with computed codes (1.2.3). |
 
 `trazo schema` lists every type; `trazo schema <type>` prints the fields of a type in about 40 lines; `trazo example <type>` prints a complete example. Each type has its own page with the full description.
 

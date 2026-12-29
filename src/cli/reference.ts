@@ -644,6 +644,32 @@ rules
   texts must not be empty
 `;
 
+const wbs = `wbs: a work breakdown structure: the project as a tree of cards, each with its computed code (1, 1.1, 1.2.3).
+
+Top level
+  type         "wbs"
+  title        text
+  description? text
+  theme?       light | dark | lagoon | dusk
+  direction?   down | right (default down)
+  root         element: the whole project, with its parts nested in children
+
+element
+  id           unique name; letters, digits, _ . -
+  label        text shown on the card
+  note?        text shown on hover
+  children?    element[]: the parts this one breaks into, in drawing order
+
+defaults: theme light, direction down; no legend
+the code is computed, never written: root 1, its children 1.1, 1.2, theirs 1.1.1, in input order
+an element without children is a work package: drawn with a thin bar on its left
+
+rules
+  ids are unique across the whole tree
+  more than 8 levels deep warns once; more than 60 elements warns: draw one chart per phase
+  texts must not be empty
+`;
+
 export const REFERENCE: Record<(typeof DIAGRAM_TYPES)[number], string> = {
   architecture,
   workflow,
@@ -661,4 +687,5 @@ export const REFERENCE: Record<(typeof DIAGRAM_TYPES)[number], string> = {
   object,
   "module-graph": moduleGraph,
   "org-chart": orgChart,
+  wbs,
 };

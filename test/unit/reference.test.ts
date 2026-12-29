@@ -14,6 +14,7 @@ import { deploymentSchema } from "../../src/model/deployment.js";
 import { objectSchema } from "../../src/model/object.js";
 import { moduleGraphSchema } from "../../src/model/module-graph.js";
 import { orgChartSchema } from "../../src/model/org-chart.js";
+import { wbsSchema } from "../../src/model/wbs.js";
 import { activitySchema } from "../../src/model/activity.js";
 import { dfdSchema } from "../../src/model/dfd.js";
 import { erdSchema } from "../../src/model/erd.js";
@@ -42,6 +43,7 @@ const SCHEMAS: Record<DiagramType, z.ZodType> = {
   object: objectSchema,
   "module-graph": moduleGraphSchema,
   "org-chart": orgChartSchema,
+  wbs: wbsSchema,
 };
 
 // ---------------------------------------------------------------------------

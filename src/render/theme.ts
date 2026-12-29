@@ -182,6 +182,12 @@ export const STATE_CSS = `
 export const OBJECT_CSS = `
 ${UNDERLINE_CSS}`;
 
+/** Appended only to work breakdown structures: the code is muted, a work package has a left bar. */
+export const WBS_CSS = `
+.t-wbs-code { fill: var(--t-muted, ${B.muted}); }
+.t-wbs-bar { fill: var(--t-accent, ${B.accent}); }
+`;
+
 /** Appended only to org charts: a dotted-line relation is a dashed line, so it reads in grayscale. */
 export const ORG_CHART_CSS = `
 .t-edge.t-dotted { stroke-dasharray: 2 5; }

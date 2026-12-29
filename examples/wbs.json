@@ -1,0 +1,37 @@
+{
+  "type": "wbs",
+  "title": "Website relaunch",
+  "description": "Work breakdown of the relaunch: three phases, seven work packages.",
+  "direction": "down",
+  "root": {
+    "id": "web",
+    "label": "Website relaunch",
+    "children": [
+      {
+        "id": "design",
+        "label": "Design",
+        "children": [
+          { "id": "wire", "label": "Wireframes" },
+          { "id": "brand", "label": "Visual identity", "note": "Logo, palette and type scale" }
+        ]
+      },
+      {
+        "id": "build",
+        "label": "Build",
+        "children": [
+          { "id": "front", "label": "Front end" },
+          { "id": "back", "label": "Back end" },
+          { "id": "cms", "label": "CMS setup" }
+        ]
+      },
+      {
+        "id": "launch",
+        "label": "Launch",
+        "children": [
+          { "id": "migrate", "label": "Content migration" },
+          { "id": "golive", "label": "Go-live" }
+        ]
+      }
+    ]
+  }
+}
