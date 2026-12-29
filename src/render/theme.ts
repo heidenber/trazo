@@ -182,6 +182,47 @@ export const STATE_CSS = `
 export const OBJECT_CSS = `
 ${UNDERLINE_CSS}`;
 
+/** Appended only to mind maps: a branch is a smooth line in the colour of its family. */
+export const MIND_MAP_CSS = `
+.t-edge-curve { fill: none; stroke-width: 2; }
+${(["compute", "data", "messaging", "client", "external"] as const)
+  .map(
+    (f) => `.t-edge-curve.t-fam-${f} { stroke: var(--t-fam-${f}-stroke, ${FALLBACK.fam[f][0]}); }`,
+  )
+  .join("\n")}
+`;
+
+/** Appended only to work breakdown structures: the code is muted, a work package has a left bar. */
+export const WBS_CSS = `
+.t-wbs-code { fill: var(--t-muted, ${B.muted}); }
+.t-wbs-bar { fill: var(--t-accent, ${B.accent}); }
+`;
+
+/** Appended only to attack trees: the AND arc is drawn in the connector colour. */
+export const ATTACK_TREE_CSS = `
+.t-and-arc { fill: none; stroke: var(--t-edge, ${EDGE_LIGHT.sync}); stroke-width: 1.7; stroke-linecap: round; }
+`;
+
+/** Appended only to fault trees: a gate is drawn like a card, its XOR curve like a connector. */
+export const FAULT_TREE_CSS = `
+.t-gate { fill: var(--t-card, ${B.card}); stroke: var(--t-edge, ${EDGE_LIGHT.sync}); stroke-width: 1.7; stroke-linejoin: round; }
+`;
+
+/** Appended only to decision trees: the outcome triangle is line art like the connectors. */
+export const DECISION_TREE_CSS = `
+.t-shape-triangle-right .t-node-box, .t-shape-triangle-down .t-node-box { stroke: var(--t-edge, ${EDGE_LIGHT.sync}); stroke-width: 1.7; stroke-linejoin: round; }
+`;
+
+/** Appended only to fault trees that draw an XOR gate: its second curve. */
+export const FAULT_TREE_XOR_CSS = `
+.t-gate-xor-bar { fill: none; stroke: var(--t-edge, ${EDGE_LIGHT.sync}); stroke-width: 1.7; stroke-linecap: round; }
+`;
+
+/** Appended only to org charts: a dotted-line relation is a dashed line, so it reads in grayscale. */
+export const ORG_CHART_CSS = `
+.t-edge.t-dotted { stroke-dasharray: 2 5; }
+`;
+
 /**
  * Appended only to module graphs, after the legend rules: modules and imports in an import cycle are
  * heavier and the imports dashed, so the cue survives grayscale (no warning color exists in the roles).

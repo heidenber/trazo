@@ -534,7 +534,6 @@ describe("schema", () => {
   });
 
   it.each([
-    [["schema"], "missing <type>"],
     [["schema", "erd", "x"], 'unexpected argument "x"'],
     [["schema", "erd", "--out", "a"], 'option "--out" only applies to make'],
     [["schema", "erd", "--theme", "dark"], 'option "--theme" only applies to make'],
@@ -571,7 +570,7 @@ describe("example", () => {
 
   it("lists the new commands in help and still suggests for typos", () => {
     const help = run(["--help"]).stdout;
-    expect(help).toContain("  trazo schema <type>\n");
+    expect(help).toContain("  trazo schema [<type>]\n");
     expect(help).toContain("  trazo example <type>\n");
     expect(run(["schem"])).toEqual({
       code: 2,
@@ -1133,7 +1132,356 @@ describe("module-graph", () => {
 
   it("names module-graph in --help", () => {
     expect(run(["--help"]).stdout).toContain(
-      "<type> is architecture, workflow, erd, sequence, chen, state, class, component, deployment, use-case, package, dfd, activity, object or module-graph.",
+      "<type> is architecture, workflow, erd, sequence, chen, state, class, component, deployment, use-case, package, dfd, activity, object, module-graph, org-chart, wbs, attack-tree, fault-tree, decision-tree, document-schema or mind-map.",
     );
+  });
+});
+
+describe("org-chart", () => {
+  const example = () => JSON.parse(readFileSync(resolve("examples/org-chart.json"), "utf8"));
+
+  it("prints the example with trazo example org-chart", () => {
+    const r = run(["example", "org-chart"]);
+    expect(r.code).toBe(0);
+    expect(JSON.parse(r.stdout).type).toBe("org-chart");
+    expect(r.stderr).toBe("");
+  });
+
+  it("prints the reference with trazo schema org-chart", () => {
+    const r = run(["schema", "org-chart"]);
+    expect(r.code).toBe(0);
+    expect(r.stdout.split("\n")[0]).toMatch(/^org-chart: /);
+  });
+
+  it("makes examples/org-chart.json with exit 0 and writes the html", () => {
+    write("o.json", example());
+    const c = run(["check", "o.json"]);
+    expect(c.code).toBe(0);
+    expect(c.stderr).toBe("");
+    const r = run(["make", "o.json"]);
+    expect(r.code).toBe(0);
+    expect(r.stdout).toBe(`${join(dir, "o.html")}\n`);
+    const html = readFileSync(join(dir, "o.html"), "utf8");
+    expect(html).toContain("t-dotted");
+    expect(html).toContain("Luis Gómez");
+  });
+
+  it("rejects a dotted line to an unknown person with exit 1 and writes no html", () => {
+    const broken = example();
+    broken.dotted[0].to = "cfoo";
+    write("o.json", broken);
+    const r = run(["make", "o.json"]);
+    expect(r.code).toBe(1);
+    expect(r.stdout).toBe("");
+    expect(r.stderr).toContain('unknown person "cfoo"');
+    expect(existsSync(join(dir, "o.html"))).toBe(false);
+  });
+});
+
+// D9: the skill names families and points here; the CLI gives every type with its one-line use.
+// OPEN QUESTION for the parent: `trazo schema` with no <type> is the proposed list (no new command).
+describe("trazo schema without a type lists the types", () => {
+  it("prints one line per type, in DIAGRAM_TYPES order: `<type>: <what it draws>`", () => {
+    const r = run(["schema"]);
+    expect(r.code).toBe(0);
+    expect(r.stderr).toBe("");
+    const lines = r.stdout.trimEnd().split("\n");
+    expect(lines.map((l) => l.split(":")[0])).toEqual([...DIAGRAM_TYPES]);
+    for (const type of DIAGRAM_TYPES)
+      expect(lines.find((l) => l.startsWith(`${type}: `))).toBe(REFERENCE[type].split("\n")[0]);
+  });
+});
+
+describe("wbs", () => {
+  const example = () => JSON.parse(readFileSync(resolve("examples/wbs.json"), "utf8"));
+
+  it("prints the example with trazo example wbs", () => {
+    const r = run(["example", "wbs"]);
+    expect(r.code).toBe(0);
+    expect(JSON.parse(r.stdout).type).toBe("wbs");
+    expect(r.stderr).toBe("");
+  });
+
+  it("prints the reference with trazo schema wbs", () => {
+    const r = run(["schema", "wbs"]);
+    expect(r.code).toBe(0);
+    expect(r.stdout.split("\n")[0]).toMatch(/^wbs: /);
+  });
+
+  it("lists wbs in trazo schema without a type, right after org-chart", () => {
+    const lines = run(["schema"]).stdout.trimEnd().split("\n");
+    const names = lines.map((l) => l.split(":")[0]);
+    expect(names).toContain("wbs");
+    expect(names.indexOf("wbs")).toBe(names.indexOf("org-chart") + 1);
+  });
+
+  it("makes examples/wbs.json with exit 0 and writes the html with the computed codes", () => {
+    write("w.json", example());
+    const c = run(["check", "w.json"]);
+    expect(c.code).toBe(0);
+    expect(c.stderr).toBe("");
+    const r = run(["make", "w.json"]);
+    expect(r.code).toBe(0);
+    expect(r.stdout).toBe(`${join(dir, "w.html")}\n`);
+    const html = readFileSync(join(dir, "w.html"), "utf8");
+    expect(html).toContain("t-wbs-code");
+    expect(html).toContain("1.2.3");
+  });
+
+  it("rejects a duplicate id with exit 1 and writes no html", () => {
+    const broken = example();
+    broken.root.children[1].children[2].id = "front";
+    write("w.json", broken);
+    const r = run(["make", "w.json"]);
+    expect(r.code).toBe(1);
+    expect(r.stdout).toBe("");
+    expect(r.stderr).toContain('duplicate id "front"');
+    expect(existsSync(join(dir, "w.html"))).toBe(false);
+  });
+});
+
+describe("attack-tree", () => {
+  const example = () => JSON.parse(readFileSync(resolve("examples/attack-tree.json"), "utf8"));
+
+  it("prints the example with trazo example attack-tree", () => {
+    const r = run(["example", "attack-tree"]);
+    expect(r.code).toBe(0);
+    expect(JSON.parse(r.stdout).type).toBe("attack-tree");
+    expect(r.stderr).toBe("");
+  });
+
+  it("prints the reference with trazo schema attack-tree", () => {
+    const r = run(["schema", "attack-tree"]);
+    expect(r.code).toBe(0);
+    expect(r.stdout.split("\n")[0]).toMatch(/^attack-tree: /);
+  });
+
+  it("lists attack-tree in trazo schema without a type, right after wbs", () => {
+    const lines = run(["schema"]).stdout.trimEnd().split("\n");
+    const names = lines.map((l) => l.split(":")[0]);
+    expect(names).toContain("attack-tree");
+    expect(names.indexOf("attack-tree")).toBe(names.indexOf("wbs") + 1);
+  });
+
+  it("makes examples/attack-tree.json with exit 0 and writes the html with the AND arcs", () => {
+    write("a.json", example());
+    const c = run(["check", "a.json"]);
+    expect(c.code).toBe(0);
+    expect(c.stderr).toBe("");
+    const r = run(["make", "a.json"]);
+    expect(r.code).toBe(0);
+    expect(r.stdout).toBe(`${join(dir, "a.html")}\n`);
+    const html = readFileSync(join(dir, "a.html"), "utf8");
+    expect(html).toContain("t-and-arc");
+    expect(html).toContain("cost 5k");
+  });
+
+  it("rejects a duplicate id with exit 1 and writes no html", () => {
+    const broken = example();
+    broken.root.children[1].children[0].id = "phish";
+    write("a.json", broken);
+    const r = run(["make", "a.json"]);
+    expect(r.code).toBe(1);
+    expect(r.stdout).toBe("");
+    expect(r.stderr).toContain('duplicate id "phish"');
+    expect(existsSync(join(dir, "a.html"))).toBe(false);
+  });
+});
+
+describe("fault-tree", () => {
+  const example = () => JSON.parse(readFileSync(resolve("examples/fault-tree.json"), "utf8"));
+
+  it("prints the example with trazo example fault-tree", () => {
+    const r = run(["example", "fault-tree"]);
+    expect(r.code).toBe(0);
+    expect(JSON.parse(r.stdout).type).toBe("fault-tree");
+    expect(r.stderr).toBe("");
+  });
+
+  it("prints the reference with trazo schema fault-tree", () => {
+    const r = run(["schema", "fault-tree"]);
+    expect(r.code).toBe(0);
+    expect(r.stdout.split("\n")[0]).toMatch(/^fault-tree: /);
+  });
+
+  it("lists fault-tree in trazo schema without a type, right after attack-tree", () => {
+    const lines = run(["schema"]).stdout.trimEnd().split("\n");
+    const names = lines.map((l) => l.split(":")[0]);
+    expect(names).toContain("fault-tree");
+    expect(names.indexOf("fault-tree")).toBe(names.indexOf("attack-tree") + 1);
+  });
+
+  it("makes examples/fault-tree.json with exit 0 and writes the html with the gates", () => {
+    write("a.json", example());
+    const c = run(["check", "a.json"]);
+    expect(c.code).toBe(0);
+    expect(c.stderr).toBe("");
+    const r = run(["make", "a.json"]);
+    expect(r.code).toBe(0);
+    expect(r.stdout).toBe(`${join(dir, "a.html")}\n`);
+    const html = readFileSync(join(dir, "a.html"), "utf8");
+    expect(html).toContain("t-gate-xor");
+    expect(html).toContain("p = 1e-3");
+  });
+
+  it("rejects an event with children and no gate with exit 1 and writes no html", () => {
+    const broken = example();
+    delete broken.root.children[0].gate;
+    write("a.json", broken);
+    const r = run(["make", "a.json"]);
+    expect(r.code).toBe(1);
+    expect(r.stdout).toBe("");
+    expect(r.stderr).toContain('an event with children needs a "gate"');
+    expect(existsSync(join(dir, "a.html"))).toBe(false);
+  });
+});
+
+describe("decision-tree", () => {
+  const example = () => JSON.parse(readFileSync(resolve("examples/decision-tree.json"), "utf8"));
+
+  it("prints the example with trazo example decision-tree", () => {
+    const r = run(["example", "decision-tree"]);
+    expect(r.code).toBe(0);
+    expect(JSON.parse(r.stdout).type).toBe("decision-tree");
+    expect(r.stderr).toBe("");
+  });
+
+  it("prints the reference with trazo schema decision-tree", () => {
+    const r = run(["schema", "decision-tree"]);
+    expect(r.code).toBe(0);
+    expect(r.stdout.split("\n")[0]).toMatch(/^decision-tree: /);
+  });
+
+  it("lists decision-tree in trazo schema without a type, right after fault-tree", () => {
+    const lines = run(["schema"]).stdout.trimEnd().split("\n");
+    const names = lines.map((l) => l.split(":")[0]);
+    expect(names).toContain("decision-tree");
+    expect(names.indexOf("decision-tree")).toBe(names.indexOf("fault-tree") + 1);
+  });
+
+  it("makes examples/decision-tree.json with exit 0 and writes the html with the branches", () => {
+    write("a.json", example());
+    const c = run(["check", "a.json"]);
+    expect(c.code).toBe(0);
+    expect(c.stderr).toBe("");
+    const r = run(["make", "a.json"]);
+    expect(r.code).toBe(0);
+    expect(r.stdout).toBe(`${join(dir, "a.html")}\n`);
+    const html = readFileSync(join(dir, "a.html"), "utf8");
+    expect(html).toContain("t-shape-triangle-right");
+    expect(html).toContain("p = 0.5");
+    expect(html).toContain("+$900k");
+  });
+
+  it("rejects a decision with no branches with exit 1 and writes no html", () => {
+    const broken = example();
+    delete broken.root.children[1].children;
+    write("a.json", broken);
+    const r = run(["make", "a.json"]);
+    expect(r.code).toBe(1);
+    expect(r.stdout).toBe("");
+    expect(r.stderr).toContain('a "decision" needs branches');
+    expect(existsSync(join(dir, "a.html"))).toBe(false);
+  });
+});
+
+describe("document-schema", () => {
+  const example = () => JSON.parse(readFileSync(resolve("examples/document-schema.json"), "utf8"));
+
+  it("prints the example with trazo example document-schema", () => {
+    const r = run(["example", "document-schema"]);
+    expect(r.code).toBe(0);
+    expect(JSON.parse(r.stdout).type).toBe("document-schema");
+    expect(r.stderr).toBe("");
+  });
+
+  it("prints the reference with trazo schema document-schema", () => {
+    const r = run(["schema", "document-schema"]);
+    expect(r.code).toBe(0);
+    expect(r.stdout.split("\n")[0]).toMatch(/^document-schema: /);
+  });
+
+  it("lists document-schema in trazo schema without a type, right after decision-tree", () => {
+    const lines = run(["schema"]).stdout.trimEnd().split("\n");
+    const names = lines.map((l) => l.split(":")[0]);
+    expect(names).toContain("document-schema");
+    expect(names.indexOf("document-schema")).toBe(names.indexOf("decision-tree") + 1);
+  });
+
+  it("makes examples/document-schema.json with exit 0 and writes the html with the rows and the ref", () => {
+    write("a.json", example());
+    const c = run(["check", "a.json"]);
+    expect(c.code).toBe(0);
+    expect(c.stderr).toBe("");
+    const r = run(["make", "a.json"]);
+    expect(r.code).toBe(0);
+    expect(r.stdout).toBe(`${join(dir, "a.html")}\n`);
+    const html = readFileSync(join(dir, "a.html"), "utf8");
+    expect(html).toContain("t-shape-table");
+    expect(html).toContain("t-col-name");
+    expect(html).toContain("shippingTo");
+    expect(html).toContain("t-dotted");
+  });
+
+  it("rejects a child naming a field its parent lacks with exit 1 and writes no html", () => {
+    const broken = example();
+    broken.root.children[0].field = "nope";
+    write("a.json", broken);
+    const r = run(["make", "a.json"]);
+    expect(r.code).toBe(1);
+    expect(r.stdout).toBe("");
+    expect(r.stderr).toContain('"order" has no field "nope"');
+    expect(existsSync(join(dir, "a.html"))).toBe(false);
+  });
+});
+
+describe("mind-map", () => {
+  const example = () => JSON.parse(readFileSync(resolve("examples/mind-map.json"), "utf8"));
+
+  it("prints the example with trazo example mind-map", () => {
+    const r = run(["example", "mind-map"]);
+    expect(r.code).toBe(0);
+    expect(JSON.parse(r.stdout).type).toBe("mind-map");
+    expect(r.stderr).toBe("");
+  });
+
+  it("prints the reference with trazo schema mind-map", () => {
+    const r = run(["schema", "mind-map"]);
+    expect(r.code).toBe(0);
+    expect(r.stdout.split("\n")[0]).toMatch(/^mind-map: /);
+  });
+
+  it("lists mind-map in trazo schema without a type, right after document-schema", () => {
+    const names = run(["schema"])
+      .stdout.trimEnd()
+      .split("\n")
+      .map((l) => l.split(":")[0]);
+    expect(names).toContain("mind-map");
+    expect(names.indexOf("mind-map")).toBe(names.indexOf("document-schema") + 1);
+  });
+
+  it("makes examples/mind-map.json with exit 0 and writes curved branches and no legend", () => {
+    write("a.json", example());
+    const c = run(["check", "a.json"]);
+    expect(c.code).toBe(0);
+    expect(c.stderr).toBe("");
+    const r = run(["make", "a.json"]);
+    expect(r.code).toBe(0);
+    expect(r.stdout).toBe(`${join(dir, "a.html")}\n`);
+    const html = readFileSync(join(dir, "a.html"), "utf8");
+    expect(html).toContain("t-shape-pill");
+    expect(html).toContain("Launch plan");
+    expect(html).not.toContain('<g class="t-legend">');
+  });
+
+  it("rejects a duplicate topic id with exit 1 and writes no html", () => {
+    const broken = example();
+    broken.root.children[1].id = broken.root.children[0].id;
+    write("a.json", broken);
+    const r = run(["make", "a.json"]);
+    expect(r.code).toBe(1);
+    expect(r.stdout).toBe("");
+    expect(r.stderr).toContain(`duplicate id "${broken.root.children[0].id}"`);
+    expect(existsSync(join(dir, "a.html"))).toBe(false);
   });
 });

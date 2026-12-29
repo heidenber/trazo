@@ -22,6 +22,8 @@ for a suggested fix.
 | `activity/self-flow` | Error | A flow starts and ends at the same node. |
 | `activity/state-on-non-object` | Error | `state` is set on a node that is not an object. |
 | `activity/unreachable` | Warning | A node cannot be reached from any initial node. |
+| `attack-tree/and-single-child` | Warning | An `and` goal has one child, which combines nothing; no arc is drawn and the diagram is drawn anyway. |
+| `attack-tree/refine-on-leaf` | Warning | A goal without children sets `refine`; it is ignored. |
 | `chen/attribute-kind` | Error | An attribute kind is not allowed there: a composite attribute with a kind other than `multivalued`, `key` or `partial` on a relationship attribute, or `key` or `partial` on a part of a composite. |
 | `chen/duplicate-attribute` | Error | Two sibling attributes of one entity, relationship or composite have the same name. |
 | `chen/identifying-no-weak` | Error | An identifying relationship has no weak entity among its participants. |
@@ -52,6 +54,18 @@ for a suggested fix.
 | `column/self-reference` | Error | A foreign key points to its own column. |
 | `column/syntax` | Error | A column declaration has invalid syntax. |
 | `column/unknown-mark` | Error | A column mark is unrecognised. |
+| `decision-tree/edge-on-root` | Error | The root sets `edge`; it has no branch into it. |
+| `decision-tree/no-branches` | Error | A `decision` or `chance` has no children. |
+| `decision-tree/outcome-with-children` | Error | An `outcome` has children. |
+| `decision-tree/root-not-decision` | Error | The root is a `chance` or an `outcome`; the root of a decision tree must be a `decision`. |
+| `decision-tree/single-branch` | Warning | A `decision` or `chance` has a single child. |
+| `decision-tree/value-on-non-outcome` | Error | A `decision` or `chance` sets `value`. |
+| `document-schema/duplicate-field` | Error | A node lists the same field name twice. |
+| `document-schema/field-on-root` | Error | The root sets `field`; it has no parent field. |
+| `document-schema/field-required` | Error | A child has no `field` naming the parent field that holds it. |
+| `document-schema/field-taken` | Error | Two children name the same field of their parent. |
+| `document-schema/field-unknown` | Error | A child's `field` is not a field of its parent. |
+| `document-schema/ref-self` | Error | A field's `ref` points at its own node. |
 | `deployment/artifact-on-container` | Error | A deployment node has both `children` and `artifacts`; artifacts go on a node with no children. |
 | `deployment/kind-nesting` | Error | A `device` is listed in the `children` of an `executionEnvironment`. |
 | `dfd/flow-without-process` | Error | A flow joins two stores, two externals, or a store and an external; data must pass through a process. |
@@ -63,6 +77,10 @@ for a suggested fix.
 | `edge/arrow` | Error | An edge uses an unsupported arrow. |
 | `edge/duplicate` | Warning | An edge repeats an earlier edge. |
 | `edge/syntax` | Error | An edge cannot be parsed from its declaration. |
+| `fault-tree/gate-on-leaf` | Error | An event without children sets `gate`. |
+| `fault-tree/gate-required` | Error | An event with children has no `gate`. |
+| `fault-tree/leaf-with-children` | Error | A `basic` or `undeveloped` event has children. |
+| `fault-tree/root-not-event` | Error | The root is a `basic` or `undeveloped` event; the top of a fault tree must be an `event`. |
 | `fk/target-not-key` | Warning | A foreign key points to a column that is neither primary nor unique. |
 | `fk/type-mismatch` | Warning | The source and target columns of a foreign key have different types. |
 | `geometry/edge-through-node` | Warning | A routed edge crosses an unrelated node. |
@@ -82,6 +100,8 @@ for a suggested fix.
 | `object/link-syntax` | Error | A link string cannot be read (`"order1 -- line1 : has"`), or uses a class operator or multiplicity. |
 | `object/slot-syntax` | Error | A slot is not `name = value` (`"status = PLACED"`). |
 | `object/unused` | Warning | An object is in no link, in a diagram that has links. |
+| `org-chart/dotted-redundant` | Warning | A dotted line joins a person and their own manager or report, which the reporting line already shows; the diagram is drawn anyway. |
+| `org-chart/dotted-self` | Error | A dotted line starts and ends at the same person. |
 | `package/conflicting-dependency` | Error | The same package pair is declared under two dependency kinds; the later declaration is reported. |
 | `package/dependency-cycle` | Warning | Packages depend on each other in a loop; the diagram is drawn anyway. |
 | `package/elements-on-container` | Error | A package has both `children` and `elements`; elements go in a package with no children. |
@@ -95,7 +115,7 @@ for a suggested fix.
 | `ref/unknown-column` | Error | A foreign key refers to a column that does not exist. |
 | `ref/unknown-component` | Error | A link or group child names an undeclared component or group. |
 | `ref/unknown-entity` | Error | A participant names an entity that is not declared (relationship ids do not count). |
-| `ref/unknown-node` | Error | A reference names an undeclared architecture node or group. |
+| `ref/unknown-node` | Error | A reference names an undeclared node or group (architecture, or a `document-schema` field `ref`). |
 | `ref/unknown-object` | Error | A link names an object that is not declared. |
 | `ref/unknown-participant` | Error | A sequence element references an undeclared participant. |
 | `ref/unknown-state` | Error | A transition names a state that is not declared. |
@@ -129,6 +149,7 @@ for a suggested fix.
 | `theme/color-format` | Error | A theme role value is not a `#rrggbb` hex color. |
 | `theme/contrast` | Error | A theme role override makes a pair fail WCAG AA (text 4.5:1 on fills; strokes, edges and accent 3:1). Nothing is rendered. |
 | `theme/role-unknown` | Error | A role override names a theme or role outside the closed set (themes `light`, `dark`, `lagoon`, `dusk`; roles `accent`, `bg`, `surface`, `text`, `muted`). |
+| `tree/deep` | Warning | A hierarchy is more than 8 levels deep; reported once, at the first node of the 9th level. |
 | `usecase/both-include-extend` | Error | The same pair of use cases is related by both `includes` and `extends`. |
 | `usecase/parent-cycle` | Error | Actor or use case `parent` links form a cycle; reported once, on the edge that closes it. |
 | `usecase/self-relation` | Error | A use case includes, extends or has itself as `parent`, or an actor is its own `parent`. |

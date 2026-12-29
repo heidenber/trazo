@@ -13,6 +13,13 @@ import { componentSchema } from "../../src/model/component.js";
 import { deploymentSchema } from "../../src/model/deployment.js";
 import { objectSchema } from "../../src/model/object.js";
 import { moduleGraphSchema } from "../../src/model/module-graph.js";
+import { orgChartSchema } from "../../src/model/org-chart.js";
+import { wbsSchema } from "../../src/model/wbs.js";
+import { attackTreeSchema } from "../../src/model/attack-tree.js";
+import { faultTreeSchema } from "../../src/model/fault-tree.js";
+import { decisionTreeSchema } from "../../src/model/decision-tree.js";
+import { documentSchemaSchema } from "../../src/model/document-schema.js";
+import { mindMapSchema } from "../../src/model/mind-map.js";
 import { activitySchema } from "../../src/model/activity.js";
 import { dfdSchema } from "../../src/model/dfd.js";
 import { erdSchema } from "../../src/model/erd.js";
@@ -40,6 +47,13 @@ const SCHEMAS: Record<DiagramType, z.ZodType> = {
   activity: activitySchema,
   object: objectSchema,
   "module-graph": moduleGraphSchema,
+  "org-chart": orgChartSchema,
+  wbs: wbsSchema,
+  "attack-tree": attackTreeSchema,
+  "fault-tree": faultTreeSchema,
+  "decision-tree": decisionTreeSchema,
+  "document-schema": documentSchemaSchema,
+  "mind-map": mindMapSchema,
 };
 
 // ---------------------------------------------------------------------------
@@ -539,6 +553,23 @@ const RULES: {
     severity: "error",
     doc: () => seq(["a -> zz"]),
   },
+  ...(
+    [
+      ["org-chart/dotted-self", "error", [{ from: "b", to: "b" }]],
+      ["org-chart/dotted-redundant", "warning", [{ from: "a", to: "b" }]],
+      ["ref/unknown-node", "error", [{ from: "a", to: "zz" }]],
+    ] as const
+  ).map(([code, severity, dotted]) => ({
+    type: "org-chart" as DiagramType,
+    code,
+    severity,
+    doc: () => ({
+      type: "org-chart",
+      title: "T",
+      root: { id: "a", name: "A", children: [{ id: "b", name: "B" }] },
+      dotted,
+    }),
+  })),
 ];
 
 // Field words of sequence messages, notes and branches: Zod types them as unknown.

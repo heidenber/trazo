@@ -5,6 +5,7 @@ import type {
   Box,
   EdgeEnd,
   Scene,
+  Point,
   SceneLegendItem,
   SceneLifeline,
   SceneEdge,
@@ -18,6 +19,9 @@ import { INDEX_ROW, MAX_RELATIONS, overviewMetrics } from "../layout/overview.js
 import { packageTab } from "../layout/package.js";
 import { lineHeight } from "../text/measure.js";
 import { CHIP_PAD, CHIP_RADIUS, CHIP_SIZE, GLYPH_SIZE } from "./card.js";
+import { andArc, attackGlyph } from "./attack-tree.js";
+import { decisionGlyph } from "./decision-tree.js";
+import { faultGate, faultGlyph } from "./fault-tree.js";
 import { chenCard, chenEdge, glyph, underline } from "./chen.js";
 import { classBody, classEdge, classGlyph, relationMarkers, relationTexts } from "./class.js";
 import { activityGlyph, stateGlyph } from "./state.js";
@@ -38,6 +42,13 @@ import {
   CLASS_CSS,
   OBJECT_CSS,
   MODULE_GRAPH_CSS,
+  ORG_CHART_CSS,
+  WBS_CSS,
+  MIND_MAP_CSS,
+  ATTACK_TREE_CSS,
+  FAULT_TREE_CSS,
+  FAULT_TREE_XOR_CSS,
+  DECISION_TREE_CSS,
   USE_CASE_CSS,
   PACKAGE_CSS,
   DFD_CSS,
@@ -151,15 +162,20 @@ const EXCEPTION_HEAD = "t-arrowhead-exception";
 const arrowClass = (style: SceneEdge["style"]) =>
   style === "sync" ? "t-arrow" : `t-arrow t-arrow-${style}`;
 
+/** One cubic Bézier: start, two control points, end. */
+const curveData = ([a, b, c, d]: Point[]) =>
+  `M${num(a!.x)} ${num(a!.y)} C${num(b!.x)} ${num(b!.y)} ${num(c!.x)} ${num(c!.y)} ${num(d!.x)} ${num(d!.y)}`;
+
 function edge(e: SceneEdge, seq: boolean): string {
-  const d = pathData(e.points, undefined, e.ends !== undefined);
+  const d = e.curve ? curveData(e.points) : pathData(e.points, undefined, e.ends !== undefined);
   const id = `data-edge="${escapeXml(e.id)}"`;
   const weight = e.weight === undefined ? "" : ` t-st-${e.weight === "main" ? "main" : "exc"}`;
   const head =
     e.weight === "exception"
       ? EXCEPTION_HEAD
       : markerId(e.style, seq && OPEN_STYLES.includes(e.style));
-  const attrs = `class="t-edge t-edge-${e.style}${weight}${e.cycle ? " t-cycle" : ""}" data-from="${escapeXml(e.from)}" data-to="${escapeXml(e.to)}" d="${d}"`;
+  const attrs = `class="t-edge t-edge-${e.style}${weight}${e.cycle ? " t-cycle" : ""}${e.dotted ? " t-dotted" : ""}${e.curve ? " t-edge-curve" : ""}${e.family ? ` t-fam-${escapeXml(e.family)}` : ""}" data-from="${escapeXml(e.from)}" data-to="${escapeXml(e.to)}" d="${d}"`;
+  if (e.noArrow) return `<path ${attrs} ${id}/>`;
   if (!e.ends) return `<path ${attrs} marker-end="url(#${head})" ${id}/>`;
   const halo = EDGE_HALO ? `<path class="t-edge-halo" d="${d}" ${id}/>` : "";
   return `${halo}<path ${attrs} marker-start="url(#t-end-${e.ends.from})" marker-end="url(#t-end-${e.ends.to})" ${id}/>`;
@@ -227,13 +243,19 @@ function legend(items: SceneLegendItem[]): string {
     const s = item.swatch;
     const mid = s.y + s.h / 2;
     const mark = item.glyph
-      ? item.glyph.startsWith("activity-")
-        ? activityGlyph(item.glyph, s)
-        : item.glyph.startsWith("state-")
-          ? stateGlyph(item.glyph, s)
-          : item.glyph.startsWith("class-")
-            ? classGlyph(item.glyph, s)
-            : glyph(item.glyph, s)
+      ? item.glyph.startsWith("decision-")
+        ? decisionGlyph(item.glyph, s)
+        : item.glyph.startsWith("fault-")
+          ? faultGlyph(item.glyph, s)
+          : item.glyph.startsWith("attack-")
+            ? attackGlyph(item.glyph, s)
+            : item.glyph.startsWith("activity-")
+              ? activityGlyph(item.glyph, s)
+              : item.glyph.startsWith("state-")
+                ? stateGlyph(item.glyph, s)
+                : item.glyph.startsWith("class-")
+                  ? classGlyph(item.glyph, s)
+                  : glyph(item.glyph, s)
       : item.family
         ? rect(s, "t-legend-swatch", LEGEND_SWATCH_RADIUS)
         : `<line class="t-legend-line t-legend-${item.style}" x1="${num(s.x)}" y1="${num(mid)}" x2="${num(s.x + s.w)}" y2="${num(mid)}"/>`;
@@ -297,7 +319,7 @@ function node(n: SceneNode, family: Family | undefined, pkg: boolean): string {
     n.cycle && "t-cycle",
     n.class?.abstract && "t-class-abstract",
   ];
-  return `<g class="${cls.filter(Boolean).join(" ")}" data-id="${escapeXml(n.id)}" data-kind="${escapeXml(n.kind)}"${n.source ? ` data-source="${escapeXml(n.source)}"` : ""} tabindex="0">${desc}${pkg ? folder(n, packageTab(n, n.label.lines[0] ?? "")) : shapeMarkup(n.shape, n, n.header)}${n.number ? text(n.number, "t-dfd-number") : ""}${n.shape === "table" ? tableBody(n) : chip(n)}${(n.ports ?? []).map(port).join("")}${(n.artifacts ?? []).map((a) => text(a, "t-node-note t-artifact")).join("")}${n.class ? classBody(n) : ""}${n.label.lines.length > 0 ? text(n.label, pkg ? "t-pkg-title t-node-label" : "t-node-label") : ""}${n.mark === "key" || n.mark === "partial" ? underline(n.mark, n.label.x, n.label.y, n.label.lines[0]!, n.label.size, n.label.weight) : ""}${n.subtitle ? text(n.subtitle, "t-node-note") : ""}</g>`;
+  return `<g class="${cls.filter(Boolean).join(" ")}" data-id="${escapeXml(n.id)}" data-kind="${escapeXml(n.kind)}"${n.source ? ` data-source="${escapeXml(n.source)}"` : ""} tabindex="0">${desc}${pkg ? folder(n, packageTab(n, n.label.lines[0] ?? "")) : shapeMarkup(n.shape, n, n.header)}${n.workPackage ? `<rect class="t-wbs-bar" x="${num(n.x)}" y="${num(n.y + 6)}" width="3" height="${num(n.h - 12)}" rx="1.5"/>` : ""}${n.number ? text(n.number, n.kind === "element" ? "t-wbs-code" : "t-dfd-number") : ""}${n.shape === "table" ? tableBody(n) : chip(n)}${(n.ports ?? []).map(port).join("")}${(n.artifacts ?? []).map((a) => text(a, "t-node-note t-artifact")).join("")}${n.class ? classBody(n) : ""}${n.label.lines.length > 0 ? text(n.label, pkg ? "t-pkg-title t-node-label" : "t-node-label") : ""}${n.mark === "key" || n.mark === "partial" ? underline(n.mark, n.label.x, n.label.y, n.label.lines[0]!, n.label.size, n.label.weight) : ""}${n.subtitle ? text(n.subtitle, "t-node-note") : ""}</g>`;
 }
 
 function short(text: string, max: number): string {
@@ -527,6 +549,13 @@ export function renderSvg(scene: Scene): string {
       : "") +
     (scene.type === "object" ? OBJECT_CSS : "") +
     (scene.type === "module-graph" ? MODULE_GRAPH_CSS : "") +
+    (scene.edges.some((e) => e.dotted) ? ORG_CHART_CSS : "") +
+    (scene.type === "wbs" ? WBS_CSS : "") +
+    (scene.type === "mind-map" ? MIND_MAP_CSS : "") +
+    (scene.type === "attack-tree" ? ATTACK_TREE_CSS : "") +
+    (scene.type === "fault-tree" ? FAULT_TREE_CSS : "") +
+    (scene.type === "decision-tree" ? DECISION_TREE_CSS : "") +
+    (scene.gates?.some((g) => g.gate === "xor") ? FAULT_TREE_XOR_CSS : "") +
     (scene.type === "use-case" ? USE_CASE_CSS : "") +
     (scene.type === "package" ? PACKAGE_CSS : "") +
     (scene.type === "dfd" ? DFD_CSS : "") +
@@ -562,6 +591,8 @@ export function renderSvg(scene: Scene): string {
           ? chenCard(e)
           : edgeLabel(e, scene.type === "state"),
     ),
+    ...(scene.andArcs ?? []).map(andArc),
+    ...(scene.gates ?? []).map(faultGate),
     ...scene.nodes.map((n, i) => node(n, families[i], scene.type === "package")),
     ...(scene.legend ? [legend(scene.legend)] : []),
     overview(scene),

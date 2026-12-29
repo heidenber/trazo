@@ -90,11 +90,18 @@ function describeType(
   args: string[],
 ): { code: number; out: string; err: string } {
   const [type, ...extra] = args;
-  if (type === undefined) throw new UsageError("missing <type>");
+  if (type === undefined && command === "example") throw new UsageError("missing <type>");
   if (extra.length > 0) throw new UsageError(`unexpected argument "${extra[0]}"`);
   if (options.out !== undefined) throw new UsageError('option "--out" only applies to make');
   if (options.theme !== undefined) throw new UsageError('option "--theme" only applies to make');
   if (options.json) throw new UsageError('option "--json" only applies to make and check');
+  // `trazo schema` alone lists every type with the first line of its reference.
+  if (type === undefined)
+    return {
+      code: 0,
+      out: `${DIAGRAM_TYPES.map((t) => REFERENCE[t].split("\n")[0]).join("\n")}\n`,
+      err: "",
+    };
   const types: readonly string[] = DIAGRAM_TYPES;
   if (!types.includes(type)) {
     const guess = suggest(type, types);

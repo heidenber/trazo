@@ -611,6 +611,233 @@ rules
   texts must not be empty
 `;
 
+const orgChart = `org-chart: who reports to whom, as a tree of cards with optional dotted-line relations.
+
+Top level
+  type         "org-chart"
+  title        text
+  description? text
+  theme?       light | dark | lagoon | dusk
+  direction?   down | right (default down)
+  root         person: the top of the chart, with its reports nested in children
+  dotted?      dotted[]: relations outside the reporting lines
+
+person
+  id           unique name; letters, digits, _ . -
+  name         text shown on the card
+  title?       job title, shown muted under the name (up to 3 lines)
+  note?        text shown on hover
+  children?    person[]: the people who report to this one, in drawing order
+
+dotted
+  from         person id
+  to           person id
+  label?       text on the line
+
+defaults: theme light, direction down; no legend; dotted lines are dashed and run beside the chart
+
+rules
+  ids are unique across the whole tree
+  dotted from and to name existing people; a line from a person to themselves is an error
+  a dotted line between a person and their own manager or report warns: it repeats a reporting line
+  more than 8 levels deep warns once; more than 60 people warns: draw one chart per department
+  texts must not be empty
+`;
+
+const wbs = `wbs: a work breakdown structure: the project as a tree of cards, each with its computed code (1, 1.1, 1.2.3).
+
+Top level
+  type         "wbs"
+  title        text
+  description? text
+  theme?       light | dark | lagoon | dusk
+  direction?   down | right (default down)
+  root         element: the whole project, with its parts nested in children
+
+element
+  id           unique name; letters, digits, _ . -
+  label        text shown on the card
+  note?        text shown on hover
+  children?    element[]: the parts this one breaks into, in drawing order
+
+defaults: theme light, direction down; no legend
+the code is computed, never written: root 1, its children 1.1, 1.2, theirs 1.1.1, in input order
+an element without children is a work package: drawn with a thin bar on its left
+
+rules
+  ids are unique across the whole tree
+  more than 8 levels deep warns once; more than 60 elements warns: draw one chart per phase
+  texts must not be empty
+`;
+
+const attackTree = `attack-tree: an attack tree: the attacker's goal as a tree of cards; each goal is reached by any of its sub-goals (or) or only by all of them (and).
+
+Top level
+  type         "attack-tree"
+  title        text
+  description? text
+  theme?       light | dark | lagoon | dusk
+  direction?   down | right (default down)
+  root         goal: the attacker's final goal, with its sub-goals nested in children
+
+goal
+  id           unique name; letters, digits, _ . -
+  label        text shown on the card
+  refine?      or | and: how the children combine (default or)
+  cost?        text shown as written, e.g. "5k"; never computed
+  likelihood?  text shown as written, e.g. "low"; never computed
+  note?        text shown on hover
+  children?    goal[]: the sub-goals, in drawing order
+
+defaults: theme light, direction down, refine or
+an and goal with two or more children draws an arc across its child connectors
+cost and likelihood show on the card as a muted line: cost 5k · likelihood low
+the legend (AND, OR) appears only when the tree has an arc
+
+rules
+  ids are unique across the whole tree
+  refine on a goal without children warns (attack-tree/refine-on-leaf) and is ignored
+  an and goal with one child warns (attack-tree/and-single-child): no arc is drawn
+  more than 8 levels deep warns once; more than 60 goals warns: draw one tree per sub-goal
+  texts must not be empty
+`;
+
+const faultTree = `fault-tree: a fault tree: a top event traced to its causes; the gate under each event says how its children combine (and, or, xor).
+
+Top level
+  type         "fault-tree"
+  title        text
+  description? text
+  theme?       light | dark | lagoon | dusk
+  direction?   down | right (default down)
+  root         event: the top event, with its causes nested in children
+
+event
+  id           unique name; letters, digits, _ . -
+  label        text shown in the shape
+  kind?        event | basic | undeveloped (default event)
+  gate?        and | or | xor: how the children combine; required when there are children
+  probability? text shown as written, e.g. "1e-3"; never computed
+  note?        text shown on hover
+  children?    event[]: the causes, in drawing order
+
+defaults: theme light, direction down, kind event
+event is a rectangle with its gate symbol below it (right of it with direction right)
+basic is a circle and undeveloped is a diamond; both are leaves
+probability shows under the label as: p = 1e-3
+the legend lists only the gates and event kinds the diagram uses
+
+rules
+  ids are unique across the whole tree
+  an event with children needs a gate (fault-tree/gate-required)
+  basic and undeveloped events have no children (fault-tree/leaf-with-children)
+  gate on an event without children is an error (fault-tree/gate-on-leaf)
+  the root must be an event (fault-tree/root-not-event)
+  more than 8 levels deep warns once; more than 60 events warns: draw one tree per branch
+  texts must not be empty
+`;
+
+const decisionTree = `decision-tree: a decision tree: a choice, the chances that follow and the outcomes they lead to.
+
+Top level
+  type         "decision-tree"
+  title        text
+  description? text
+  theme?       light | dark | lagoon | dusk
+  direction?   right | down (default right)
+  root         node: the first decision, with the rest nested in children
+
+node
+  id           unique name; letters, digits, _ . -
+  label        text shown in the shape
+  kind         decision | chance | outcome
+  edge?        text on the branch into this node, e.g. "Buy" or "p = 0.3"; not on the root
+  value?       text shown under an outcome as written, e.g. "+$900k"; never computed
+  note?        text shown on hover
+  children?    node[]: the branches, in drawing order
+
+defaults: theme light, direction right
+decision is a square, chance a circle and outcome a triangle pointing along the direction
+the legend lists only the kinds the diagram uses
+
+rules
+  ids are unique across the whole tree
+  the root must be a decision (decision-tree/root-not-decision)
+  an outcome has no children (decision-tree/outcome-with-children)
+  a decision or chance needs children (decision-tree/no-branches)
+  edge on the root is an error (decision-tree/edge-on-root)
+  value on a decision or chance is an error (decision-tree/value-on-non-outcome)
+  a decision or chance with a single branch warns (decision-tree/single-branch)
+  more than 8 levels deep warns once; more than 60 nodes warns: draw one tree per decision
+  texts must not be empty
+`;
+
+const documentSchema = `document-schema: a document and its nested objects, with their fields and references.
+
+Top level
+  type         "document-schema"
+  title        text
+  description? text
+  theme?       light | dark | lagoon | dusk
+  direction?   right | down (default right)
+  root         node: the document, with the nested objects in children
+
+node
+  id           unique name; letters, digits, _ . -
+  name         text shown in the card header
+  fields?      field[]: one row each, in order
+  note?        text shown on hover
+  children?    node[]: nested objects or array items; each needs field
+
+field
+  name         text, unique within the node
+  type         text shown as written, e.g. "string", "int", "array"
+  required?    true draws a * on the row
+  ref?         id of another node: a dashed line to it
+
+defaults: theme light, direction right, no fields, no children
+a child names in field the field of its parent that holds it; the connector leaves that row
+a ref is a dashed line with an arrowhead, routed outside the tree; there is no legend
+with direction down the nested objects are placed right to left (last field first) so connectors never cross
+
+rules
+  ids are unique across the whole tree
+  a child needs field (document-schema/field-required)
+  field must be a field of the parent (document-schema/field-unknown)
+  field on the root is an error (document-schema/field-on-root)
+  two children cannot share a parent field (document-schema/field-taken)
+  field names are unique in a node (document-schema/duplicate-field)
+  ref must name a node (ref/unknown-node)
+  ref to its own node is an error (document-schema/ref-self)
+  more than 8 levels deep warns once; more than 60 nodes warns: draw one diagram per document
+  texts must not be empty
+`;
+
+const mindMap = `mind-map: a central topic with branches on both sides.
+
+Top level
+  type         "mind-map"
+  title        text
+  description? text
+  theme?       light | dark | lagoon | dusk
+  root         topic: the central topic, with the branches in children
+
+topic
+  id           unique name; letters, digits, _ . -
+  label        text
+  note?        text shown on hover
+  children?    topic[]
+
+defaults: theme light, no children
+the branches of the root are split between the right and the left side by their number of leaves, in input order
+each first-level branch and its subtopics share one colour, taken in input order; there is no direction and no legend
+
+rules
+  ids are unique across the whole tree
+  more than 8 levels deep warns once; more than 40 topics warns: draw one map per branch
+  texts must not be empty
+`;
+
 export const REFERENCE: Record<(typeof DIAGRAM_TYPES)[number], string> = {
   architecture,
   workflow,
@@ -627,4 +854,11 @@ export const REFERENCE: Record<(typeof DIAGRAM_TYPES)[number], string> = {
   activity,
   object,
   "module-graph": moduleGraph,
+  "org-chart": orgChart,
+  wbs,
+  "attack-tree": attackTree,
+  "fault-tree": faultTree,
+  "decision-tree": decisionTree,
+  "document-schema": documentSchema,
+  "mind-map": mindMap,
 };

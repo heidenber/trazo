@@ -4,9 +4,24 @@ All notable changes to trazo are listed here. The format follows [Keep a Changel
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-29
+
 ### Added
 
+- Diagram type `org-chart` (first of the hierarchy family): `root` is a person with `name`, optional `title` and `note`, and its reports nested in `children`; cards hang from elbow connectors, centred over their team, `direction` `down` (default) or `right`. Optional `dotted` relations (`from`, `to`, `label`) are drawn dashed beside the chart and never move a card. New codes: `org-chart/dotted-self` (error) and `org-chart/dotted-redundant` (warning); duplicate ids, `tree/deep` and `size/large` (over 60 people) apply too.
+- Diagram type `wbs` (work breakdown structure): `root` is the whole project and each element has an `id`, a `label`, an optional `note` and its parts nested in `children`. trazo computes the WBS code of every card (`1`, `1.1`, `1.2.3`, in input order; writing one is an error); work packages (elements without children) get a thin accent bar on the left. `direction` `down` (default) or `right`. Duplicate ids, `tree/deep` and `size/large` (over 60 elements) apply.
+- Diagram type `attack-tree`: `root` is the attacker's goal and each goal has an `id`, a `label`, an optional `note`, `refine` (`or`, the default, or `and`), optional `cost` and `likelihood` (text, shown as written on a muted line of the card, never computed) and its sub-goals nested in `children`. An `and` goal draws an arc across its child connectors; a legend (AND, OR) appears only when an arc is drawn. `direction` `down` (default) or `right`. New codes: `attack-tree/refine-on-leaf` and `attack-tree/and-single-child` (both warnings); duplicate ids, `tree/deep` and `size/large` (over 60 goals) apply too.
+- Diagram type `fault-tree`: `root` is the top event and each event has an `id`, a `label`, an optional `note`, a `kind` (`event`, the default, `basic` or `undeveloped`), an optional `probability` (text, shown as written as `p = 1e-3`, never computed) and its causes nested in `children`. An event with children needs a `gate` (`and`, `or` or `xor`) drawn below its card (right of it with `direction` `right`); events are rectangles, basic events circles and undeveloped events diamonds; a legend lists only the gates and event kinds the diagram uses. New codes: `fault-tree/gate-required`, `fault-tree/leaf-with-children`, `fault-tree/gate-on-leaf` and `fault-tree/root-not-event` (all errors); duplicate ids, `tree/deep` and `size/large` (over 60 events) apply too.
+- Diagram type `decision-tree`: `root` is the first decision and each node has an `id`, a `label`, a `kind` (`decision`, `chance` or `outcome`), an optional `note`, an optional `edge` (text on the branch into the node, e.g. `p = 0.3`, shown as written), an optional `value` on outcomes (text under the label, never computed) and its branches nested in `children`. Decisions are squares, chances circles and outcomes triangles pointing along the tree; `direction` `right` (default) or `down`; a legend lists only the kinds used. New codes: `decision-tree/root-not-decision`, `decision-tree/outcome-with-children`, `decision-tree/no-branches`, `decision-tree/edge-on-root` and `decision-tree/value-on-non-outcome` (errors) and `decision-tree/single-branch` (warning); duplicate ids, `tree/deep` and `size/large` (over 60 nodes) apply too.
+- Diagram type `document-schema`: `root` is a document (or an array item) and each node has an `id`, a `name`, optional `fields` (`name`, `type`, `required`, `ref`), an optional `note` and its nested objects in `children`, each naming in `field` the field of its parent that holds it. A node is a card with a header and one row per field (name, muted type, `*` when required); a connector leaves the row that holds the child. A `ref` is a dashed line with an arrowhead to the referenced node, routed outside the tree without moving it. `direction` `right` (default) or `down`; no legend. New codes (errors): `document-schema/field-required`, `document-schema/field-unknown`, `document-schema/field-on-root`, `document-schema/field-taken`, `document-schema/duplicate-field` and `document-schema/ref-self`; `ref/unknown-node`, duplicate ids, `tree/deep` and `size/large` (over 60 nodes) apply too.
+- Diagram type `mind-map`: `root` is the central topic and each topic has an `id`, a `label`, an optional `note` and its subtopics nested in `children`. The central topic is a pill in the middle; its first-level branches are split between a right and a left side in input order (the first ones go right until both sides hold about the same number of leaves), each side a tidy tree and both centred on the central topic. Branches are smooth curves without arrowheads, and each first-level branch and its subtopics take one colour from the family palette in input order. There is no `direction` (it is an unknown field) and no legend. No new codes; duplicate ids, `tree/deep` and `size/large` (over 40 topics) apply.
+- `trazo schema` without a type lists every diagram type with the first line of its reference (what it draws).
 - ERD columns accept `nullable` as another name for the `null` mark: `"email text nullable"` reads as `"email text null"`, and `"email text null nullable"` is reported as `column/repeated-mark`. `trazo schema erd` documents the alias.
+
+### Changed
+
+- The skill names the families of diagrams instead of every type and points to `trazo schema` for the list, so it no longer grows with each new type.
+- The npm package's `homepage` points to the project site, https://heidenber.github.io/trazo/.
 
 ### Fixed
 
@@ -127,7 +142,8 @@ First release. Needs Node 22 or later.
 - Library API: `check` and `make`, which accept JSON text or a parsed object.
 - An agent skill for Claude Code and Pi (`skill/SKILL.md`) and the same text for Codex (`skill/AGENTS.md`).
 
-[Unreleased]: https://github.com/heidenber/trazo/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/heidenber/trazo/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/heidenber/trazo/releases/tag/v0.4.0
 [0.3.0]: https://github.com/heidenber/trazo/releases/tag/v0.3.0
 [0.2.0]: https://github.com/heidenber/trazo/releases/tag/v0.2.0
 [0.1.4]: https://github.com/heidenber/trazo/releases/tag/v0.1.4

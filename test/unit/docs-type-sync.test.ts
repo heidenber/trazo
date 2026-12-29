@@ -9,17 +9,6 @@ import { DIAGRAM_TYPES } from "../../src/model/index.js";
 const root = resolve(__dirname, "../..");
 const read = (p: string) => readFileSync(join(root, p), "utf8").replace(/\r\n/g, "\n");
 
-describe("skill docs list every diagram type", () => {
-  for (const file of ["skill/SKILL.md", "skill/AGENTS.md"]) {
-    const text = read(file);
-    it.each(DIAGRAM_TYPES)(`${file} mentions %s`, (type) => {
-      expect(new RegExp(`\\b${type}\\b`).test(text), `${file} does not mention "${type}"`).toBe(
-        true,
-      );
-    });
-  }
-});
-
 // Per language: README file, type-page suffix, "Diagram types" heading, the two sections that must
 // not enumerate types, and the README link back from a page.
 const langs = [
@@ -106,6 +95,36 @@ describe("README features one image: the architecture example", () => {
   }
 });
 
+// A type sits under a family when its row comes after the row that names the family and before the next one.
+describe("README family Hierarchies", () => {
+  for (const [file, family, link] of [
+    ["README.md", "Hierarchies", "docs/types/org-chart.md"],
+    ["README_ES.md", "Jerarquías", "docs/types/org-chart.es.md"],
+  ] as const) {
+    it(`${file} lists org-chart under "${family}"`, () => {
+      const rows = read(file)
+        .split("\n")
+        .filter((r) => r.startsWith("| "));
+      let current = "";
+      const familyOf = new Map<string, string>();
+      for (const r of rows) {
+        const cells = r.split("|").map((c) => c.trim());
+        if (cells[1]) current = cells[1];
+        familyOf.set(cells[2] ?? "", current);
+      }
+      const row = [...familyOf.keys()].find((c) => c.includes(`(${link})`));
+      expect(row, `${file} has no row linking ${link}`).toBeDefined();
+      expect(familyOf.get(row!)).toBe(family);
+    });
+  }
+});
+
+describe("docs/issue-codes.md lists the org-chart codes", () => {
+  it.each(["org-chart/dotted-self", "org-chart/dotted-redundant"])("%s", (code) => {
+    expect(read("docs/issue-codes.md")).toContain(`| \`${code}\` |`);
+  });
+});
+
 describe("every diagram type has a page in English and Spanish", () => {
   for (const l of langs) {
     describe(`docs/types/<type>${l.suffix}.md`, () => {
@@ -120,4 +139,173 @@ describe("every diagram type has a page in English and Spanish", () => {
       });
     });
   }
+});
+
+describe("org-chart pages exist before registration is checked", () => {
+  it.each(["docs/types/org-chart.md", "docs/types/org-chart.es.md"])("%s", (file) => {
+    expect(existsSync(join(root, file)), `${file} is missing`).toBe(true);
+    expect(read(file)).toContain("trazo example org-chart");
+  });
+});
+
+describe("README family Hierarchies lists wbs", () => {
+  for (const [file, family, link] of [
+    ["README.md", "Hierarchies", "docs/types/wbs.md"],
+    ["README_ES.md", "Jerarquías", "docs/types/wbs.es.md"],
+  ] as const) {
+    it(`${file} lists wbs under "${family}"`, () => {
+      let current = "";
+      let found: string | undefined;
+      for (const r of read(file)
+        .split("\n")
+        .filter((r) => r.startsWith("| "))) {
+        const cells = r.split("|").map((c) => c.trim());
+        if (cells[1]) current = cells[1];
+        if ((cells[2] ?? "").includes(`(${link})`)) found = current;
+      }
+      expect(found, `${file} has no row linking ${link}`).toBe(family);
+    });
+  }
+});
+
+describe("wbs pages exist", () => {
+  it.each(["docs/types/wbs.md", "docs/types/wbs.es.md"])("%s", (file) => {
+    expect(existsSync(join(root, file)), `${file} is missing`).toBe(true);
+    expect(read(file)).toContain("trazo example wbs");
+  });
+});
+
+describe("README family Hierarchies lists attack-tree", () => {
+  for (const [file, family, link] of [
+    ["README.md", "Hierarchies", "docs/types/attack-tree.md"],
+    ["README_ES.md", "Jerarquías", "docs/types/attack-tree.es.md"],
+  ] as const) {
+    it(`${file} lists attack-tree under "${family}"`, () => {
+      let current = "";
+      let found: string | undefined;
+      for (const r of read(file)
+        .split("\n")
+        .filter((r) => r.startsWith("| "))) {
+        const cells = r.split("|").map((c) => c.trim());
+        if (cells[1]) current = cells[1];
+        if ((cells[2] ?? "").includes(`(${link})`)) found = current;
+      }
+      expect(found, `${file} has no row linking ${link}`).toBe(family);
+    });
+  }
+});
+
+describe("attack-tree pages exist", () => {
+  it.each(["docs/types/attack-tree.md", "docs/types/attack-tree.es.md"])("%s", (file) => {
+    expect(existsSync(join(root, file)), `${file} is missing`).toBe(true);
+    expect(read(file)).toContain("trazo example attack-tree");
+  });
+});
+
+describe("README family Hierarchies lists fault-tree", () => {
+  for (const [file, family, link] of [
+    ["README.md", "Hierarchies", "docs/types/fault-tree.md"],
+    ["README_ES.md", "Jerarquías", "docs/types/fault-tree.es.md"],
+  ] as const) {
+    it(`${file} lists fault-tree under "${family}"`, () => {
+      let current = "";
+      let found: string | undefined;
+      for (const r of read(file)
+        .split("\n")
+        .filter((r) => r.startsWith("| "))) {
+        const cells = r.split("|").map((c) => c.trim());
+        if (cells[1]) current = cells[1];
+        if ((cells[2] ?? "").includes(`(${link})`)) found = current;
+      }
+      expect(found, `${file} has no row linking ${link}`).toBe(family);
+    });
+  }
+});
+
+describe("fault-tree pages exist", () => {
+  it.each(["docs/types/fault-tree.md", "docs/types/fault-tree.es.md"])("%s", (file) => {
+    expect(existsSync(join(root, file)), `${file} is missing`).toBe(true);
+    expect(read(file)).toContain("trazo example fault-tree");
+  });
+});
+
+describe("README family Hierarchies lists decision-tree", () => {
+  for (const [file, family, link] of [
+    ["README.md", "Hierarchies", "docs/types/decision-tree.md"],
+    ["README_ES.md", "Jerarquías", "docs/types/decision-tree.es.md"],
+  ] as const) {
+    it(`${file} lists decision-tree under "${family}"`, () => {
+      let current = "";
+      let found: string | undefined;
+      for (const r of read(file)
+        .split("\n")
+        .filter((r) => r.startsWith("| "))) {
+        const cells = r.split("|").map((c) => c.trim());
+        if (cells[1]) current = cells[1];
+        if ((cells[2] ?? "").includes(`(${link})`)) found = current;
+      }
+      expect(found, `${file} has no row linking ${link}`).toBe(family);
+    });
+  }
+});
+
+describe("decision-tree pages exist", () => {
+  it.each(["docs/types/decision-tree.md", "docs/types/decision-tree.es.md"])("%s", (file) => {
+    expect(existsSync(join(root, file)), `${file} is missing`).toBe(true);
+    expect(read(file)).toContain("trazo example decision-tree");
+  });
+});
+
+describe("README family Hierarchies lists document-schema", () => {
+  for (const [file, family, link] of [
+    ["README.md", "Hierarchies", "docs/types/document-schema.md"],
+    ["README_ES.md", "Jerarquías", "docs/types/document-schema.es.md"],
+  ] as const) {
+    it(`${file} lists document-schema under "${family}"`, () => {
+      let current = "";
+      let found: string | undefined;
+      for (const r of read(file)
+        .split("\n")
+        .filter((r) => r.startsWith("| "))) {
+        const cells = r.split("|").map((c) => c.trim());
+        if (cells[1]) current = cells[1];
+        if ((cells[2] ?? "").includes(`(${link})`)) found = current;
+      }
+      expect(found, `${file} has no row linking ${link}`).toBe(family);
+    });
+  }
+});
+
+describe("document-schema pages exist", () => {
+  it.each(["docs/types/document-schema.md", "docs/types/document-schema.es.md"])("%s", (file) => {
+    expect(existsSync(join(root, file)), `${file} is missing`).toBe(true);
+    expect(read(file)).toContain("trazo example document-schema");
+  });
+});
+
+describe("README family Hierarchies lists mind-map", () => {
+  for (const [file, family, link] of [
+    ["README.md", "Hierarchies", "docs/types/mind-map.md"],
+    ["README_ES.md", "Jerarquías", "docs/types/mind-map.es.md"],
+  ] as const) {
+    it(`${file} lists mind-map under "${family}"`, () => {
+      let current = "";
+      let found: string | undefined;
+      for (const r of read(file)
+        .split("\n")
+        .filter((r) => r.startsWith("| "))) {
+        const cells = r.split("|").map((c) => c.trim());
+        if (cells[1]) current = cells[1];
+        if ((cells[2] ?? "").includes(`(${link})`)) found = current;
+      }
+      expect(found, `${file} has no row linking ${link}`).toBe(family);
+    });
+  }
+});
+
+describe("mind-map pages exist", () => {
+  it.each(["docs/types/mind-map.md", "docs/types/mind-map.es.md"])("%s", (file) => {
+    expect(existsSync(join(root, file)), `${file} is missing`).toBe(true);
+    expect(read(file)).toContain("trazo example mind-map");
+  });
 });

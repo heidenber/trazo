@@ -737,6 +737,62 @@
                     ><span class="qn mono">module-graph</span>
                   </button>
                 </li>
+                <li>
+                  <button type="button" class="q" data-i="15" aria-pressed="false">
+                    <span class="qt"
+                      ><span lang="en">Who reports to whom?</span
+                      ><span lang="es">¿Quién reporta a quién?</span></span
+                    ><span class="qn mono">org-chart</span>
+                  </button>
+                </li>
+                <li>
+                  <button type="button" class="q" data-i="16" aria-pressed="false">
+                    <span class="qt"
+                      ><span lang="en">What work does the project contain?</span
+                      ><span lang="es">¿Qué trabajo contiene el proyecto?</span></span
+                    ><span class="qn mono">wbs</span>
+                  </button>
+                </li>
+                <li>
+                  <button type="button" class="q" data-i="17" aria-pressed="false">
+                    <span class="qt"
+                      ><span lang="en">How could someone reach this goal?</span
+                      ><span lang="es">¿Cómo podría alguien lograr este objetivo?</span></span
+                    ><span class="qn mono">attack-tree</span>
+                  </button>
+                </li>
+                <li>
+                  <button type="button" class="q" data-i="18" aria-pressed="false">
+                    <span class="qt"
+                      ><span lang="en">Which faults lead to this failure?</span
+                      ><span lang="es">¿Qué fallos llevan a esta caída?</span></span
+                    ><span class="qn mono">fault-tree</span>
+                  </button>
+                </li>
+                <li>
+                  <button type="button" class="q" data-i="19" aria-pressed="false">
+                    <span class="qt"
+                      ><span lang="en">What happens if I choose this?</span
+                      ><span lang="es">¿Qué pasa si elijo esto?</span></span
+                    ><span class="qn mono">decision-tree</span>
+                  </button>
+                </li>
+                <li>
+                  <button type="button" class="q" data-i="20" aria-pressed="false">
+                    <span class="qt"
+                      ><span lang="en">What does this document look like inside?</span
+                      ><span lang="es">¿Cómo es este documento por dentro?</span></span
+                    ><span class="qn mono">document-schema</span>
+                  </button>
+                </li>
+                <li>
+                  <button type="button" class="q" data-i="21" aria-pressed="false">
+                    <span class="qt"
+                      ><span lang="en">What are my ideas around this topic?</span
+                      ><span lang="es">¿Qué ideas tengo sobre este tema?</span></span
+                    ><span class="qn mono">mind-map</span>
+                  </button>
+                </li>
               </ul>
               <div>
                 <div class="pv" id="pv0">
@@ -1957,6 +2013,580 @@
                     <span lang="en">Print a ready-made example:</span
                     ><span lang="es">Imprime un ejemplo listo para editar:</span>
                     <code>trazo example module-graph</code>
+                  </p>
+                </div>
+                <div class="pv" id="pv15" hidden>
+                  <div class="card win">
+                    <div class="bar">
+                      <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span
+                      ><span class="mono">org-chart</span
+                      ><span class="muted"
+                        ><span lang="en">schematic</span><span lang="es">esquema</span></span
+                      >
+                    </div>
+                    <div class="pvb">
+                      <svg
+                        class="thumb"
+                        viewBox="0 0 160 96"
+                        aria-hidden="true"
+                        xmlns="http://www.w3.org/2000/svg"
+                      >
+                        <rect
+                          class="b"
+                          x="58"
+                          y="6"
+                          width="44"
+                          height="22"
+                          rx="5"
+                          fill="var(--k1t)"
+                          stroke="var(--k1)"
+                        />
+                        <rect
+                          class="b"
+                          x="14"
+                          y="66"
+                          width="44"
+                          height="22"
+                          rx="5"
+                          fill="var(--k1t)"
+                          stroke="var(--k1)"
+                        />
+                        <rect
+                          class="b"
+                          x="102"
+                          y="66"
+                          width="44"
+                          height="22"
+                          rx="5"
+                          fill="var(--k1t)"
+                          stroke="var(--k1)"
+                        />
+                        <path class="l" d="M80 28V47M36 47H124M36 47V66M124 47V66" />
+                        <path class="l" d="M58 77H102" stroke-dasharray="2 4" />
+                      </svg>
+                    </div>
+                  </div>
+                  <h3>
+                    <span lang="en">See who reports to whom.</span
+                    ><span lang="es">Mira quién reporta a quién.</span>
+                  </h3>
+                  <p class="muted">
+                    <span lang="en"
+                      >People as cards hanging from their manager; dotted-line relations drawn
+                      dashed beside the chart.</span
+                    ><span lang="es"
+                      >Personas como tarjetas colgadas de su jefe; las relaciones de línea punteada,
+                      discontinuas junto al organigrama.</span
+                    >
+                  </p>
+                  <p class="ask">
+                    <b><span lang="en">You ask</span><span lang="es">Tú pides</span></b>
+                    <span lang="en"
+                      >“Draw our leadership team, and show that data also works with finance.”</span
+                    ><span lang="es"
+                      >«Dibuja nuestro equipo directivo y muestra que datos también trabaja con
+                      finanzas.»</span
+                    >
+                  </p>
+                  <p class="muted code-l">
+                    <span lang="en">Print a ready-made example:</span
+                    ><span lang="es">Imprime un ejemplo listo para editar:</span>
+                    <code>trazo example org-chart</code>
+                  </p>
+                </div>
+                <div class="pv" id="pv16" hidden>
+                  <div class="card win">
+                    <div class="bar">
+                      <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span
+                      ><span class="mono">wbs</span
+                      ><span class="muted"
+                        ><span lang="en">schematic</span><span lang="es">esquema</span></span
+                      >
+                    </div>
+                    <div class="pvb">
+                      <svg
+                        class="thumb"
+                        viewBox="0 0 160 96"
+                        aria-hidden="true"
+                        xmlns="http://www.w3.org/2000/svg"
+                      >
+                        <rect
+                          class="b"
+                          x="58"
+                          y="6"
+                          width="44"
+                          height="22"
+                          rx="5"
+                          fill="var(--k1t)"
+                          stroke="var(--k1)"
+                        />
+                        <rect
+                          class="b"
+                          x="14"
+                          y="66"
+                          width="44"
+                          height="22"
+                          rx="5"
+                          fill="var(--k1t)"
+                          stroke="var(--k1)"
+                        />
+                        <rect
+                          class="b"
+                          x="102"
+                          y="66"
+                          width="44"
+                          height="22"
+                          rx="5"
+                          fill="var(--k1t)"
+                          stroke="var(--k1)"
+                        />
+                        <path class="l" d="M80 28V47M36 47H124M36 47V66M124 47V66" />
+                        <path class="l" d="M16 70V84M104 70V84" stroke-width="2.5" />
+                      </svg>
+                    </div>
+                  </div>
+                  <h3>
+                    <span lang="en">Break a project into numbered parts.</span
+                    ><span lang="es">Divide un proyecto en partes numeradas.</span>
+                  </h3>
+                  <p class="muted">
+                    <span lang="en"
+                      >Cards with computed codes (1.2.3); work packages carry a bar on their
+                      left.</span
+                    ><span lang="es"
+                      >Tarjetas con códigos calculados (1.2.3); los paquetes de trabajo llevan una
+                      barra a la izquierda.</span
+                    >
+                  </p>
+                  <p class="ask">
+                    <b><span lang="en">You ask</span><span lang="es">Tú pides</span></b>
+                    <span lang="en"
+                      >“Break the website relaunch into phases and work packages.”</span
+                    ><span lang="es"
+                      >«Divide el relanzamiento del sitio en fases y paquetes de trabajo.»</span
+                    >
+                  </p>
+                  <p class="muted code-l">
+                    <span lang="en">Print a ready-made example:</span
+                    ><span lang="es">Imprime un ejemplo listo para editar:</span>
+                    <code>trazo example wbs</code>
+                  </p>
+                </div>
+                <div class="pv" id="pv17" hidden>
+                  <div class="card win">
+                    <div class="bar">
+                      <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span
+                      ><span class="mono">attack-tree</span
+                      ><span class="muted"
+                        ><span lang="en">schematic</span><span lang="es">esquema</span></span
+                      >
+                    </div>
+                    <div class="pvb">
+                      <svg
+                        class="thumb"
+                        viewBox="0 0 160 96"
+                        aria-hidden="true"
+                        xmlns="http://www.w3.org/2000/svg"
+                      >
+                        <rect
+                          class="b"
+                          x="58"
+                          y="6"
+                          width="44"
+                          height="22"
+                          rx="5"
+                          fill="var(--k1t)"
+                          stroke="var(--k1)"
+                        />
+                        <rect
+                          class="b"
+                          x="14"
+                          y="66"
+                          width="44"
+                          height="22"
+                          rx="5"
+                          fill="var(--k1t)"
+                          stroke="var(--k1)"
+                        />
+                        <rect
+                          class="b"
+                          x="102"
+                          y="66"
+                          width="44"
+                          height="22"
+                          rx="5"
+                          fill="var(--k1t)"
+                          stroke="var(--k1)"
+                        />
+                        <path class="l" d="M80 28V47M36 47H124M36 47V66M124 47V66" />
+                        <path class="l" d="M42 56Q80 64 118 56" />
+                      </svg>
+                    </div>
+                  </div>
+                  <h3>
+                    <span lang="en">Map how a goal can be reached.</span
+                    ><span lang="es">Mapea cómo se puede lograr un objetivo.</span>
+                  </h3>
+                  <p class="muted">
+                    <span lang="en"
+                      >Sub-goals under each goal; an arc marks the ones that must all happen, and
+                      cost and likelihood show as written.</span
+                    ><span lang="es"
+                      >Subobjetivos bajo cada objetivo; un arco marca los que deben darse todos, y
+                      el coste y la probabilidad se muestran tal como los escribes.</span
+                    >
+                  </p>
+                  <p class="ask">
+                    <b><span lang="en">You ask</span><span lang="es">Tú pides</span></b>
+                    <span lang="en"
+                      >“Show the ways to read a customer's account, with cost and likelihood.”</span
+                    ><span lang="es"
+                      >«Muestra las formas de leer la cuenta de un cliente, con coste y
+                      probabilidad.»</span
+                    >
+                  </p>
+                  <p class="muted code-l">
+                    <span lang="en">Print a ready-made example:</span
+                    ><span lang="es">Imprime un ejemplo listo para editar:</span>
+                    <code>trazo example attack-tree</code>
+                  </p>
+                </div>
+                <div class="pv" id="pv18" hidden>
+                  <div class="card win">
+                    <div class="bar">
+                      <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span
+                      ><span class="mono">fault-tree</span
+                      ><span class="muted"
+                        ><span lang="en">schematic</span><span lang="es">esquema</span></span
+                      >
+                    </div>
+                    <div class="pvb">
+                      <svg
+                        class="thumb"
+                        viewBox="0 0 160 96"
+                        aria-hidden="true"
+                        xmlns="http://www.w3.org/2000/svg"
+                      >
+                        <rect
+                          class="b"
+                          x="58"
+                          y="4"
+                          width="44"
+                          height="20"
+                          rx="5"
+                          fill="var(--k1t)"
+                          stroke="var(--k1)"
+                        />
+                        <path
+                          class="b"
+                          d="M70 42V34Q70 26 80 26Q90 26 90 34V42Z"
+                          fill="var(--k1t)"
+                          stroke="var(--k1)"
+                        />
+                        <circle
+                          class="b"
+                          cx="36"
+                          cy="76"
+                          r="11"
+                          fill="var(--k1t)"
+                          stroke="var(--k1)"
+                        />
+                        <path
+                          class="b"
+                          d="M124 63L136 76L124 89L112 76Z"
+                          fill="var(--k1t)"
+                          stroke="var(--k1)"
+                        />
+                        <path class="l" d="M80 42V50M36 50H124M36 50V65M124 50V63" />
+                      </svg>
+                    </div>
+                  </div>
+                  <h3>
+                    <span lang="en">Trace a failure back to its causes.</span
+                    ><span lang="es">Rastrea una caída hasta sus causas.</span>
+                  </h3>
+                  <p class="muted">
+                    <span lang="en"
+                      >Events under each event, joined by an AND, OR or XOR gate; basic and
+                      undeveloped events get their own shapes, and probabilities show as
+                      written.</span
+                    ><span lang="es"
+                      >Eventos bajo cada evento, unidos por una puerta AND, OR o XOR; los eventos
+                      básicos y sin desarrollar tienen su propia forma, y las probabilidades se
+                      muestran tal como las escribes.</span
+                    >
+                  </p>
+                  <p class="ask">
+                    <b><span lang="en">You ask</span><span lang="es">Tú pides</span></b>
+                    <span lang="en"
+                      >“Show which faults make checkout unavailable, with the gate for each.”</span
+                    ><span lang="es"
+                      >«Muestra qué fallos dejan el pago no disponible, con la puerta de cada
+                      uno.»</span
+                    >
+                  </p>
+                  <p class="muted code-l">
+                    <span lang="en">Print a ready-made example:</span
+                    ><span lang="es">Imprime un ejemplo listo para editar:</span>
+                    <code>trazo example fault-tree</code>
+                  </p>
+                </div>
+                <div class="pv" id="pv19" hidden>
+                  <div class="card win">
+                    <div class="bar">
+                      <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span
+                      ><span class="mono">decision-tree</span
+                      ><span class="muted"
+                        ><span lang="en">schematic</span><span lang="es">esquema</span></span
+                      >
+                    </div>
+                    <div class="pvb">
+                      <svg
+                        class="thumb"
+                        viewBox="0 0 160 96"
+                        aria-hidden="true"
+                        xmlns="http://www.w3.org/2000/svg"
+                      >
+                        <rect
+                          class="b"
+                          x="10"
+                          y="36"
+                          width="30"
+                          height="24"
+                          rx="4"
+                          fill="var(--k1t)"
+                          stroke="var(--k1)"
+                        />
+                        <circle
+                          class="b"
+                          cx="76"
+                          cy="48"
+                          r="11"
+                          fill="var(--k1t)"
+                          stroke="var(--k1)"
+                        />
+                        <path
+                          class="b"
+                          d="M120 14L136 22L120 30Z"
+                          fill="var(--k1t)"
+                          stroke="var(--k1)"
+                        />
+                        <path
+                          class="b"
+                          d="M120 66L136 74L120 82Z"
+                          fill="var(--k1t)"
+                          stroke="var(--k1)"
+                        />
+                        <path class="l" d="M40 48H65M87 48H103M103 22V74M103 22H120M103 74H120" />
+                      </svg>
+                    </div>
+                  </div>
+                  <h3>
+                    <span lang="en">See where each choice leads.</span
+                    ><span lang="es">Mira a dónde lleva cada decisión.</span>
+                  </h3>
+                  <p class="muted">
+                    <span lang="en"
+                      >Decisions, chances and outcomes in one tree; branches carry their own labels,
+                      outcomes their values, and nothing is computed.</span
+                    ><span lang="es"
+                      >Decisiones, azares y resultados en un árbol; las ramas llevan su etiqueta,
+                      los resultados su valor, y nada se calcula.</span
+                    >
+                  </p>
+                  <p class="ask">
+                    <b><span lang="en">You ask</span><span lang="es">Tú pides</span></b>
+                    <span lang="en"
+                      >“Show what happens if we launch now, wait a quarter or cancel.”</span
+                    ><span lang="es"
+                      >«Muestra qué pasa si lanzamos ya, esperamos un trimestre o cancelamos.»</span
+                    >
+                  </p>
+                  <p class="muted code-l">
+                    <span lang="en">Print a ready-made example:</span
+                    ><span lang="es">Imprime un ejemplo listo para editar:</span>
+                    <code>trazo example decision-tree</code>
+                  </p>
+                </div>
+                <div class="pv" id="pv20" hidden>
+                  <div class="card win">
+                    <div class="bar">
+                      <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span
+                      ><span class="mono">document-schema</span
+                      ><span class="muted"
+                        ><span lang="en">schematic</span><span lang="es">esquema</span></span
+                      >
+                    </div>
+                    <div class="pvb">
+                      <svg
+                        class="thumb"
+                        viewBox="0 0 160 96"
+                        aria-hidden="true"
+                        xmlns="http://www.w3.org/2000/svg"
+                      >
+                        <rect
+                          class="b"
+                          x="8"
+                          y="22"
+                          width="44"
+                          height="52"
+                          rx="4"
+                          fill="var(--k1t)"
+                          stroke="var(--k1)"
+                        />
+                        <rect
+                          class="b"
+                          x="108"
+                          y="12"
+                          width="44"
+                          height="32"
+                          rx="4"
+                          fill="var(--k1t)"
+                          stroke="var(--k1)"
+                        />
+                        <rect
+                          class="b"
+                          x="108"
+                          y="56"
+                          width="44"
+                          height="32"
+                          rx="4"
+                          fill="var(--k1t)"
+                          stroke="var(--k1)"
+                        />
+                        <path
+                          class="l"
+                          d="M14 38H46M14 48H46M14 58H46M14 68H46M114 28H146M114 72H146"
+                        />
+                        <path class="l" d="M52 48H80M80 28V72M80 28H108M80 72H108" />
+                      </svg>
+                    </div>
+                  </div>
+                  <h3>
+                    <span lang="en">See the shape of a document.</span
+                    ><span lang="es">Mira la forma de un documento.</span>
+                  </h3>
+                  <p class="muted">
+                    <span lang="en"
+                      >Objects as cards with their fields, nested objects as children from the field
+                      that holds them, and a dashed line for each reference.</span
+                    ><span lang="es"
+                      >Objetos como tarjetas con sus campos, objetos anidados como hijos desde el
+                      campo que los contiene y una línea discontinua por cada referencia.</span
+                    >
+                  </p>
+                  <p class="ask">
+                    <b><span lang="en">You ask</span><span lang="es">Tú pides</span></b>
+                    <span lang="en"
+                      >“Show an order document with its customer, its items and the payment.”</span
+                    ><span lang="es"
+                      >«Muestra un documento de pedido con su cliente, sus líneas y el pago.»</span
+                    >
+                  </p>
+                  <p class="muted code-l">
+                    <span lang="en">Print a ready-made example:</span
+                    ><span lang="es">Imprime un ejemplo listo para editar:</span>
+                    <code>trazo example document-schema</code>
+                  </p>
+                </div>
+                <div class="pv" id="pv21" hidden>
+                  <div class="card win">
+                    <div class="bar">
+                      <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span
+                      ><span class="mono">mind-map</span
+                      ><span class="muted"
+                        ><span lang="en">schematic</span><span lang="es">esquema</span></span
+                      >
+                    </div>
+                    <div class="pvb">
+                      <svg
+                        class="thumb"
+                        viewBox="0 0 160 96"
+                        aria-hidden="true"
+                        xmlns="http://www.w3.org/2000/svg"
+                      >
+                        <rect
+                          class="b"
+                          x="58"
+                          y="38"
+                          width="44"
+                          height="20"
+                          rx="10"
+                          fill="var(--k1t)"
+                          stroke="var(--k1)"
+                        />
+                        <rect
+                          class="b"
+                          x="116"
+                          y="12"
+                          width="36"
+                          height="16"
+                          rx="4"
+                          fill="var(--k1t)"
+                          stroke="var(--k1)"
+                        />
+                        <rect
+                          class="b"
+                          x="116"
+                          y="68"
+                          width="36"
+                          height="16"
+                          rx="4"
+                          fill="var(--k1t)"
+                          stroke="var(--k1)"
+                        />
+                        <rect
+                          class="b"
+                          x="8"
+                          y="12"
+                          width="36"
+                          height="16"
+                          rx="4"
+                          fill="var(--k1t)"
+                          stroke="var(--k1)"
+                        />
+                        <rect
+                          class="b"
+                          x="8"
+                          y="68"
+                          width="36"
+                          height="16"
+                          rx="4"
+                          fill="var(--k1t)"
+                          stroke="var(--k1)"
+                        />
+                        <path
+                          class="l"
+                          d="M102 48C110 48 108 20 116 20M102 48C110 48 108 76 116 76M58 48C50 48 52 20 44 20M58 48C50 48 52 76 44 76"
+                        />
+                      </svg>
+                    </div>
+                  </div>
+                  <h3>
+                    <span lang="en">Map ideas around one topic.</span
+                    ><span lang="es">Mapea ideas alrededor de un tema.</span>
+                  </h3>
+                  <p class="muted">
+                    <span lang="en"
+                      >A central topic with branches on both sides, as smooth curves, one colour per
+                      branch.</span
+                    ><span lang="es"
+                      >Un tema central con ramas a ambos lados, como curvas suaves, un color por
+                      rama.</span
+                    >
+                  </p>
+                  <p class="ask">
+                    <b><span lang="en">You ask</span><span lang="es">Tú pides</span></b>
+                    <span lang="en"
+                      >“Map the launch plan: audience, message, channels and metrics.”</span
+                    ><span lang="es"
+                      >«Mapea el plan de lanzamiento: audiencia, mensaje, canales y métricas.»</span
+                    >
+                  </p>
+                  <p class="muted code-l">
+                    <span lang="en">Print a ready-made example:</span
+                    ><span lang="es">Imprime un ejemplo listo para editar:</span>
+                    <code>trazo example mind-map</code>
                   </p>
                 </div>
               </div>

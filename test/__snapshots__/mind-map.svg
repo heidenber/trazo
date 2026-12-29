@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="diagram" viewBox="0 0 1013 536" role="img" aria-labelledby="t-title t-desc">
+<title id="t-title">Launch plan</title>
+<desc id="t-desc">Mind map of a product launch: six branches around the central topic.</desc>
+<defs><marker id="t-arrowhead" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path class="t-arrow" d="M1.8 1.8L8.4 5L1.8 8.2z"/></marker><filter id="t-shadow" x="-30%" y="-40%" width="160%" height="220%" color-interpolation-filters="sRGB"><feDropShadow dx="0" dy="1" stdDeviation="1" class="t-shadow-near"/><feDropShadow dx="0" dy="6" stdDeviation="8" class="t-shadow-far"/></filter></defs>
+<style>
+.t-text { font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; font-kerning: none; font-variant-ligatures: none; font-feature-settings: "kern" 0, "liga" 0, "calt" 0; fill: var(--t-text, #151a2b); }
+.t-group-title { fill: var(--t-muted, #5a6379); }
+.t-group-box { fill: var(--t-group-fill, #edf0f9); stroke: var(--t-group-stroke, #d3d9ea); stroke-width: 1; }
+.t-node-box { fill: var(--t-card, #ffffff); stroke: var(--t-card-stroke, #dde2ee); stroke-width: 1; stroke-linejoin: round; }
+.t-tint .t-node-box { fill: var(--t-f-fill, #ffffff); stroke: var(--t-f-stroke, #818694); stroke-width: 1.5; }
+.t-tint .t-node-rule { stroke: var(--t-f-stroke, #818694); }
+.t-chip { fill: var(--t-f-fill, #edf0f9); stroke: var(--t-f-stroke, #818694); stroke-opacity: 0.35; stroke-width: 1; }
+.t-node:focus { outline: none; }
+.t-node:focus-visible .t-node-box { stroke: var(--t-accent, #4457e8); stroke-width: 2.5; }
+.t-icon { color: var(--t-f-stroke, var(--t-icon, #5a6379)); }
+.t-edge { fill: none; stroke: var(--t-edge, #1b5eda); stroke-width: 1.7; stroke-linejoin: round; stroke-linecap: round; }
+.t-edge-async { stroke: var(--t-edge-async, #803bce); }
+.t-edge-data { stroke: var(--t-edge-data, #1a9386); }
+.t-edge-reply { stroke: var(--t-edge-reply, #606e80); }
+.t-edge-async { stroke-dasharray: 6 5; }
+.t-edge-data { stroke-dasharray: 0.1 5.2; stroke-width: 2.4; }
+.t-arrow { fill: var(--t-edge, #1b5eda); stroke: var(--t-edge, #1b5eda); stroke-width: 1.4; stroke-linejoin: round; }
+.t-arrow-async { fill: var(--t-edge-async, #803bce); stroke: var(--t-edge-async, #803bce); }
+.t-arrow-data { fill: var(--t-edge-data, #1a9386); stroke: var(--t-edge-data, #1a9386); }
+.t-arrow-reply { fill: var(--t-edge-reply, #606e80); stroke: var(--t-edge-reply, #606e80); }
+.t-label-bg { fill: var(--t-label-bg, #ffffff); stroke: var(--t-border, #dde2ee); stroke-width: 1; }
+.t-label { fill: var(--t-muted, #5a6379); }
+
+.t-node-inner { fill: none; }
+.t-node-rule { stroke: var(--t-node-stroke, #818694); stroke-width: 1.25; }
+.t-lane-band { fill: var(--t-lane-fill, transparent); stroke: none; }
+.t-lane-odd .t-lane-band { fill: var(--t-lane-fill-odd, #edf0f9); }
+.t-lane-header { fill: var(--t-lane-header, #e9edf5); stroke: none; }
+.t-lane-rule { stroke: var(--t-group-stroke, #d3d9ea); stroke-width: 1; }
+.t-lane-title { fill: var(--t-muted, #5a6379); }
+
+.t-shadow-near { flood-color: var(--t-shadow, rgba(30, 41, 80, 0.16)); flood-opacity: 0.35; }
+.t-shadow-far { flood-color: var(--t-shadow, rgba(30, 41, 80, 0.16)); flood-opacity: 0.5; }
+.t-fam-compute { --t-f-fill: var(--t-fam-compute-fill, #e6e7f9); --t-f-stroke: var(--t-fam-compute-stroke, #2d36be); }
+.t-fam-data { --t-f-fill: var(--t-fam-data-fill, #e6f9f7); --t-f-stroke: var(--t-fam-data-stroke, #249889); }
+.t-fam-messaging { --t-f-fill: var(--t-fam-messaging-fill, #f9efe6); --t-f-stroke: var(--t-fam-messaging-stroke, #be702d); }
+.t-fam-client { --t-f-fill: var(--t-fam-client-fill, #e6f9ed); --t-f-stroke: var(--t-fam-client-stroke, #259c4c); }
+.t-fam-external { --t-f-fill: var(--t-fam-external-fill, #f9e6ee); --t-f-stroke: var(--t-fam-external-stroke, #be2d6c); }
+
+.t-edge-curve { fill: none; stroke-width: 2; }
+.t-edge-curve.t-fam-compute { stroke: var(--t-fam-compute-stroke, #2d36be); }
+.t-edge-curve.t-fam-data { stroke: var(--t-fam-data-stroke, #249889); }
+.t-edge-curve.t-fam-messaging { stroke: var(--t-fam-messaging-stroke, #be702d); }
+.t-edge-curve.t-fam-client { stroke: var(--t-fam-client-stroke, #259c4c); }
+.t-edge-curve.t-fam-external { stroke: var(--t-fam-external-stroke, #be2d6c); }
+</style>
+<path class="t-edge t-edge-sync t-edge-curve t-fam-compute" data-from="launch" data-to="audience" d="M487 268 C511 268 511 76 535 76" data-edge="e0"/>
+<path class="t-edge t-edge-sync t-edge-curve t-fam-data" data-from="launch" data-to="message" d="M487 268 C511 268 511 236 535 236" data-edge="e1"/>
+<path class="t-edge t-edge-sync t-edge-curve t-fam-messaging" data-from="launch" data-to="channels" d="M487 268 C511 268 511 412 535 412" data-edge="e2"/>
+<path class="t-edge t-edge-sync t-edge-curve t-fam-client" data-from="launch" data-to="content" d="M325 268 C301 268 301 108 277 108" data-edge="e3"/>
+<path class="t-edge t-edge-sync t-edge-curve t-fam-external" data-from="launch" data-to="timeline" d="M325 268 C301 268 301 268 277 268" data-edge="e4"/>
+<path class="t-edge t-edge-sync t-edge-curve t-fam-compute" data-from="launch" data-to="metrics" d="M325 268 C301 268 301 428 277 428" data-edge="e5"/>
+<path class="t-edge t-edge-sync t-edge-curve t-fam-compute" data-from="audience" data-to="segments" d="M631 76 C655 76 655 44 679 44" data-edge="e6"/>
+<path class="t-edge t-edge-sync t-edge-curve t-fam-compute" data-from="audience" data-to="personas" d="M631 76 C655 76 655 108 679 108" data-edge="e7"/>
+<path class="t-edge t-edge-sync t-edge-curve t-fam-data" data-from="message" data-to="value" d="M631 236 C655 236 655 172 679 172" data-edge="e8"/>
+<path class="t-edge t-edge-sync t-edge-curve t-fam-data" data-from="message" data-to="tone" d="M631 236 C655 236 655 236 679 236" data-edge="e9"/>
+<path class="t-edge t-edge-sync t-edge-curve t-fam-data" data-from="message" data-to="proof" d="M631 236 C655 236 655 300 679 300" data-edge="e10"/>
+<path class="t-edge t-edge-sync t-edge-curve t-fam-messaging" data-from="channels" data-to="email" d="M631 412 C655 412 655 364 679 364" data-edge="e11"/>
+<path class="t-edge t-edge-sync t-edge-curve t-fam-messaging" data-from="channels" data-to="social" d="M631 412 C655 412 655 460 679 460" data-edge="e12"/>
+<path class="t-edge t-edge-sync t-edge-curve t-fam-messaging" data-from="social" data-to="video" d="M794 460 C851 460 851 428 875 428" data-edge="e13"/>
+<path class="t-edge t-edge-sync t-edge-curve t-fam-messaging" data-from="social" data-to="posts" d="M794 460 C851 460 851 492 875 492" data-edge="e14"/>
+<path class="t-edge t-edge-sync t-edge-curve t-fam-client" data-from="content" data-to="blog" d="M181 108 C157 108 157 76 133 76" data-edge="e15"/>
+<path class="t-edge t-edge-sync t-edge-curve t-fam-client" data-from="content" data-to="demo" d="M181 108 C157 108 157 140 133 140" data-edge="e16"/>
+<path class="t-edge t-edge-sync t-edge-curve t-fam-external" data-from="timeline" data-to="teaser" d="M181 268 C157 268 157 204 133 204" data-edge="e17"/>
+<path class="t-edge t-edge-sync t-edge-curve t-fam-external" data-from="timeline" data-to="launchday" d="M181 268 C157 268 157 268 133 268" data-edge="e18"/>
+<path class="t-edge t-edge-sync t-edge-curve t-fam-external" data-from="timeline" data-to="followup" d="M181 268 C157 268 157 332 133 332" data-edge="e19"/>
+<path class="t-edge t-edge-sync t-edge-curve t-fam-compute" data-from="metrics" data-to="signups" d="M181 428 C157 428 157 396 133 396" data-edge="e20"/>
+<path class="t-edge t-edge-sync t-edge-curve t-fam-compute" data-from="metrics" data-to="feedback" d="M181 428 C157 428 157 460 133 460" data-edge="e21"/>
+<g class="t-node t-shape-pill" data-id="launch" data-kind="central" tabindex="0"><rect class="t-node-box" x="325" y="240" width="162" height="56" rx="28"/><text class="t-text t-node-label" x="406" y="274.5" font-size="18" font-weight="600" text-anchor="middle"><tspan x="406" dy="0">Launch plan</tspan></text></g>
+<g class="t-node t-fam-compute t-tint" data-id="audience" data-kind="topic" tabindex="0"><rect class="t-node-box" x="535" y="56" width="96" height="40" rx="12" filter="url(#t-shadow)"/><text class="t-text t-node-label" x="583" y="81" font-size="14" font-weight="600" text-anchor="middle"><tspan x="583" dy="0">Audience</tspan></text></g>
+<g class="t-node t-fam-compute t-tint" data-id="segments" data-kind="topic" tabindex="0"><rect class="t-node-box" x="679" y="24" width="97" height="40" rx="12" filter="url(#t-shadow)"/><text class="t-text t-node-label" x="727.5" y="49" font-size="14" font-weight="600" text-anchor="middle"><tspan x="727.5" dy="0">Segments</tspan></text></g>
+<g class="t-node t-fam-compute t-tint" data-id="personas" data-kind="topic" tabindex="0"><desc>Three personas from the interviews</desc><rect class="t-node-box" x="679" y="88" width="96" height="40" rx="12" filter="url(#t-shadow)"/><text class="t-text t-node-label" x="727" y="113" font-size="14" font-weight="600" text-anchor="middle"><tspan x="727" dy="0">Personas</tspan></text></g>
+<g class="t-node t-fam-data t-tint" data-id="message" data-kind="topic" tabindex="0"><rect class="t-node-box" x="535" y="216" width="96" height="40" rx="12" filter="url(#t-shadow)"/><text class="t-text t-node-label" x="583" y="241" font-size="14" font-weight="600" text-anchor="middle"><tspan x="583" dy="0">Message</tspan></text></g>
+<g class="t-node t-fam-data t-tint" data-id="value" data-kind="topic" tabindex="0"><rect class="t-node-box" x="679" y="152" width="148" height="40" rx="12" filter="url(#t-shadow)"/><text class="t-text t-node-label" x="753" y="177" font-size="14" font-weight="600" text-anchor="middle"><tspan x="753" dy="0">Value proposition</tspan></text></g>
+<g class="t-node t-fam-data t-tint" data-id="tone" data-kind="topic" tabindex="0"><rect class="t-node-box" x="679" y="216" width="121" height="40" rx="12" filter="url(#t-shadow)"/><text class="t-text t-node-label" x="739.5" y="241" font-size="14" font-weight="600" text-anchor="middle"><tspan x="739.5" dy="0">Tone of voice</tspan></text></g>
+<g class="t-node t-fam-data t-tint" data-id="proof" data-kind="topic" tabindex="0"><rect class="t-node-box" x="679" y="280" width="111" height="40" rx="12" filter="url(#t-shadow)"/><text class="t-text t-node-label" x="734.5" y="305" font-size="14" font-weight="600" text-anchor="middle"><tspan x="734.5" dy="0">Proof points</tspan></text></g>
+<g class="t-node t-fam-messaging t-tint" data-id="channels" data-kind="topic" tabindex="0"><rect class="t-node-box" x="535" y="392" width="96" height="40" rx="12" filter="url(#t-shadow)"/><text class="t-text t-node-label" x="583" y="417" font-size="14" font-weight="600" text-anchor="middle"><tspan x="583" dy="0">Channels</tspan></text></g>
+<g class="t-node t-fam-messaging t-tint" data-id="email" data-kind="topic" tabindex="0"><rect class="t-node-box" x="679" y="344" width="96" height="40" rx="12" filter="url(#t-shadow)"/><text class="t-text t-node-label" x="727" y="369" font-size="14" font-weight="600" text-anchor="middle"><tspan x="727" dy="0">Email</tspan></text></g>
+<g class="t-node t-fam-messaging t-tint" data-id="social" data-kind="topic" tabindex="0"><rect class="t-node-box" x="679" y="440" width="115" height="40" rx="12" filter="url(#t-shadow)"/><text class="t-text t-node-label" x="736.5" y="465" font-size="14" font-weight="600" text-anchor="middle"><tspan x="736.5" dy="0">Social media</tspan></text></g>
+<g class="t-node t-fam-messaging t-tint" data-id="video" data-kind="topic" tabindex="0"><rect class="t-node-box" x="875" y="408" width="114" height="40" rx="12" filter="url(#t-shadow)"/><text class="t-text t-node-label" x="932" y="433" font-size="14" font-weight="600" text-anchor="middle"><tspan x="932" dy="0">Short videos</tspan></text></g>
+<g class="t-node t-fam-messaging t-tint" data-id="posts" data-kind="topic" tabindex="0"><rect class="t-node-box" x="875" y="472" width="96" height="40" rx="12" filter="url(#t-shadow)"/><text class="t-text t-node-label" x="923" y="497" font-size="14" font-weight="600" text-anchor="middle"><tspan x="923" dy="0">Posts</tspan></text></g>
+<g class="t-node t-fam-client t-tint" data-id="content" data-kind="topic" tabindex="0"><rect class="t-node-box" x="181" y="88" width="96" height="40" rx="12" filter="url(#t-shadow)"/><text class="t-text t-node-label" x="229" y="113" font-size="14" font-weight="600" text-anchor="middle"><tspan x="229" dy="0">Content</tspan></text></g>
+<g class="t-node t-fam-client t-tint" data-id="blog" data-kind="topic" tabindex="0"><rect class="t-node-box" x="33" y="56" width="100" height="40" rx="12" filter="url(#t-shadow)"/><text class="t-text t-node-label" x="83" y="81" font-size="14" font-weight="600" text-anchor="middle"><tspan x="83" dy="0">Blog posts</tspan></text></g>
+<g class="t-node t-fam-client t-tint" data-id="demo" data-kind="topic" tabindex="0"><rect class="t-node-box" x="24" y="120" width="109" height="40" rx="12" filter="url(#t-shadow)"/><text class="t-text t-node-label" x="78.5" y="145" font-size="14" font-weight="600" text-anchor="middle"><tspan x="78.5" dy="0">Demo video</tspan></text></g>
+<g class="t-node t-fam-external t-tint" data-id="timeline" data-kind="topic" tabindex="0"><rect class="t-node-box" x="181" y="248" width="96" height="40" rx="12" filter="url(#t-shadow)"/><text class="t-text t-node-label" x="229" y="273" font-size="14" font-weight="600" text-anchor="middle"><tspan x="229" dy="0">Timeline</tspan></text></g>
+<g class="t-node t-fam-external t-tint" data-id="teaser" data-kind="topic" tabindex="0"><rect class="t-node-box" x="37" y="184" width="96" height="40" rx="12" filter="url(#t-shadow)"/><text class="t-text t-node-label" x="85" y="209" font-size="14" font-weight="600" text-anchor="middle"><tspan x="85" dy="0">Teaser</tspan></text></g>
+<g class="t-node t-fam-external t-tint" data-id="launchday" data-kind="topic" tabindex="0"><rect class="t-node-box" x="26" y="248" width="107" height="40" rx="12" filter="url(#t-shadow)"/><text class="t-text t-node-label" x="79.5" y="273" font-size="14" font-weight="600" text-anchor="middle"><tspan x="79.5" dy="0">Launch day</tspan></text></g>
+<g class="t-node t-fam-external t-tint" data-id="followup" data-kind="topic" tabindex="0"><rect class="t-node-box" x="36" y="312" width="97" height="40" rx="12" filter="url(#t-shadow)"/><text class="t-text t-node-label" x="84.5" y="337" font-size="14" font-weight="600" text-anchor="middle"><tspan x="84.5" dy="0">Follow-up</tspan></text></g>
+<g class="t-node t-fam-compute t-tint" data-id="metrics" data-kind="topic" tabindex="0"><rect class="t-node-box" x="181" y="408" width="96" height="40" rx="12" filter="url(#t-shadow)"/><text class="t-text t-node-label" x="229" y="433" font-size="14" font-weight="600" text-anchor="middle"><tspan x="229" dy="0">Metrics</tspan></text></g>
+<g class="t-node t-fam-compute t-tint" data-id="signups" data-kind="topic" tabindex="0"><rect class="t-node-box" x="37" y="376" width="96" height="40" rx="12" filter="url(#t-shadow)"/><text class="t-text t-node-label" x="85" y="401" font-size="14" font-weight="600" text-anchor="middle"><tspan x="85" dy="0">Sign-ups</tspan></text></g>
+<g class="t-node t-fam-compute t-tint" data-id="feedback" data-kind="topic" tabindex="0"><rect class="t-node-box" x="37" y="440" width="96" height="40" rx="12" filter="url(#t-shadow)"/><text class="t-text t-node-label" x="85" y="465" font-size="14" font-weight="600" text-anchor="middle"><tspan x="85" dy="0">Feedback</tspan></text></g>
+</svg>

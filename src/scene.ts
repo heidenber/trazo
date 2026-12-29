@@ -33,6 +33,11 @@ export type NodeShape =
   | "subprocess"
   | "table"
   | "note"
+  // Fault trees: a basic event is a circle (w === h).
+  | "circle"
+  // Decision trees: an outcome is a triangle pointing along the tree direction (w === h).
+  | "triangle-right"
+  | "triangle-down"
   // Chen notation: the box is the outer border, which connectors meet.
   | "entity"
   | "weak-entity"
@@ -124,6 +129,8 @@ export interface SceneNode extends Box {
   ports?: ScenePort[];
   /** DFD process and store only: the number ("1") or id ("D1"), in the top band of a process or the left cell of a store. */
   number?: TextBlock;
+  /** Wbs only: a leaf, a work package (drawn with a left accent bar; absent on parents). */
+  workPackage?: true;
   /** Deployment leaf nodes only: artifact names, one row each below the header. */
   artifacts?: TextBlock[];
   /** Module-graph only: the module is part of an import cycle (absent otherwise). */
@@ -193,6 +200,14 @@ export interface SceneEdge {
   weight?: "main" | "exception";
   /** Module-graph only: the import closes a cycle (absent otherwise). */
   cycle?: true;
+  /** Org-chart only: a dotted-line reporting relation, drawn dashed. */
+  dotted?: true;
+  /** Drawn without an arrowhead (org-chart lines). */
+  noArrow?: true;
+  /** Mind-map only: `points` are one cubic Bézier (start, two control points, end). */
+  curve?: true;
+  /** Mind-map only: family tint of the branch the connector belongs to. */
+  family?: string;
 }
 
 export interface SceneLifeline {
@@ -242,6 +257,23 @@ export interface SceneOverview {
   stats: { pk: number; fk: number; optional: number; self: number };
 }
 
+/** Attack-tree only: the arc across an AND goal's child connectors, a quadratic curve a -> b with control point c. */
+export interface SceneAndArc {
+  parent: string;
+  a: Point;
+  b: Point;
+  c: Point;
+}
+
+/** Fault-tree only: the gate symbol drawn right after a gated event's card, toward its children. */
+export interface SceneGate {
+  parent: string;
+  gate: "and" | "or" | "xor";
+  /** The tree direction: the symbol points its output at the card, its inputs along the connectors. */
+  direction: "down" | "right";
+  box: Box;
+}
+
 export interface Scene {
   type: string;
   title: string;
@@ -256,5 +288,7 @@ export interface Scene {
   /** Present only in sequence scenes. */
   lifelines?: SceneLifeline[];
   legend?: SceneLegendItem[];
+  andArcs?: SceneAndArc[];
+  gates?: SceneGate[];
   overview?: SceneOverview;
 }

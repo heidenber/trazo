@@ -395,3 +395,340 @@ describe("examples/module-graph.json", () => {
     expect(Buffer.byteLength(first.html!)).toBeLessThan(300 * 1024);
   });
 });
+
+const orgChartText = readFileSync(
+  new URL("../../examples/org-chart.json", import.meta.url),
+  "utf8",
+);
+
+describe("examples/org-chart.json", () => {
+  it("has 6 to 10 people and one dotted line", () => {
+    const raw = JSON.parse(orgChartText);
+    let people = 0;
+    const count = (p: { children?: unknown[] }): void => {
+      people++;
+      (p.children ?? []).forEach((c) => count(c as { children?: unknown[] }));
+    };
+    count(raw.root);
+    expect(people).toBeGreaterThanOrEqual(6);
+    expect(people).toBeLessThanOrEqual(10);
+    expect(raw.dotted).toHaveLength(1);
+  });
+
+  it("validates with no issues", () => {
+    expect(validateDiagram(JSON.parse(orgChartText)).issues).toEqual([]);
+  });
+
+  it("renders the expected SVG: 9 cards, 8 reporting lines, 1 dotted line, no legend", async () => {
+    const { diagram } = validateDiagram(JSON.parse(orgChartText));
+    expect(diagram, "org-chart is not registered").toBeDefined();
+    const svg = renderSvg(await layoutDiagram(diagram!));
+    expect(svg.match(/<g class="t-node[^"]*" data-id=/g)).toHaveLength(9);
+    expect(svg.match(/<path class="t-edge[^"]*t-dotted/g)).toHaveLength(1);
+    expect(svg.match(/<path class="t-edge/g)).toHaveLength(9);
+    expect(svg).not.toContain('<g class="t-legend">');
+    await expect(svg).toMatchFileSnapshot("../__snapshots__/org-chart.svg");
+  });
+
+  it("makes byte-identical html twice and stays small", async () => {
+    const first = await make(orgChartText);
+    const second = await make(orgChartText);
+    expect(first.ok).toBe(true);
+    expect(first.html).toBe(second.html);
+    expect(Buffer.byteLength(first.html!)).toBeLessThan(300 * 1024);
+  });
+});
+
+const wbsText = readFileSync(new URL("../../examples/wbs.json", import.meta.url), "utf8");
+
+describe("examples/wbs.json", () => {
+  it("has 8 to 14 elements over 3 levels", () => {
+    const raw = JSON.parse(wbsText);
+    let count = 0;
+    const levels = (p: { children?: unknown[] }): number => {
+      count++;
+      return (
+        1 + Math.max(0, ...(p.children ?? []).map((c) => levels(c as { children?: unknown[] })))
+      );
+    };
+    expect(levels(raw.root)).toBe(3);
+    expect(count).toBeGreaterThanOrEqual(8);
+    expect(count).toBeLessThanOrEqual(14);
+  });
+
+  it("validates with no issues", () => {
+    expect(validateDiagram(JSON.parse(wbsText)).issues).toEqual([]);
+  });
+
+  it("renders 11 cards, 10 connectors, 7 work-package bars, no legend", async () => {
+    const { diagram } = validateDiagram(JSON.parse(wbsText));
+    expect(diagram, "wbs is not registered").toBeDefined();
+    const svg = renderSvg(await layoutDiagram(diagram!));
+    expect(svg.match(/<g class="t-node[^"]*" data-id=/g)).toHaveLength(11);
+    expect(svg.match(/<path class="t-edge/g)).toHaveLength(10);
+    expect(svg.match(/class="t-wbs-bar"/g)).toHaveLength(7);
+    expect(svg).not.toContain('<g class="t-legend">');
+    await expect(svg).toMatchFileSnapshot("../__snapshots__/wbs.svg");
+  });
+
+  it("makes byte-identical html twice and stays small", async () => {
+    const first = await make(wbsText);
+    const second = await make(wbsText);
+    expect(first.ok).toBe(true);
+    expect(first.html).toBe(second.html);
+    expect(Buffer.byteLength(first.html!)).toBeLessThan(300 * 1024);
+  });
+});
+
+const attackText = readFileSync(
+  new URL("../../examples/attack-tree.json", import.meta.url),
+  "utf8",
+);
+
+describe("examples/attack-tree.json", () => {
+  it("has 8 to 14 goals over 3 levels, an AND, and two leaves with cost and likelihood", () => {
+    const raw = JSON.parse(attackText);
+    let count = 0;
+    let ands = 0;
+    let measured = 0;
+    const levels = (p: any): number => {
+      count++;
+      if (p.refine === "and") ands++;
+      if (!p.children && p.cost && p.likelihood) measured++;
+      return 1 + Math.max(0, ...(p.children ?? []).map(levels));
+    };
+    expect(levels(raw.root)).toBe(3);
+    expect(count).toBeGreaterThanOrEqual(8);
+    expect(count).toBeLessThanOrEqual(14);
+    expect(ands).toBeGreaterThanOrEqual(1);
+    expect(measured).toBeGreaterThanOrEqual(2);
+  });
+
+  it("validates with no issues", () => {
+    expect(validateDiagram(JSON.parse(attackText)).issues).toEqual([]);
+  });
+
+  it("renders 13 cards, 12 connectors, 2 AND arcs, 7 subtitles and the legend", async () => {
+    const { diagram } = validateDiagram(JSON.parse(attackText));
+    expect(diagram, "attack-tree is not registered").toBeDefined();
+    const svg = renderSvg(await layoutDiagram(diagram!));
+    expect(svg.match(/<g class="t-node[^"]*" data-id=/g)).toHaveLength(13);
+    expect(svg.match(/<path class="t-edge/g)).toHaveLength(12);
+    expect(svg.match(/<path class="t-and-arc" data-id=/g)).toHaveLength(2);
+    expect(svg.match(/class="[^"]*t-node-note/g)).toHaveLength(7);
+    expect(svg).toContain('<g class="t-legend">');
+    await expect(svg).toMatchFileSnapshot("../__snapshots__/attack-tree.svg");
+  });
+
+  it("makes byte-identical html twice and stays small", async () => {
+    const first = await make(attackText);
+    const second = await make(attackText);
+    expect(first.ok).toBe(true);
+    expect(first.html).toBe(second.html);
+    expect(Buffer.byteLength(first.html!)).toBeLessThan(300 * 1024);
+  });
+});
+
+const faultText = readFileSync(new URL("../../examples/fault-tree.json", import.meta.url), "utf8");
+
+describe("examples/fault-tree.json", () => {
+  it("has 8 to 14 events over 3 levels, all three gates, both leaf kinds and some probabilities", () => {
+    const raw = JSON.parse(faultText);
+    let count = 0;
+    let basic = 0;
+    let undeveloped = 0;
+    let probs = 0;
+    const gates = new Set<string>();
+    const levels = (p: any): number => {
+      count++;
+      if (p.gate) gates.add(p.gate);
+      if (p.kind === "basic") basic++;
+      if (p.kind === "undeveloped") undeveloped++;
+      if (p.kind === "basic" && p.probability) probs++;
+      return 1 + Math.max(0, ...(p.children ?? []).map(levels));
+    };
+    expect(levels(raw.root)).toBe(3);
+    expect(count).toBeGreaterThanOrEqual(8);
+    expect(count).toBeLessThanOrEqual(14);
+    expect([...gates].sort()).toEqual(["and", "or", "xor"]);
+    expect(basic).toBeGreaterThanOrEqual(1);
+    expect(undeveloped).toBeGreaterThanOrEqual(1);
+    expect(probs).toBeGreaterThanOrEqual(2);
+  });
+
+  it("validates with no issues", () => {
+    expect(validateDiagram(JSON.parse(faultText)).issues).toEqual([]);
+  });
+
+  it("renders 11 events, 10 connectors, 4 gates, 4 probabilities and the legend", async () => {
+    const { diagram } = validateDiagram(JSON.parse(faultText));
+    expect(diagram, "fault-tree is not registered").toBeDefined();
+    const svg = renderSvg(await layoutDiagram(diagram!));
+    expect(svg.match(/<g class="t-node[^"]*" data-id=/g)).toHaveLength(11);
+    expect(svg.match(/<path class="t-edge/g)).toHaveLength(10);
+    expect(svg.match(/<path class="t-gate t-gate-(and|or|xor)" data-id=/g)).toHaveLength(4);
+    expect(svg.match(/class="[^"]*t-node-note/g)).toHaveLength(4);
+    expect(svg).toContain('<g class="t-legend">');
+    await expect(svg).toMatchFileSnapshot("../__snapshots__/fault-tree.svg");
+  });
+
+  it("makes byte-identical html twice and stays small", async () => {
+    const first = await make(faultText);
+    const second = await make(faultText);
+    expect(first.ok).toBe(true);
+    expect(first.html).toBe(second.html);
+    expect(Buffer.byteLength(first.html!)).toBeLessThan(300 * 1024);
+  });
+});
+
+const decisionText = readFileSync(
+  new URL("../../examples/decision-tree.json", import.meta.url),
+  "utf8",
+);
+
+describe("examples/decision-tree.json", () => {
+  it("has 8 to 14 nodes over 3 levels, all three kinds, branch labels and outcome values", () => {
+    const raw = JSON.parse(decisionText);
+    let count = 0;
+    let edges = 0;
+    let values = 0;
+    const kinds = new Set<string>();
+    const levels = (p: any): number => {
+      count++;
+      kinds.add(p.kind);
+      if (p.edge) edges++;
+      if (p.kind === "outcome" && p.value) values++;
+      return 1 + Math.max(0, ...(p.children ?? []).map(levels));
+    };
+    expect(raw.root.kind).toBe("decision");
+    expect(levels(raw.root)).toBe(3);
+    expect(count).toBeGreaterThanOrEqual(8);
+    expect(count).toBeLessThanOrEqual(14);
+    expect([...kinds].sort()).toEqual(["chance", "decision", "outcome"]);
+    expect(edges).toBe(count - 1);
+    expect(values).toBeGreaterThanOrEqual(3);
+  });
+
+  it("validates with no issues", () => {
+    expect(validateDiagram(JSON.parse(decisionText)).issues).toEqual([]);
+  });
+
+  it("renders 9 nodes, 8 connectors, 8 branch labels, 6 values and the legend", async () => {
+    const { diagram } = validateDiagram(JSON.parse(decisionText));
+    expect(diagram, "decision-tree is not registered").toBeDefined();
+    const svg = renderSvg(await layoutDiagram(diagram!));
+    expect(svg.match(/<g class="t-node[^"]*" data-id=/g)).toHaveLength(9);
+    expect(svg.match(/<path class="t-edge/g)).toHaveLength(8);
+    expect(svg.match(/<g class="t-edge-label"/g)).toHaveLength(8);
+    expect(svg.match(/class="[^"]*t-node-note/g)).toHaveLength(6);
+    expect(svg).toContain('<g class="t-legend">');
+    await expect(svg).toMatchFileSnapshot("../__snapshots__/decision-tree.svg");
+  });
+
+  it("makes byte-identical html twice and stays small", async () => {
+    const first = await make(decisionText);
+    const second = await make(decisionText);
+    expect(first.ok).toBe(true);
+    expect(first.html).toBe(second.html);
+    expect(Buffer.byteLength(first.html!)).toBeLessThan(300 * 1024);
+  });
+});
+
+const documentText = readFileSync(
+  new URL("../../examples/document-schema.json", import.meta.url),
+  "utf8",
+);
+
+describe("examples/document-schema.json", () => {
+  it("has 5 to 8 objects over 3 levels, required and optional fields, an array and one ref", () => {
+    const raw = JSON.parse(documentText);
+    let count = 0;
+    let required = 0;
+    let optional = 0;
+    let refs = 0;
+    let arrays = 0;
+    const levels = (p: any): number => {
+      count++;
+      for (const f of p.fields ?? []) {
+        if (f.required) required++;
+        else optional++;
+        if (f.ref) refs++;
+        if (f.type === "array") arrays++;
+      }
+      return 1 + Math.max(0, ...(p.children ?? []).map(levels));
+    };
+    expect(levels(raw.root)).toBe(3);
+    expect(count).toBeGreaterThanOrEqual(5);
+    expect(count).toBeLessThanOrEqual(8);
+    expect(required).toBeGreaterThan(0);
+    expect(optional).toBeGreaterThan(0);
+    expect(arrays).toBeGreaterThanOrEqual(1);
+    expect(refs).toBe(1);
+  });
+
+  it("validates with no issues", () => {
+    expect(validateDiagram(JSON.parse(documentText)).issues).toEqual([]);
+  });
+
+  it("renders 6 cards, 23 rows, 5 connectors and 1 dashed ref, with no legend", async () => {
+    const { diagram } = validateDiagram(JSON.parse(documentText));
+    expect(diagram, "document-schema is not registered").toBeDefined();
+    const svg = renderSvg(await layoutDiagram(diagram!));
+    expect(svg.match(/<g class="t-node[^"]*" data-id=/g)).toHaveLength(6);
+    expect(svg.match(/<line class="t-row"/g)).toHaveLength(23);
+    expect(svg.match(/<path class="t-edge[^"]*"/g)).toHaveLength(6);
+    expect(svg.match(/<path class="t-edge[^"]*t-dotted/g)).toHaveLength(1);
+    expect(svg).not.toContain('<g class="t-legend">');
+    await expect(svg).toMatchFileSnapshot("../__snapshots__/document-schema.svg");
+  });
+
+  it("makes byte-identical html twice and stays small", async () => {
+    const first = await make(documentText);
+    const second = await make(documentText);
+    expect(first.ok).toBe(true);
+    expect(first.html).toBe(second.html);
+    expect(Buffer.byteLength(first.html!)).toBeLessThan(300 * 1024);
+  });
+});
+
+const mindMapText = readFileSync(new URL("../../examples/mind-map.json", import.meta.url), "utf8");
+
+describe("examples/mind-map.json", () => {
+  it("has 5 to 6 first-level branches, 2 to 3 levels below the root and 16 to 24 topics", () => {
+    const raw = JSON.parse(mindMapText);
+    let count = 0;
+    const levels = (p: any): number => {
+      count++;
+      return 1 + Math.max(0, ...(p.children ?? []).map(levels));
+    };
+    const below = levels(raw.root) - 1;
+    expect(raw.root.children.length).toBeGreaterThanOrEqual(5);
+    expect(raw.root.children.length).toBeLessThanOrEqual(6);
+    expect(below).toBeGreaterThanOrEqual(2);
+    expect(below).toBeLessThanOrEqual(3);
+    expect(count).toBeGreaterThanOrEqual(16);
+    expect(count).toBeLessThanOrEqual(24);
+  });
+
+  it("validates with no issues", () => {
+    expect(validateDiagram(JSON.parse(mindMapText)).issues).toEqual([]);
+  });
+
+  it("renders 23 topics and 22 curved branches, with no legend", async () => {
+    const { diagram } = validateDiagram(JSON.parse(mindMapText));
+    expect(diagram, "mind-map is not registered").toBeDefined();
+    const svg = renderSvg(await layoutDiagram(diagram!));
+    expect(svg.match(/<g class="t-node[^"]*" data-id=/g)).toHaveLength(23);
+    expect(svg.match(/<path class="t-edge[^"]*"/g)).toHaveLength(22);
+    expect(svg).not.toContain('<g class="t-legend">');
+    await expect(svg).toMatchFileSnapshot("../__snapshots__/mind-map.svg");
+  });
+
+  it("makes byte-identical html twice and stays small", async () => {
+    const first = await make(mindMapText);
+    const second = await make(mindMapText);
+    expect(first.ok).toBe(true);
+    expect(first.html).toBe(second.html);
+    expect(Buffer.byteLength(first.html!)).toBeLessThan(300 * 1024);
+  });
+});
