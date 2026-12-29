@@ -1,0 +1,53 @@
+{
+  "type": "attack-tree",
+  "title": "Read a customer's account",
+  "description": "Attack tree for the goal of reading a customer's account: four ways in, two of them need every step.",
+  "direction": "down",
+  "root": {
+    "id": "read",
+    "label": "Read a customer's account",
+    "refine": "or",
+    "children": [
+      {
+        "id": "password",
+        "label": "Get the password",
+        "children": [
+          { "id": "phish", "label": "Phish the customer", "cost": "200", "likelihood": "medium" },
+          {
+            "id": "reuse",
+            "label": "Try a reused password",
+            "note": "From a leak of another service",
+            "cost": "50",
+            "likelihood": "low"
+          }
+        ]
+      },
+      {
+        "id": "session",
+        "label": "Hijack a session",
+        "refine": "and",
+        "children": [
+          { "id": "cookie", "label": "Steal the session cookie", "cost": "2k", "likelihood": "low" },
+          { "id": "mfa", "label": "Bypass the second factor", "cost": "5k", "likelihood": "low" }
+        ]
+      },
+      {
+        "id": "support",
+        "label": "Abuse support access",
+        "children": [
+          { "id": "bribe", "label": "Bribe an agent", "cost": "20k", "likelihood": "low" },
+          { "id": "social", "label": "Social-engineer an agent", "likelihood": "medium" }
+        ]
+      },
+      {
+        "id": "database",
+        "label": "Read the database directly",
+        "refine": "and",
+        "children": [
+          { "id": "foothold", "label": "Get a foothold on the network", "cost": "10k" },
+          { "id": "dbreach", "label": "Reach the database host" }
+        ]
+      }
+    ]
+  }
+}

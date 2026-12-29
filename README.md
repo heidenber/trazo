@@ -158,6 +158,7 @@ trazo example erd | trazo make - -o erd.html
 |  | [`dfd`](docs/types/dfd.md) | Data flow: external entities, processes, stores and the data between them. |
 | Hierarchies | [`org-chart`](docs/types/org-chart.md) | Who reports to whom, as a tree of cards, with optional dotted-line relations. |
 |  | [`wbs`](docs/types/wbs.md) | A project broken down into parts and work packages, with computed codes (1.2.3). |
+|  | [`attack-tree`](docs/types/attack-tree.md) | An attacker's goal broken into sub-goals, with AND arcs and optional cost and likelihood. |
 
 `trazo schema` lists every type; `trazo schema <type>` prints the fields of a type in about 40 lines; `trazo example <type>` prints a complete example. Each type has its own page with the full description.
 

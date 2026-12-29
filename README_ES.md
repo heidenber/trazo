@@ -158,6 +158,7 @@ trazo example erd | trazo make - -o erd.html
 |  | [`dfd`](docs/types/dfd.es.md) | Flujo de datos: entidades externas, procesos, almacenes y los datos entre ellos. |
 | Jerarquías | [`org-chart`](docs/types/org-chart.es.md) | Quién reporta a quién, como árbol de tarjetas, con relaciones de línea punteada opcionales. |
 |  | [`wbs`](docs/types/wbs.es.md) | Un proyecto desglosado en partes y paquetes de trabajo, con códigos calculados (1.2.3). |
+|  | [`attack-tree`](docs/types/attack-tree.es.md) | El objetivo de un atacante desglosado en subobjetivos, con arcos AND y coste y probabilidad opcionales. |
 
 `trazo schema` lista todos los tipos; `trazo schema <type>` imprime los campos de un tipo en unas 40 líneas; `trazo example <type>` imprime un ejemplo completo. Cada tipo tiene su propia página con la descripción completa.
 

@@ -1132,7 +1132,7 @@ describe("module-graph", () => {
 
   it("names module-graph in --help", () => {
     expect(run(["--help"]).stdout).toContain(
-      "<type> is architecture, workflow, erd, sequence, chen, state, class, component, deployment, use-case, package, dfd, activity, object, module-graph, org-chart or wbs.",
+      "<type> is architecture, workflow, erd, sequence, chen, state, class, component, deployment, use-case, package, dfd, activity, object, module-graph, org-chart, wbs or attack-tree.",
     );
   });
 });
@@ -1237,5 +1237,53 @@ describe("wbs", () => {
     expect(r.stdout).toBe("");
     expect(r.stderr).toContain('duplicate id "front"');
     expect(existsSync(join(dir, "w.html"))).toBe(false);
+  });
+});
+
+describe("attack-tree", () => {
+  const example = () => JSON.parse(readFileSync(resolve("examples/attack-tree.json"), "utf8"));
+
+  it("prints the example with trazo example attack-tree", () => {
+    const r = run(["example", "attack-tree"]);
+    expect(r.code).toBe(0);
+    expect(JSON.parse(r.stdout).type).toBe("attack-tree");
+    expect(r.stderr).toBe("");
+  });
+
+  it("prints the reference with trazo schema attack-tree", () => {
+    const r = run(["schema", "attack-tree"]);
+    expect(r.code).toBe(0);
+    expect(r.stdout.split("\n")[0]).toMatch(/^attack-tree: /);
+  });
+
+  it("lists attack-tree in trazo schema without a type, right after wbs", () => {
+    const lines = run(["schema"]).stdout.trimEnd().split("\n");
+    const names = lines.map((l) => l.split(":")[0]);
+    expect(names).toContain("attack-tree");
+    expect(names.indexOf("attack-tree")).toBe(names.indexOf("wbs") + 1);
+  });
+
+  it("makes examples/attack-tree.json with exit 0 and writes the html with the AND arcs", () => {
+    write("a.json", example());
+    const c = run(["check", "a.json"]);
+    expect(c.code).toBe(0);
+    expect(c.stderr).toBe("");
+    const r = run(["make", "a.json"]);
+    expect(r.code).toBe(0);
+    expect(r.stdout).toBe(`${join(dir, "a.html")}\n`);
+    const html = readFileSync(join(dir, "a.html"), "utf8");
+    expect(html).toContain("t-and-arc");
+    expect(html).toContain("cost 5k");
+  });
+
+  it("rejects a duplicate id with exit 1 and writes no html", () => {
+    const broken = example();
+    broken.root.children[1].children[0].id = "phish";
+    write("a.json", broken);
+    const r = run(["make", "a.json"]);
+    expect(r.code).toBe(1);
+    expect(r.stdout).toBe("");
+    expect(r.stderr).toContain('duplicate id "phish"');
+    expect(existsSync(join(dir, "a.html"))).toBe(false);
   });
 });

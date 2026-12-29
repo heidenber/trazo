@@ -479,3 +479,52 @@ describe("examples/wbs.json", () => {
     expect(Buffer.byteLength(first.html!)).toBeLessThan(300 * 1024);
   });
 });
+
+const attackText = readFileSync(
+  new URL("../../examples/attack-tree.json", import.meta.url),
+  "utf8",
+);
+
+describe("examples/attack-tree.json", () => {
+  it("has 8 to 14 goals over 3 levels, an AND, and two leaves with cost and likelihood", () => {
+    const raw = JSON.parse(attackText);
+    let count = 0;
+    let ands = 0;
+    let measured = 0;
+    const levels = (p: any): number => {
+      count++;
+      if (p.refine === "and") ands++;
+      if (!p.children && p.cost && p.likelihood) measured++;
+      return 1 + Math.max(0, ...(p.children ?? []).map(levels));
+    };
+    expect(levels(raw.root)).toBe(3);
+    expect(count).toBeGreaterThanOrEqual(8);
+    expect(count).toBeLessThanOrEqual(14);
+    expect(ands).toBeGreaterThanOrEqual(1);
+    expect(measured).toBeGreaterThanOrEqual(2);
+  });
+
+  it("validates with no issues", () => {
+    expect(validateDiagram(JSON.parse(attackText)).issues).toEqual([]);
+  });
+
+  it("renders 13 cards, 12 connectors, 2 AND arcs, 7 subtitles and the legend", async () => {
+    const { diagram } = validateDiagram(JSON.parse(attackText));
+    expect(diagram, "attack-tree is not registered").toBeDefined();
+    const svg = renderSvg(await layoutDiagram(diagram!));
+    expect(svg.match(/<g class="t-node[^"]*" data-id=/g)).toHaveLength(13);
+    expect(svg.match(/<path class="t-edge/g)).toHaveLength(12);
+    expect(svg.match(/<path class="t-and-arc" data-id=/g)).toHaveLength(2);
+    expect(svg.match(/class="[^"]*t-node-note/g)).toHaveLength(7);
+    expect(svg).toContain('<g class="t-legend">');
+    await expect(svg).toMatchFileSnapshot("../__snapshots__/attack-tree.svg");
+  });
+
+  it("makes byte-identical html twice and stays small", async () => {
+    const first = await make(attackText);
+    const second = await make(attackText);
+    expect(first.ok).toBe(true);
+    expect(first.html).toBe(second.html);
+    expect(Buffer.byteLength(first.html!)).toBeLessThan(300 * 1024);
+  });
+});

@@ -22,6 +22,8 @@ for a suggested fix.
 | `activity/self-flow` | Error | A flow starts and ends at the same node. |
 | `activity/state-on-non-object` | Error | `state` is set on a node that is not an object. |
 | `activity/unreachable` | Warning | A node cannot be reached from any initial node. |
+| `attack-tree/and-single-child` | Warning | An `and` goal has one child, which combines nothing; no arc is drawn and the diagram is drawn anyway. |
+| `attack-tree/refine-on-leaf` | Warning | A goal without children sets `refine`; it is ignored. |
 | `chen/attribute-kind` | Error | An attribute kind is not allowed there: a composite attribute with a kind other than `multivalued`, `key` or `partial` on a relationship attribute, or `key` or `partial` on a part of a composite. |
 | `chen/duplicate-attribute` | Error | Two sibling attributes of one entity, relationship or composite have the same name. |
 | `chen/identifying-no-weak` | Error | An identifying relationship has no weak entity among its participants. |
