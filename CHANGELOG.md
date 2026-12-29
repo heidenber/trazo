@@ -4,6 +4,8 @@ All notable changes to trazo are listed here. The format follows [Keep a Changel
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-29
+
 ### Added
 
 - Diagram type `org-chart` (first of the hierarchy family): `root` is a person with `name`, optional `title` and `note`, and its reports nested in `children`; cards hang from elbow connectors, centred over their team, `direction` `down` (default) or `right`. Optional `dotted` relations (`from`, `to`, `label`) are drawn dashed beside the chart and never move a card. New codes: `org-chart/dotted-self` (error) and `org-chart/dotted-redundant` (warning); duplicate ids, `tree/deep` and `size/large` (over 60 people) apply too.
@@ -19,6 +21,7 @@ All notable changes to trazo are listed here. The format follows [Keep a Changel
 ### Changed
 
 - The skill names the families of diagrams instead of every type and points to `trazo schema` for the list, so it no longer grows with each new type.
+- The npm package's `homepage` points to the project site, https://heidenber.github.io/trazo/.
 
 ### Fixed
 
@@ -139,7 +142,8 @@ First release. Needs Node 22 or later.
 - Library API: `check` and `make`, which accept JSON text or a parsed object.
 - An agent skill for Claude Code and Pi (`skill/SKILL.md`) and the same text for Codex (`skill/AGENTS.md`).
 
-[Unreleased]: https://github.com/heidenber/trazo/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/heidenber/trazo/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/heidenber/trazo/releases/tag/v0.4.0
 [0.3.0]: https://github.com/heidenber/trazo/releases/tag/v0.3.0
 [0.2.0]: https://github.com/heidenber/trazo/releases/tag/v0.2.0
 [0.1.4]: https://github.com/heidenber/trazo/releases/tag/v0.1.4
