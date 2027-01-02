@@ -12,6 +12,31 @@ import { hasErrors, type Issue } from "./validate/issues.js";
 
 export type { Issue } from "./validate/issues.js";
 export { VERSION } from "./version.js";
+export type {
+  ActivityInput,
+  ArchitectureInput,
+  AttackTreeInput,
+  ChenInput,
+  ClassInput,
+  ComponentInput,
+  DecisionTreeInput,
+  DeploymentInput,
+  DfdInput,
+  DiagramInput,
+  DocumentSchemaInput,
+  ErdInput,
+  FaultTreeInput,
+  MindMapInput,
+  ModuleGraphInput,
+  ObjectInput,
+  OrgChartInput,
+  PackageInput,
+  SequenceInput,
+  StateInput,
+  UseCaseInput,
+  WbsInput,
+  WorkflowInput,
+} from "./input.js";
 
 export interface CheckResult {
   ok: boolean;
