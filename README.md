@@ -204,6 +204,21 @@ const made = await make(jsonTextOrObject, { theme: "dark" });
 
 Both accept JSON text or an already parsed object. `make` also returns geometry warnings in `issues`.
 
+In TypeScript, each diagram type has an input type named after it, such as `ErdInput`, `SequenceInput` or `UseCaseInput`, and `DiagramInput` is the union of all of them:
+
+```ts
+import { check, type ErdInput } from "@heidenber/trazo";
+
+const erd: ErdInput = {
+  type: "erd",
+  title: "Shop",
+  tables: [{ id: "users", columns: ["id uuid pk", "email text unique"] }],
+};
+check(erd);
+```
+
+The types describe the shape: field names, kinds and which fields are required. `check` still validates the rest, such as ids, references between them and the string shorthands.
+
 The stable part of an `Issue` is `severity`, `code`, `path` and `hint`. The `message` text may change between versions, so do not match on it.
 See the [validation issue codes](docs/issue-codes.md) for the full list.
 

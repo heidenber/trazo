@@ -4,6 +4,10 @@ All notable changes to trazo are listed here. The format follows [Keep a Changel
 
 ## [Unreleased]
 
+### Added
+
+- The library exports an input type per diagram type (`ArchitectureInput`, `ErdInput`, `SequenceInput` and so on, one for each type `trazo schema` lists) and their union `DiagramInput`, so TypeScript callers no longer type the input as `unknown`. A type-level test fails when an input type and its validator drift apart.
+
 ## [0.4.0] - 2026-12-29
 
 ### Added
